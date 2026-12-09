@@ -1,0 +1,38 @@
+{
+  "nota": "Super Sticker.",
+  "espera": {
+    "type": "sticker",
+    "label": "5,00 €",
+    "tier": 2,
+    "sticker": "https://lh3.googleusercontent.com/sticker=s176"
+  },
+  "item": {
+    "liveChatPaidStickerRenderer": {
+      "id": "ID-ij040oe6",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "purchaseAmountText": {
+        "simpleText": "5,00 €"
+      },
+      "sticker": {
+        "thumbnails": [
+          {
+            "url": "//lh3.googleusercontent.com/sticker=s176"
+          }
+        ]
+      },
+      "moneyChipBackgroundColor": 4278239141,
+      "backgroundColor": 4278239141
+    }
+  }
+}

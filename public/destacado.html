@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Destacado</title>
+<!--
+  MENSAJE DESTACADO MINIMALISTA (fuente de navegador en OBS, 1920 x 1080, 30 FPS)
+  El mensaje se elige desde el panel.
+  Parámetros opcionales:
+    ?pos=bottom|top|center   &align=center|left|right
+    &scale=1   &accent=7c9cff   &avatar=0 (ocultar foto)
+    &time=0    segundos hasta ocultarse solo (0 = hasta que lo quites en el panel)
+    &demo=1  &bg=1
+-->
+<style>
+  :root{--accent:#7c9cff;--s:1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;overflow:hidden;height:100%}
+  body{font:600 calc(34px*var(--s))/1.3 'Segoe UI',system-ui,sans-serif;color:#fff}
+  body.bg{background:linear-gradient(135deg,#6b7a99,#2d3444 60%,#a58f7a)}
+
+  #stage{position:absolute;inset:0;display:flex;padding:calc(60px*var(--s)) calc(70px*var(--s))}
+  .bottom #stage{align-items:flex-end} .top #stage{align-items:flex-start} .center #stage{align-items:center}
+  .a-center #stage{justify-content:center} .a-left #stage{justify-content:flex-start} .a-right #stage{justify-content:flex-end}
+
+  .card{
+    max-width:calc(1100px*var(--s));
+    padding:calc(18px*var(--s)) calc(26px*var(--s));
+    background:rgba(10,12,16,.72);border-radius:calc(16px*var(--s));
+    border-left:calc(6px*var(--s)) solid var(--c, var(--accent));
+    text-shadow:0 1px 3px rgba(0,0,0,.6);
+    animation:in .35s ease-out both;
+    overflow-wrap:anywhere;
+  }
+  .card.out{animation:out .35s ease-in forwards}
+  @keyframes in{from{opacity:0;transform:translateY(16px)}}
+  @keyframes out{to{opacity:0;transform:translateY(10px)}}
+
+  .who{display:flex;align-items:center;gap:calc(10px*var(--s));font-size:.68em;margin-bottom:calc(6px*var(--s))}
+  .av{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover}
+  .n{font-weight:800}
+  .member .n{color:var(--accent)} .mod .n{color:#8fb0ff} .owner .n{color:#ffd54a}
+  .chip{background:var(--c);color:var(--k);font-weight:800;padding:0 calc(9px*var(--s));border-radius:calc(7px*var(--s));text-shadow:none}
+  .t{font-weight:600}
+  .emote{height:1.2em;vertical-align:-.25em}
+  .stk{height:calc(140px*var(--s));display:block}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+(function(){
+  const P = new URLSearchParams(location.search);
+  const stage = document.getElementById('stage');
+  document.documentElement.style.setProperty('--accent', '#' + (P.get('accent') || '7c9cff').replace('#',''));
+  document.documentElement.style.setProperty('--s', Number(P.get('scale') || 1));
+  document.body.classList.add(P.get('pos') || 'bottom', 'a-' + (P.get('align') || 'center'));
+  if (P.get('bg') === '1') document.body.classList.add('bg');
+  const AUTO = Number(P.get('time') || 0), SHOW_AV = P.get('avatar') !== '0';
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TIERS = [['#1e88e5','#fff'],['#00b8d4','#04262c'],['#00bfa5','#02241f'],['#ffb300','#2b1d00'],['#f57c00','#fff'],['#e91e63','#fff'],['#e62117','#fff']];
+  const body = m => m.html != null ? m.html : esc(m.text);
+
+  let current = null, timer = null;
+  function show(m){
+    hide(true);
+    const r = m.roles || [];
+    const el = document.createElement('div');
+    el.className = 'card' + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
+    const av = SHOW_AV && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
+    const icon = r.includes('owner') ? '👑 ' : r.includes('mod') ? '🔧 ' : r.includes('member') ? '★ ' : '';
+    let chip = '', text;
+
+    if (m.type === 'superchat' || m.type === 'sticker') {
+      const [c, k] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))];
+      el.style.setProperty('--c', c); el.style.setProperty('--k', k);
+      chip = `<span class="chip">${esc(m.label || '')}</span>`;
+      text = m.type === 'sticker' ? (m.sticker ? `<img class="stk" src="${esc(m.sticker)}" alt="">` : 'Super Sticker') : body(m);
+    } else if (m.type === 'gift') text = `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`;
+    else if (m.type === 'member') text = '★ ¡nuevo miembro del canal!';
+    else if (m.type === 'regaloyt') text = `🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? `<br><img class="stk" src="${esc(m.sticker)}" alt="">` : ''}`;
+    else if (m.type === 'milestone') text = `★ ${esc(m.title || '')}${body(m) ? '<br>' + body(m) : ''}`;
+    else text = body(m);
+
+    el.innerHTML = `<div class="who">${av}<span class="n">${icon}${esc(m.name)}</span>${chip}</div><div class="t">${text}</div>`;
+    el.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.classList.contains('emote') ? i.replaceWith(i.alt || '') : i.remove(); }, true);
+    stage.appendChild(el);
+    current = el;
+    if (AUTO > 0) timer = setTimeout(() => hide(), AUTO * 1000);
+  }
+  function hide(instant){
+    clearTimeout(timer);
+    const el = current; current = null;
+    if (!el) return;
+    if (instant) return el.remove();
+    el.classList.add('out'); setTimeout(() => el.remove(), 350);
+  }
+
+  if (P.get('demo') === '1') {
+    const S = [
+      {type:'chat', name:'Lucía_G', text:'¿cuándo es el próximo directo con invitados? 😄', roles:['member']},
+      {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana, ¡no cambies nunca!'},
+      {type:'gift', name:'KevinTV', count:10},
+    ];
+    let i = 0; show(S[0]); setInterval(() => show(S[++i % S.length]), 5000);
+  } else if (location.protocol.startsWith('http')) {
+    const es = new EventSource('/events');
+    es.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.t === 'feature') show(d.m);
+      else if (d.t === 'unfeature') hide();
+      else if (d.t === 'hello' && d.featured) show(d.featured);
+    };
+  }
+})();
+</script>
+</body>
+</html>

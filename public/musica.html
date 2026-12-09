@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Música (reproductor)</title>
+<!--
+  REPRODUCTOR DE MÚSICA INVISIBLE (fuente de navegador en OBS)
+  - Tamaño: cualquiera (no se ve nada). Puedes ponerla en todas tus escenas o en una escena común.
+  - Marca "Controlar audio mediante OBS" para que salga en el mezclador de audio de OBS.
+  - Se controla desde el panel (zona MÚSICA)
+  - Cada canción sigue por donde iba si vuelves a ella, y suena en bucle.
+-->
+<style>
+  html,body{background:transparent;margin:0;font:600 16px system-ui;color:#fff}
+  #unlock{display:none;position:fixed;inset:0;place-items:center;background:#0009;cursor:pointer}
+</style>
+</head>
+<body>
+<div id="unlock">🔈 Haz clic para activar el sonido (solo pasa en el navegador, no en OBS)</div>
+<script>
+(function(){
+  const A = [new Audio(), new Audio()];
+  A.forEach(a => { a.loop = true; a.preload = 'auto'; a.volume = 0; });
+  window.players = A;   // para diagnóstico
+  let active = 0;              // índice del reproductor que suena ahora
+  let cur = { track: '', playing: false, volume: .35, fade: 2 };
+  const pos = {};              // posición guardada de cada canción
+  const curve = v => v * v;    // volumen más natural al oído
+
+  // Fundido entre volúmenes (ligero: 20 pasos por segundo)
+  const fades = new Map();
+  function fadeTo(a, target, secs, done){
+    clearInterval(fades.get(a));
+    if (!secs) { a.volume = target; done && done(); return; }
+    const from = a.volume, steps = Math.max(1, Math.round(secs * 20)); let i = 0;
+    fades.set(a, setInterval(() => {
+      i++; a.volume = Math.min(1, Math.max(0, from + (target - from) * (i / steps)));
+      if (i >= steps) { clearInterval(fades.get(a)); done && done(); }
+    }, 50));
+  }
+
+  function play(a){
+    const p = a.play();
+    if (p) p.catch(() => { const u = document.getElementById('unlock'); u.style.display = 'grid'; u.onclick = () => { u.style.display = 'none'; a.play(); }; });
+  }
+
+  function apply(s){
+    // volumen final = volumen general × volumen propio de la canción
+    const target = Math.min(1, curve(s.out ?? s.volume));
+    const a = A[active];
+    const same = a.dataset.track === s.track;
+
+    if (!s.playing || !s.track) {                       // parar
+      if (!a.paused) fadeTo(a, 0, s.fade, () => { pos[a.dataset.track] = a.currentTime; a.pause(); });
+    } else if (same) {                                  // misma canción: reanudar o cambiar volumen
+      if (a.paused) { a.volume = 0; play(a); }
+      fadeTo(a, target, a.volume === 0 ? s.fade : .3);
+    } else {                                            // cambio de canción: fundido cruzado
+      const old = a, next = A[active = 1 - active];
+      if (!old.paused) fadeTo(old, 0, s.fade, () => { pos[old.dataset.track] = old.currentTime; old.pause(); });
+      if (next.dataset.track && !next.paused) pos[next.dataset.track] = next.currentTime;
+      next.dataset.track = s.track;
+      next.src = '/musica/' + encodeURIComponent(s.track);
+      next.volume = 0;
+      next.onloadedmetadata = () => { const t = pos[s.track] || 0; if (t < next.duration - 1) next.currentTime = t; next.onloadedmetadata = null; };
+      play(next);
+      fadeTo(next, target, s.fade);
+    }
+    cur = s;
+  }
+
+  const es = new EventSource('/events');
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    if (d.t === 'music') apply(d.s);
+    else if (d.t === 'hello' && d.music) apply(d.music);
+  };
+})();
+</script>
+</body>
+</html>

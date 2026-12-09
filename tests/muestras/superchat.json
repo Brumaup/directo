@@ -1,0 +1,38 @@
+{
+  "nota": "Super Chat amarillo (nivel 3).",
+  "espera": {
+    "type": "superchat",
+    "label": "10,00 €",
+    "tier": 3,
+    "contiene": "Gran directo"
+  },
+  "item": {
+    "liveChatPaidMessageRenderer": {
+      "id": "ID-th3z3s7g",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "purchaseAmountText": {
+        "simpleText": "10,00 €"
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "¡Gran directo!"
+          }
+        ]
+      },
+      "headerBackgroundColor": 4294953512,
+      "bodyBackgroundColor": 4294961979
+    }
+  }
+}

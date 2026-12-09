@@ -1,0 +1,42 @@
+{
+  "nota": "Regalo de 5 membresías.",
+  "espera": {
+    "type": "gift",
+    "name": "Generoso",
+    "count": 5
+  },
+  "item": {
+    "liveChatSponsorshipsGiftPurchaseAnnouncementRenderer": {
+      "id": "ID-regalo",
+      "timestampUsec": "1765000000000000",
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "header": {
+        "liveChatSponsorshipsHeaderRenderer": {
+          "authorName": {
+            "simpleText": "@Generoso"
+          },
+          "authorPhoto": {
+            "thumbnails": [
+              {
+                "url": "https://yt4.ggpht.com/ejemplo=s64"
+              }
+            ]
+          },
+          "primaryText": {
+            "runs": [
+              {
+                "text": "Ha regalado "
+              },
+              {
+                "text": "5"
+              },
+              {
+                "text": " membresías"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

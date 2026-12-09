@@ -1,0 +1,57 @@
+{
+  "nota": "Real, capturado de un directo (nombre anonimizado).",
+  "espera": {
+    "type": "chat",
+    "name": "Espectador",
+    "contiene": "great"
+  },
+  "item": {
+    "liveChatTextMessageRenderer": {
+      "message": {
+        "runs": [
+          {
+            "text": "great "
+          },
+          {
+            "emoji": {
+              "emojiId": "🙂‍↕",
+              "shortcuts": [
+                ":head_shaking_vertically:"
+              ],
+              "searchTerms": [
+                "head",
+                "shaking",
+                "vertically"
+              ],
+              "image": {
+                "thumbnails": [
+                  {
+                    "url": "https://fonts.gstatic.com/s/e/notoemoji/15.1/1f642_200d_2195/72.png"
+                  }
+                ],
+                "accessibility": {
+                  "accessibilityData": {
+                    "label": "🙂‍↕"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "id": "ID-ejemplo-real",
+      "timestampUsec": "1796848457181490",
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx"
+    }
+  }
+}

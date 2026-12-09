@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Chat</title>
+<!--
+  CHAT FLOTANTE MINIMALISTA (fuente de navegador en OBS, fondo transparente)
+  Recomendado: 450 x 900, a 30 FPS.
+
+  Parámetros opcionales:
+    ?pos=left|right     lado hacia el que se alinean los mensajes
+    &solo=todo|miembros|superchats   qué mensajes se muestran
+    &fade=20            segundos que dura cada mensaje (0 = no desaparece)
+    &max=10             mensajes a la vez
+    &scale=1            tamaño (1.2 = 20 % más grande)
+    &accent=7c9cff      color de acento (miembros, eventos)
+    &avatar=1           mostrar foto de perfil (por defecto no, más ligero)
+    &rate=300  &queue=6 ritmo con chat muy rápido (Super Chats nunca se saltan)
+    &demo=1  &bg=1      mensajes y fondo de prueba
+-->
+<style>
+  :root{--accent:#7c9cff;--s:1}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:transparent;overflow:hidden;height:100%}
+  body{font:600 calc(17px*var(--s))/1.35 'Segoe UI',system-ui,sans-serif;color:#fff}
+  body.bg{background:linear-gradient(135deg,#6b7a99,#2d3444 60%,#a58f7a)}
+
+  #chat{position:absolute;inset:auto 0 0 0;padding:calc(12px*var(--s));display:flex;flex-direction:column;gap:calc(6px*var(--s))}
+  body.right #chat{align-items:flex-end} body.left #chat{align-items:flex-start}
+
+  .m{
+    max-width:100%;padding:calc(6px*var(--s)) calc(11px*var(--s));
+    background:rgba(10,12,16,.55);border-radius:calc(10px*var(--s));
+    text-shadow:0 1px 2px rgba(0,0,0,.6);
+    animation:in .25s ease-out both;
+    overflow-wrap:anywhere;
+  }
+  .m.out{animation:out .4s ease-in forwards}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}}
+  @keyframes out{to{opacity:0}}
+
+  .n{font-weight:800;margin-right:calc(6px*var(--s))}
+  .av{width:1.3em;height:1.3em;border-radius:50%;vertical-align:-.3em;margin-right:calc(6px*var(--s));object-fit:cover}
+  .emote{height:1.3em;vertical-align:-.3em}
+  .t{font-weight:500}
+
+  /* roles */
+  .member .n{color:var(--accent)}
+  .mod .n{color:#8fb0ff}
+  .owner .n{color:#ffd54a}
+  .ic{font-size:.8em;margin-right:3px}
+
+  /* Super Chat / Sticker: borde y etiqueta con el color de su nivel */
+  .paid{border-left:calc(4px*var(--s)) solid var(--c);background:rgba(10,12,16,.7)}
+  .chip{display:inline-block;background:var(--c);color:var(--k);font-weight:800;font-size:.85em;
+        padding:0 calc(7px*var(--s));border-radius:calc(6px*var(--s));margin-right:calc(6px*var(--s));text-shadow:none}
+  .stk{display:block;height:calc(64px*var(--s));margin-top:calc(4px*var(--s))}
+
+  /* Eventos: miembro nuevo, regalo */
+  .ev{border-left:calc(4px*var(--s)) solid var(--accent)}
+  .ev .t{opacity:.9}
+  .gift{height:2.2em;vertical-align:middle;margin-left:6px}
+</style>
+</head>
+<body>
+<div id="chat"></div>
+<script>
+(function(){
+  const P = new URLSearchParams(location.search);
+  const chat = document.getElementById('chat');
+  const cfg = {
+    fade: Number(P.get('fade') ?? 20), max: Number(P.get('max') || 10),
+    solo: (P.get('solo') || 'todo').toLowerCase(), avatar: P.get('avatar') === '1',
+  };
+  document.documentElement.style.setProperty('--accent', '#' + (P.get('accent') || '7c9cff').replace('#',''));
+  document.documentElement.style.setProperty('--s', Number(P.get('scale') || 1));
+  document.body.classList.add(P.get('pos') === 'right' ? 'right' : 'left');
+  if (P.get('bg') === '1') document.body.classList.add('bg');
+
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TIERS = [['#1e88e5','#fff'],['#00b8d4','#04262c'],['#00bfa5','#02241f'],['#ffb300','#2b1d00'],['#f57c00','#fff'],['#e91e63','#fff'],['#e62117','#fff']];
+  const body = m => m.html != null ? m.html : esc(m.text);
+  const isPaid = m => m.type === 'superchat' || m.type === 'sticker';
+  const isMemberish = m => (m.roles||[]).includes('member') || ['member','gift','milestone','regaloyt'].includes(m.type);
+
+  function allowed(m){
+    if (m.type === 'giftreceived') return false;
+    if (cfg.solo === 'superchats') return isPaid(m);
+    if (cfg.solo === 'miembros') return isMemberish(m) || isPaid(m);
+    return true;
+  }
+
+  function render(m){
+    const r = m.roles || [];
+    const el = document.createElement('div');
+    el.className = 'm' + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
+    const av = cfg.avatar && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
+    const icon = r.includes('owner') ? '<span class="ic">👑</span>' : r.includes('mod') ? '<span class="ic">🔧</span>' : r.includes('member') ? '<span class="ic">★</span>' : '';
+    const name = `${av}${icon}<span class="n">${esc(m.name)}</span>`;
+    let life = cfg.fade;
+
+    if (isPaid(m)) {
+      const [c, k] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))];
+      el.classList.add('paid'); el.style.setProperty('--c', c); el.style.setProperty('--k', k);
+      el.innerHTML = `<span class="chip">${esc(m.label || '')}</span>${name}`
+        + (m.type === 'sticker' ? (m.sticker ? `<img class="stk" src="${esc(m.sticker)}" alt="">` : '') : `<span class="t">${body(m)}</span>`);
+      if (life) life = Math.max(life, 30 + 10 * (m.tier || 0));       // más nivel, más tiempo en pantalla
+    } else if (m.type === 'regaloyt') {
+      el.classList.add('ev');
+      el.innerHTML = `${name}<span class="t">🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? `<img class="gift" src="${esc(m.sticker)}" alt="">` : ''}</span>`;
+      if (life) life = Math.max(life, 25);
+    } else if (m.type === 'member' || m.type === 'gift' || m.type === 'milestone') {
+      el.classList.add('ev');
+      const what = m.type === 'gift' ? `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`
+                 : m.type === 'milestone' ? `★ ${esc(m.title || 'aniversario de miembro')}${body(m) ? ' · ' + body(m) : ''}`
+                 : '★ ¡nuevo miembro!';
+      el.innerHTML = `${name}<span class="t">${what}</span>`;
+      if (life) life = Math.max(life, 25);
+    } else {
+      el.innerHTML = `${name}<span class="t">${body(m)}</span>`;
+    }
+
+    if (m.id) el.dataset.id = m.id;
+    chat.appendChild(el);
+    while (chat.children.length > cfg.max) chat.firstElementChild.remove();
+    if (life > 0) setTimeout(() => hide(el), life * 1000);
+  }
+  function hide(el){
+    if (!el.isConnected) return;
+    el.classList.add('out');
+    setTimeout(() => el.remove(), 400);
+  }
+  // imagen que no carga: se quita (emote -> su texto)
+  chat.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.classList.contains('emote') ? i.replaceWith(i.alt || '') : i.remove(); }, true);
+
+  // ---- cola: los mensajes salen al momento y, si llegan muchos juntos, se reparten en
+  //      pocos décimos de segundo (no se tiran). Solo si se acumulan más de "queue"
+  //      mensajes normales (ilegible de todas formas) se saltan los más viejos.
+  //      Los de pago y los eventos nunca se saltan.
+  const TICK = Number(P.get('rate') || 120), QMAX = Number(P.get('queue') || 40);
+  const hi = [], lo = [];
+  function enqueue(m){
+    if (!allowed(m)) return;
+    if (m.type === 'chat') { lo.push(m); if (lo.length > QMAX) lo.shift(); } else hi.push(m);
+  }
+  setInterval(() => {
+    const pend = hi.length + lo.length; if (!pend) return;
+    let n = Math.max(1, Math.ceil(pend / 6));      // con cola grande, varios por tic para no ir con retraso
+    while (n-- > 0) { const m = hi.shift() || lo.shift(); if (!m) break; render(m); }
+  }, TICK);
+  window.addChatMessage = enqueue;
+
+  // ---- conexión con la app
+  if (P.get('demo') === '1') {
+    const S = [
+      {type:'chat', name:'Lucía_G', text:'holaaa, llegué justo 👋'},
+      {type:'chat', name:'ModeradorX', text:'recordad respetar las normas', roles:['mod']},
+      {type:'chat', name:'Marta Ríos', text:'un año aquí y no me pierdo ni uno', roles:['member'], memberMonths:12},
+      {type:'superchat', name:'DarkNico', tier:2, label:'5,00 €', text:'¡para un café!'},
+      {type:'chat', name:'Tú', text:'gracias a todos por estar aquí', roles:['owner']},
+      {type:'member', name:'Sofi.mp4'},
+      {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana', roles:['member']},
+      {type:'gift', name:'KevinTV', count:5},
+      {type:'sticker', name:'Andrés', tier:1, label:'2,00 €', sticker:''},
+    ];
+    let i = 0; setInterval(() => enqueue({...S[i++ % S.length], id: 'd' + i}), 1500);
+  } else if (location.protocol.startsWith('http')) {
+    const es = new EventSource('/events');
+    es.onmessage = e => {
+      const d = JSON.parse(e.data);
+      if (d.t === 'msg') enqueue(d.m);
+      else if (d.t === 'del') { const el = chat.querySelector('[data-id="' + CSS.escape(d.id) + '"]'); if (el) el.remove(); }
+      else if (d.t === 'clear') { chat.innerHTML = ''; hi.length = lo.length = 0; }
+    };
+  }
+})();
+</script>
+</body>
+</html>

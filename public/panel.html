@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ඕ Directo</title>
+<link rel="icon" href="/icono.png">
+<style>
+  :root{
+    --bg:#0f1115;--panel:#161a21;--panel2:#1c212a;--line:#262c37;
+    --text:#e9edf3;--muted:#8b95a7;--accent:#7c9cff;--ok:#2ecc71;--warn:#f5b041;--bad:#ff5f56;
+    --chat:#7c9cff;--music:#f5b041;
+    --font:'Inter','Segoe UI',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{font-family:var(--font);background:var(--bg);color:var(--text);font-size:14px;display:flex;flex-direction:column;overflow:hidden}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);border-radius:8px;padding:7px 12px;font-weight:600}
+  button:hover{border-color:#3a4252}
+  button:focus{outline:none}
+  button.primary{background:var(--accent);border-color:var(--accent);color:#0b0d12}
+  button.danger{background:transparent;border-color:#5a2b2b;color:#ff8a84}
+  input,select{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 11px;outline:none}
+  input:focus,select:focus{border-color:var(--accent)}
+  input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--music)}
+
+  /* ---- barra superior ---- */
+  nav{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#0b0d11;border-bottom:1px solid var(--line)}
+  nav .brand{font-weight:800;font-size:14px;display:flex;align-items:center;gap:7px}
+  nav .mk{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:7px;background:linear-gradient(#4a546a,#2c3342);box-shadow:inset 0 -3px 0 #1a1e27,0 1px 3px rgba(0,0,0,.5);color:#a99cff;font-size:16px;font-family:'Nirmala UI','Iskoola Pota',sans-serif;padding-bottom:2px}
+  nav .ver{font-size:10.5px;font-weight:700;color:var(--music);border:1px solid color-mix(in srgb,var(--music) 45%,transparent);padding:1px 7px;border-radius:999px}
+  nav .sp{flex:1}
+  nav .zoom{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
+  nav .zoom button,nav .off{background:transparent;border:1px solid var(--line);color:var(--muted);padding:4px 9px;font-size:12px}
+  nav .zoom button:hover{color:var(--text)}
+  nav .off:hover{color:#ff8a84;border-color:#5a2b2b}
+
+  /* ---- aviso de actualización ---- */
+  #upd{display:none;align-items:center;gap:10px;padding:8px 16px;font-size:13px;background:#14203a;color:#c9d6ff;border-bottom:1px solid #2a3b66}
+  #upd.on{display:flex}
+  #upd span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9fb0d8}
+  #upd button{padding:4px 11px;font-size:12px}
+  #upd #updX{background:transparent;border:0;color:#9fb0d8}
+  #upd.busy button{display:none}
+  /* ---- aviso de salud del lector ---- */
+  #salud{display:none;align-items:center;gap:10px;padding:9px 16px;font-size:13px;border-bottom:1px solid var(--line)}
+  #salud.aviso{display:flex;background:#2a2210;color:#f5d48a}
+  #salud.roto{display:flex;background:#2e1416;color:#ffb3ae}
+  #salud b{white-space:nowrap} #salud span{flex:1}
+  #salud button{padding:4px 10px;font-size:12px}
+  #diag{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
+  #diag.on{display:flex}
+  #diag .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(620px,92vw);max-height:86vh;overflow:auto;padding:18px}
+  #diag h3{font-size:15px;margin-bottom:10px}
+  #diag .st{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+  #diag .st i{font-style:normal;width:18px;flex:none}
+  #diag .st small{display:block;color:var(--muted);margin-top:2px}
+  #diag .fin{margin-top:12px;padding:10px;border-radius:8px;background:var(--panel2);font-size:13px;line-height:1.45}
+  #diag textarea{width:100%;height:90px;margin-top:8px;background:var(--bg);color:var(--muted);border:1px solid var(--line);border-radius:8px;font:11px monospace;padding:6px}
+
+  /* ---- dos zonas: CHAT | MÚSICA ---- */
+  #app{flex:1;display:flex;min-height:0}
+  #chatZone{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+  #musicZone{width:var(--mw,560px);max-width:72%;min-width:340px;flex:none;display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--panel)}
+  .zl{display:flex;align-items:center;gap:8px;padding:7px 14px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-top:3px solid var(--zc);background:color-mix(in srgb,var(--zc) 9%,#0f1115);color:var(--zc)}
+  #chatZone .zl{--zc:var(--chat)} #musicZone .zl{--zc:var(--music)}
+
+  header{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
+  #src{flex:1;min-width:220px}
+  .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12.5px;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .pill.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)} .pill.live{color:var(--text)}
+  .pill.wait .dot{background:var(--warn)} .pill.err .dot{background:var(--bad)} .pill.err{color:#ff8a84}
+
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
+
+  /* ---- lista del chat ---- */
+  .col{display:flex;flex-direction:column;min-height:0}
+  .tools{display:flex;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+  .tab{padding:6px 11px;border-radius:999px;font-size:13px;background:transparent}
+  .tab.on{background:var(--accent);border-color:var(--accent);color:#0b0d12}
+  .tab .n{opacity:.7;font-weight:500;margin-left:3px}
+  #q{margin-left:auto;width:200px;padding:6px 10px}
+  #list{flex:1;overflow-y:auto;padding:6px 0;position:relative}
+  #paused{position:sticky;bottom:8px;margin:0 auto;width:max-content;display:none;background:var(--accent);color:#0b0d12;font-weight:700;padding:7px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;z-index:2}
+  .row{display:flex;gap:10px;padding:7px 14px;align-items:flex-start;border-left:3px solid transparent;position:relative}
+  .row:hover{background:var(--panel)}
+  .row .av{width:28px;height:28px;border-radius:50%;flex:none;object-fit:cover;background:#333;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff}
+  .row .b{flex:1;min-width:0;line-height:1.4}
+  .row .nm{font-weight:700;margin-right:6px}
+  .row .tag{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:4px;vertical-align:1px}
+  .t-owner{background:#ffd54a;color:#2b2200}.t-mod{background:#5e84f1;color:#fff}.t-member{background:rgba(124,156,255,.18);color:var(--accent)}
+  .row .tx{word-wrap:break-word}
+  .row .tx .emote,.sc-item .emote{height:1.3em;vertical-align:-.3em}
+  .row .tm{color:var(--muted);font-size:11px;flex:none;padding-top:2px}
+  .row .feat{opacity:0;flex:none;padding:4px 10px;font-size:12px}
+  .row:hover .feat{opacity:1}
+  .row.is-feat{background:rgba(124,156,255,.16);border-left-color:var(--accent)}
+  .row.is-feat .feat{opacity:1;border-color:#5a2b2b;color:#ff8a84}
+  .row.is-feat .feat{font-size:0}
+  .row.is-feat .feat::after{content:"Quitar";font-size:12px}
+  .sc-item.on{outline:3px solid #fff;outline-offset:-3px}
+  .row.paid{border-left-color:var(--tier)}
+  .row.paid .amt{display:inline-block;background:var(--tier);color:var(--ink);font-weight:800;font-size:12px;padding:1px 8px;border-radius:6px;margin-right:6px}
+  .row.event{color:#c9d3ff}
+  .row .tx .gift{height:2em}
+
+  /* ---- lateral del chat ---- */
+  aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+  aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 14px 8px}
+  #featured{margin:0 12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-height:70px}
+  #featured .empty{color:var(--muted);font-size:13px}
+  #featured .fx{display:flex;gap:8px;margin-top:10px}
+  #paid{flex:1;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+  .sc-item{border-radius:10px;overflow:hidden;background:var(--tier);color:var(--ink);cursor:pointer;flex:none}
+  .sc-item .h{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:rgba(0,0,0,.15);font-weight:700;font-size:13px}
+  .sc-item .m{padding:7px 10px;font-size:13px}
+  .sc-item.done{opacity:.55}
+  .sc-item.event{--tier:#3b4a7a;--ink:#fff}
+  .ztools{margin-left:auto;display:flex;gap:6px;letter-spacing:0;text-transform:none}
+  .zb{padding:3px 10px;font-size:12px;font-weight:600;background:transparent;color:var(--muted);border-color:var(--line)}
+  .zb:hover,.zb.on{color:var(--text);border-color:var(--chat)}
+  .pop{position:fixed;z-index:45;width:380px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--chat);border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);display:none;flex-direction:column;gap:7px}
+  .pop.on{display:flex}
+  .pop h4{display:flex;align-items:center;font-size:14px}
+  .pop .pclose{margin-left:auto;padding:2px 8px;font-size:12px;background:transparent;color:var(--muted)}
+  .pop .lnk{display:flex;gap:6px}
+  .pop .lnk input{flex:1;font-size:12px;padding:6px 8px;color:var(--muted)}
+  .pop .test{display:flex;gap:6px;flex-wrap:wrap}
+  .pop .test button{font-size:13px;padding:7px 11px}
+  .pop label{margin-top:4px}
+  .foot .lnk{display:flex;gap:6px}
+  .foot .lnk input{flex:1;font-size:12px;padding:6px 8px;color:var(--muted)}
+  .foot .test{display:flex;gap:6px;flex-wrap:wrap}
+  .foot .test button{font-size:12px;padding:5px 9px}
+  .hint{color:var(--muted);font-size:12px}
+
+  /* ---- zona de música ---- */
+  #musicZone .zl select{margin-left:auto;padding:4px 8px;font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;color:var(--text);max-width:170px}
+  #musicZone .zl .ib{padding:3px 8px;font-size:12px;letter-spacing:0;color:var(--muted);background:transparent}
+  #musicZone .zl .ib:hover{color:var(--text)}
+  #now{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  #now .nd{width:12px;height:12px;border-radius:50%;background:var(--line);flex:none}
+  #now.on .nd{background:var(--c);box-shadow:0 0 10px var(--c);animation:pulse 1.2s ease-in-out infinite}
+  #now .nt{flex:1;min-width:0}
+  #now b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #now small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #nowStop{background:#3a2020;border-color:#5a2b2b;color:#ffb3ae}
+  #nowStop:disabled{opacity:.35;cursor:default}
+  .mctl{display:grid;grid-template-columns:auto 1fr auto;gap:6px 10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .mctl span:last-child,.mctl .v{min-width:38px;text-align:right}
+  .mhead{display:flex;align-items:center;gap:8px;padding:10px 14px 6px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+  .mhead button{margin-left:auto;padding:4px 10px;font-size:12px;text-transform:none;letter-spacing:0}
+  body.editing #mEdit{background:var(--music);border-color:var(--music);color:#0b0d12}
+  #slotGrid{flex:1;overflow-y:auto;padding:4px 14px 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:8px;align-content:start}
+  .slot{--c:#7c9cff;position:relative;border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;background:var(--panel2);padding:8px 10px 6px;cursor:pointer;min-width:0;user-select:none}
+  .slot:hover{border-color:var(--c)}
+  .slot.on{background:color-mix(in srgb,var(--c) 22%,var(--panel2));border-color:var(--c)}
+  .slot .top{display:flex;align-items:center;gap:6px}
+  .slot .num{font-size:11px;color:var(--muted);min-width:14px}
+  .slot .nm{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+  .slot.on .nm::before{content:"▶ ";color:var(--c)}
+  .slot .tr{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 4px 20px}
+  .slot .sv{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .slot .sv input{flex:1;min-width:0;height:14px}
+  .slot .sv span{min-width:32px;text-align:right}
+  .slot.empty{border-left-color:var(--line);cursor:default;background:transparent;border-style:dashed}
+  .slot.empty .nm{color:var(--muted);font-weight:500}
+  .slot select,.slot input[type=text]{width:100%;padding:4px 6px;font-size:12px;margin-top:4px}
+  .slot .x{position:absolute;top:5px;right:6px;padding:1px 7px;font-size:11px;background:transparent;color:var(--muted)}
+  .slot .x:hover{color:#ff8a84}
+  .slot.missing .tr{color:#ff8a84}
+  .slot .tr:empty{display:none}
+  #addSlots{grid-column:1/-1;background:transparent;border-style:dashed;color:var(--muted);font-size:12px}
+  .mfoot{border-top:1px solid var(--line);padding:9px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+  .mfoot #mDir{flex:1;min-width:120px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl;text-align:left}
+  .mfoot button{padding:4px 9px;font-size:12px}
+  #trackList{max-height:30%;overflow-y:auto;border-top:1px solid var(--line);padding:6px 14px;display:none}
+  body.tracks #trackList{display:block}
+  #trackList div{padding:5px 8px;border-radius:6px;cursor:pointer;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #trackList div:hover{background:var(--panel2)}
+  #trackList div.on{color:var(--music)}
+  @keyframes pulse{50%{transform:scale(.6)}}
+
+  /* ---- barra compacta (cuando no cabe la columna de música, p. ej. dentro de OBS) ---- */
+  #mbar{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:3px solid var(--music);background:var(--panel)}
+  #mbar .chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
+  .chip{--c:#7c9cff;flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
+  .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
+  .chip.on{background:var(--c);border-color:var(--c);color:#0b0d12}
+  .chip.on::before{background:#0b0d12;animation:pulse 1.2s infinite}
+  #mbar .bstop{padding:5px 10px;border-radius:999px}
+  #mbar input[type=range]{width:80px}
+  #mbar .bopen{padding:5px 10px;border-color:var(--music);color:var(--music)}
+  #mbar .bopen{display:none}
+  body.compact #mbar .bopen{display:inline-block}
+  /* separador arrastrable entre CHAT y MÚSICA */
+  #split{width:6px;flex:none;cursor:col-resize;background:var(--line);transition:background .15s}
+  #split:hover,#split.drag{background:var(--music)}
+  body.compact #split{display:none}
+  body.compact #musicZone{display:none;position:fixed;top:0;right:0;bottom:0;width:min(440px,100%);z-index:40;box-shadow:-10px 0 30px rgba(0,0,0,.5)}
+  body.compact.mopen #musicZone{display:flex}
+  #mClose{display:none}
+  body.compact #mClose{display:inline-block}
+
+  /* ---- estrecho (panel acoplado dentro de OBS) ---- */
+  body.narrow main{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  body.narrow aside{order:-1;border-left:0;border-bottom:1px solid var(--line);padding-bottom:10px}
+  body.narrow aside h2:not(:first-child),body.narrow #paid,body.narrow .foot{display:none !important}
+  body.narrow aside h2{padding:10px 12px 6px}
+  body.narrow #featured{margin:0 10px;min-height:0;padding:10px}
+  body.narrow header{padding:8px 10px;gap:6px}
+  body.narrow #src{min-width:0} body.narrow .pill{max-width:100%}
+  body.narrow #q{width:100%;margin-left:0}
+  body.narrow .tab{padding:5px 9px;font-size:12px}
+  body.narrow .row .feat{display:none}
+  body.narrow nav .brand{display:none}
+  body.narrow #mbar{flex-wrap:wrap}
+  body.narrow #mbar .chips{flex-basis:100%;flex-wrap:wrap;overflow:visible}
+  body.narrow #mbar input[type=range]{flex:1}
+
+  /* ---- solo música (/?solo=musica) ---- */
+  body.solomusica #chatZone,body.solomusica #mbar{display:none !important}
+  body.solomusica #musicZone{display:flex !important;position:static;width:auto;flex:1;box-shadow:none}
+  body.solomusica #mClose{display:none !important}
+</style>
+</head>
+<body>
+<nav>
+  <span class="brand"><span class="mk">ඕ</span> Directo <span class="ver" id="appVer">beta</span></span>
+  <span class="sp"></span>
+  <span class="zoom" title="Tamaño de la letra">Letra <button id="zMinus">A−</button><span id="zVal">115%</span><button id="zPlus">A+</button></span>
+  <button class="off" id="powerOff" title="Apagar la app (chat y música)">⏻ Apagar</button>
+</nav>
+<div id="upd"><b>⬆ Nueva versión <span id="updV"></span></b><span id="updN"></span><button id="updVer" class="lnkbtn">Ver cambios</button><button id="updGo" class="primary">Actualizar ahora</button><button id="updX" title="Recordármelo luego">✕</button></div>
+<div id="salud"><b id="saludT"></b><span id="saludX"></span><button id="saludBtn">🩺 Diagnóstico</button></div>
+<div class="pop" id="popLinks">
+  <h4>🔗 Enlaces para OBS <button class="pclose">✕</button></h4>
+  <p class="hint">Añádelos en OBS como <b>fuente de navegador</b>.</p>
+  <label class="hint">Chat flotante (450 × 900)</label>
+  <div class="lnk"><input id="u-chat" readonly><button data-copy="u-chat">Copiar</button></div>
+  <label class="hint">Mensaje destacado (1920 × 1080)</label>
+  <div class="lnk"><input id="u-feat" readonly><button data-copy="u-feat">Copiar</button></div>
+  <label class="hint">Música (invisible; marca «Controlar audio mediante OBS»)</label>
+  <div class="lnk"><input id="u-mus" readonly><button data-copy="u-mus">Copiar</button></div>
+  <label class="hint">Este panel, como panel acoplado de OBS</label>
+  <div class="lnk"><input id="u-pan" readonly><button data-copy="u-pan">Copiar</button></div>
+</div>
+<div class="pop" id="popTest">
+  <h4>🧪 Probar sin directo <button class="pclose">✕</button></h4>
+  <p class="hint">Cada clic manda un mensaje de prueba al panel y a OBS.</p>
+  <div class="test">
+    <button data-test="chat">💬 Mensaje</button><button data-test="superchat">💰 Super Chat</button>
+    <button data-test="member">⭐ Miembro</button><button data-test="gift">🎁 Regalo membresías</button><button data-test="regaloyt">⭐ Regalo (Jewels)</button><button data-test="mod">🛡️ Mod</button>
+  </div>
+</div>
+<div id="diag"><div class="box"><h3>🩺 Diagnóstico del chat</h3><div id="diagBody">Comprobando… (unos 10 segundos)</div><div style="text-align:right;margin-top:12px"><button id="diagClose">Cerrar</button></div></div></div>
+
+<div id="app">
+  <!-- ======================= CHAT ======================= -->
+  <div id="chatZone">
+    <div class="zl">💬 Chat
+      <span class="ztools">
+        <button class="zb" data-pop="popLinks">🔗 Enlaces OBS</button>
+        <button class="zb" data-pop="popTest">🧪 Probar</button>
+        <button class="zb" id="diagBtn">🩺 Diagnóstico</button>
+      </span>
+    </div>
+    <header>
+      <input id="src" placeholder="Pega el enlace del directo o el @ de tu canal (ej. @tucanal)">
+      <button class="primary" id="go">Conectar</button>
+      <button class="danger" id="stop">Desconectar</button>
+      <span class="pill" id="st"><span class="dot"></span><span id="stt">Sin conectar</span></span>
+    </header>
+    <main>
+      <section class="col">
+        <div class="tools">
+          <button class="tab on" data-f="all">Todo<span class="n" id="n-all"></span></button>
+          <button class="tab" data-f="paid">💰 Super Chats<span class="n" id="n-paid"></span></button>
+          <button class="tab" data-f="members">⭐ Miembros<span class="n" id="n-members"></span></button>
+          <button class="tab" data-f="mods">🛡️ Mods</button>
+          <button class="tab" data-f="q">❓ Preguntas<span class="n" id="n-q"></span></button>
+          <input id="q" placeholder="Buscar nombre o texto…">
+        </div>
+        <div id="list"><div id="paused">⏸ Pausado — <span id="pn">0</span> nuevos · clic para seguir</div></div>
+      </section>
+      <aside>
+        <h2>En pantalla ahora</h2>
+        <div id="featured"><div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div></div>
+        <h2>Super Chats y eventos</h2>
+        <div id="paid"></div>
+      </aside>
+    </main>
+    <div id="mbar">
+      <div class="chips" id="chips"></div>
+      <button class="bstop" id="bStop" title="Parar (tecla 0)">■</button>
+      <input type="range" id="bVol" min="0" max="100" title="Volumen general">
+      <button class="bopen" id="bOpen">🎵 Música</button>
+    </div>
+  </div>
+
+  <div id="split" title="Arrastra para cambiar el ancho del chat y la música"></div>
+  <!-- ======================= MÚSICA ======================= -->
+  <div id="musicZone">
+    <div class="zl">🎵 Música
+      <select id="perfil" title="Perfil de música"></select>
+      <button class="ib" id="pNew" title="Nuevo perfil">＋</button>
+      <button class="ib" id="pRen" title="Cambiar nombre del perfil">✎</button>
+      <button class="ib" id="pDel" title="Borrar este perfil">🗑</button>
+      <button class="ib" id="mClose" title="Cerrar">✕</button>
+    </div>
+    <div id="now">
+      <span class="nd"></span>
+      <div class="nt"><b id="nowName">Sin música</b><small id="nowTrack">Haz clic en un espacio para que suene</small></div>
+      <button id="nowStop" title="Parar (tecla 0)">■ Parar</button>
+    </div>
+    <div class="mctl">
+      <span>🔊 General</span><input type="range" id="mVol" min="0" max="100"><span id="mVolN"></span>
+      <span>⇄ Fundido</span><input type="range" id="mFade" min="0" max="8" step="0.5"><span id="mFadeN"></span>
+    </div>
+    <div class="mhead">Espacios <span id="slotInfo" style="text-transform:none;letter-spacing:0"></span><button id="mEdit">✎ Editar</button></div>
+    <div id="slotGrid"></div>
+    <div id="trackList"></div>
+    <div class="mfoot">
+      📁 <span id="mDir"></span><span id="mCount"></span>
+      <button id="mOpenDir" title="Abrir la carpeta para meter o quitar canciones">Abrir carpeta</button>
+      <button id="mChDir" title="Usar otra carpeta de música">Cambiar</button>
+      <button id="mTracks">Todas ▾</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const $ = s => document.querySelector(s);
+  const list = $('#list'), paused = $('#paused'), paidBox = $('#paid');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hue = s => [...String(s)].reduce((h,c)=>(h*31 + c.charCodeAt(0))>>>0, 7) % 360;
+  const TIERS = [['#1e88e5','#fff'],['#00b8d4','#05252b'],['#00bfa5','#02241f'],['#ffb300','#2b1d00'],['#f57c00','#fff'],['#e91e63','#fff'],['#e62117','#fff']];
+  const MAX_ROWS = 500;
+
+  // ---- contraseña (solo si el servidor la pide)
+  let KEY = localStorage.getItem('panelKey') || '';
+  const api = async (path, body) => {
+    const r = await fetch('/api/' + path, { method:'POST', headers:{'content-type':'application/json','x-key':KEY}, body: JSON.stringify(body||{}) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 401) { askKey(); throw new Error('Contraseña'); }
+    if (!r.ok) throw new Error(j.error || 'Error');
+    return j;
+  };
+  function askKey(){ const k = prompt('Contraseña del panel:'); if (k != null) { KEY = k; localStorage.setItem('panelKey', k); location.reload(); } }
+
+  // ---- tamaño de letra (se guarda) y distribución según el ancho
+  let Z = Number(localStorage.getItem('panelZoom')) || 1.15;
+  if (new URLSearchParams(location.search).get('solo') === 'musica') document.body.classList.add('solomusica');
+  function layout(){
+    document.body.style.zoom = Z;
+    $('#zVal').textContent = Math.round(Z * 100) + '%';
+    const w = innerWidth / Z;     // ancho real disponible con la letra actual
+    document.body.classList.toggle('narrow', w < 860);
+    document.body.classList.toggle('compact', w < 860);   // solo en ventanas muy estrechas (panel de OBS) la música pasa a la barra
+  }
+  const setZ = d => { Z = Math.round(Math.max(.8, Math.min(1.8, Z + d)) * 100) / 100; localStorage.setItem('panelZoom', Z); layout(); };
+  $('#zMinus').onclick = () => setZ(-.05); $('#zPlus').onclick = () => setZ(.05);
+  addEventListener('resize', layout); layout();
+  // ancho de la zona de música (arrastrando el separador; se guarda)
+  const mz = document.getElementById('musicZone'), split = document.getElementById('split');
+  const savedW = localStorage.getItem('musicW'); if (savedW) mz.style.setProperty('--mw', savedW + 'px');
+  split.addEventListener('pointerdown', e => {
+    split.setPointerCapture(e.pointerId); split.classList.add('drag');
+    const move = ev => { const r = mz.getBoundingClientRect(); const w = Math.round((r.right - ev.clientX) / Z); mz.style.setProperty('--mw', w + 'px'); localStorage.setItem('musicW', w); };
+    const up = () => { split.classList.remove('drag'); split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); };
+    split.addEventListener('pointermove', move); split.addEventListener('pointerup', up);
+  });
+
+  // ======================================================= MÚSICA
+  let MU = null, editing = false, pendingRender = false;
+  const mapi = body => api('music', body).catch(e => { if (e.message !== 'Contraseña') alert(e.message); });
+  const short = t => String(t || '').split('/').pop().replace(/\.[^.]+$/, '');
+  const grid = $('#slotGrid');
+  const busy = () => { const a = document.activeElement; return a && grid.contains(a) && /INPUT|SELECT/.test(a.tagName); };
+
+  function renderMusic(mu){
+    MU = mu;
+    const playingSlot = mu.playing && mu.slot >= 0 ? mu.slots[mu.slot] : null;
+    // sonando ahora
+    const now = $('#now'), on = !!(mu.playing && mu.track);
+    now.classList.toggle('on', on);
+    now.style.setProperty('--c', playingSlot ? playingSlot.color : 'var(--music)');
+    $('#nowName').textContent = on ? (playingSlot ? playingSlot.label : short(mu.track)) : 'Sin música';
+    $('#nowTrack').textContent = on ? (playingSlot ? (mu.slot + 1) + ' · ' + short(mu.track) : 'Canción suelta') + ' · ' + Math.round(mu.out * 100) + '% de volumen' : 'Haz clic en un espacio para que suene';
+    $('#nowStop').disabled = !on;
+    if (document.activeElement !== $('#mVol')) { $('#mVol').value = Math.round(mu.volume * 100); }
+    $('#mVolN').textContent = Math.round(mu.volume * 100) + '%';
+    if (document.activeElement !== $('#mFade')) $('#mFade').value = mu.fade;
+    $('#mFadeN').textContent = mu.fade + ' s';
+    // perfiles
+    $('#perfil').innerHTML = mu.perfiles.map(p => `<option ${p === mu.perfil ? 'selected' : ''}>${esc(p)}</option>`).join('');
+    // carpeta
+    $('#mDir').textContent = mu.dir; $('#mDir').title = mu.dir;
+    $('#mCount').textContent = '· ' + mu.tracks.length + (mu.tracks.length === 1 ? ' canción' : ' canciones');
+    $('#trackList').innerHTML = mu.tracks.length ? mu.tracks.map(t => `<div data-t="${esc(t)}" class="${on && mu.slot < 0 && mu.track === t ? 'on' : ''}" title="${esc(t)}">▶ ${esc(short(t))}</div>`).join('')
+      : '<div style="cursor:default;color:var(--muted)">No hay canciones. Pulsa «Abrir carpeta» y mete ahí tus archivos de música.</div>';
+    // barra compacta
+    $('#chips').innerHTML = mu.slots.map((s, i) => s.track ? `<button class="chip ${mu.playing && mu.slot === i ? 'on' : ''}" style="--c:${s.color}" data-i="${i}" title="${esc(short(s.track))}">${esc(s.label)}</button>` : '').join('')
+      || '<span class="hint">Sin canciones asignadas</span>';
+    if (document.activeElement !== $('#bVol')) $('#bVol').value = Math.round(mu.volume * 100);
+    // espacios
+    const usados = mu.slots.filter(s => s.track).length;
+    $('#slotInfo').textContent = '· ' + usados + ' de ' + mu.slots.length;
+    if (busy()) { pendingRender = true; return; }
+    renderSlots();
+  }
+
+  function renderSlots(){
+    pendingRender = false;
+    const mu = MU, opts = sel => '<option value="">— elegir canción —</option>' + mu.tracks.map(t => `<option value="${esc(t)}" ${t === sel ? 'selected' : ''}>${esc(short(t))}</option>`).join('');
+    grid.innerHTML = mu.slots.map((s, i) => {
+      const on = mu.playing && mu.slot === i;
+      const missing = s.track && !mu.tracks.includes(s.track);
+      const key = i < 9 ? i + 1 : '';
+      if (editing) return `<div class="slot ${s.track ? '' : 'empty'}" style="--c:${s.color}" data-i="${i}">
+          <div class="top"><span class="num">${i + 1}</span><span class="nm">${esc(s.label || 'Vacío')}</span></div>
+          <input type="text" data-name="${i}" value="${esc(s.name)}" placeholder="Nombre (opcional)" maxlength="30">
+          <select data-assign="${i}">${opts(s.track)}</select>
+          ${s.track || s.name ? `<button class="x" data-clear="${i}" title="Vaciar este espacio">✕</button>` : ''}</div>`;
+      if (!s.track) return `<div class="slot empty" data-i="${i}">
+          <div class="top"><span class="num">${i + 1}</span><span class="nm">${esc(s.name || 'Vacío')}</span></div>
+          <select data-assign="${i}">${opts('')}</select></div>`;
+      const v = Math.round(s.vol * 100);
+      return `<div class="slot ${on ? 'on' : ''} ${missing ? 'missing' : ''}" style="--c:${s.color}" data-i="${i}" data-play="${i}" title="${on ? 'Clic para parar' : 'Clic para que suene'}${key ? ' (tecla ' + key + ')' : ''}">
+          <div class="top"><span class="num">${i + 1}</span><span class="nm">${esc(s.label)}</span></div>
+          <div class="tr">${missing ? '⚠ No está en la carpeta' : esc(s.name ? short(s.track) : '')}</div>
+          <label class="sv" title="Volumen de esta canción (también mientras suena)">🔉<input type="range" min="0" max="150" step="5" value="${v}" data-vol="${i}"><span>${v}%</span></label></div>`;
+    }).join('') + (mu.slots.length < 60 ? '<button id="addSlots">＋ Añadir 4 espacios</button>' : '');
+  }
+
+  // clics en los espacios
+  grid.addEventListener('click', e => {
+    if (e.target.closest('input,select,label')) return;
+    if (e.target.id === 'addSlots') return mapi({ action: 'addslots' });
+    const c = e.target.closest('[data-clear]'); if (c) { if (confirm('¿Vaciar el espacio ' + (+c.dataset.clear + 1) + '? (la canción no se borra de la carpeta)')) mapi({ action: 'clear', slot: +c.dataset.clear }); return; }
+    const p = e.target.closest('[data-play]'); if (!p) return;
+    const i = +p.dataset.play;
+    if (MU.playing && MU.slot === i) mapi({ action: 'stop' }); else mapi({ action: 'play', slot: i });
+  });
+  grid.addEventListener('change', e => {
+    const t = e.target;
+    if (t.dataset.assign != null) { mapi({ action: 'assign', slot: +t.dataset.assign, track: t.value }); t.blur(); }
+    else if (t.dataset.name != null) { mapi({ action: 'rename', slot: +t.dataset.name, name: t.value }); }
+    else if (t.dataset.vol != null) t.blur();
+  });
+  grid.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.name != null) e.target.blur(); });
+  let svT; grid.addEventListener('input', e => {
+    const t = e.target; if (t.dataset.vol == null) return;
+    t.nextElementSibling.textContent = t.value + '%';
+    clearTimeout(svT); svT = setTimeout(() => mapi({ action: 'slotvol', slot: +t.dataset.vol, vol: t.value / 100 }), 60);
+  });
+  grid.addEventListener('focusout', () => setTimeout(() => { if (pendingRender && !busy()) renderSlots(); }, 0));
+  $('#mEdit').onclick = () => { editing = !editing; document.body.classList.toggle('editing', editing); $('#mEdit').textContent = editing ? '✓ Listo' : '✎ Editar'; renderSlots(); };
+
+  // controles generales
+  $('#nowStop').onclick = $('#bStop').onclick = () => mapi({ action: 'stop' });
+  let vT; const vol = e => { $('#mVolN').textContent = e.target.value + '%'; clearTimeout(vT); vT = setTimeout(() => mapi({ action: 'volume', volume: e.target.value / 100 }), 60); };
+  $('#mVol').oninput = vol; $('#bVol').oninput = vol;
+  $('#mVol').onchange = $('#bVol').onchange = e => e.target.blur();
+  $('#mFade').oninput = e => $('#mFadeN').textContent = e.target.value + ' s';
+  $('#mFade').onchange = e => { mapi({ action: 'fade', fade: +e.target.value }); e.target.blur(); };
+  $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i; if (MU.playing && MU.slot === i) mapi({ action: 'stop' }); else mapi({ action: 'play', slot: i }); };
+  $('#bOpen').onclick = () => document.body.classList.add('mopen');
+  $('#mClose').onclick = () => document.body.classList.remove('mopen');
+  $('#trackList').onclick = e => { const d = e.target.closest('[data-t]'); if (d) mapi({ action: 'play', track: d.dataset.t }); };
+  $('#mTracks').onclick = () => { const o = document.body.classList.toggle('tracks'); $('#mTracks').textContent = o ? 'Todas ▴' : 'Todas ▾'; };
+  $('#mOpenDir').onclick = () => mapi({ action: 'abrirCarpeta' });
+  $('#mChDir').onclick = () => { const d = prompt('Pega la ruta de la carpeta donde tienes la música (por ejemplo D:\\Música\\Directo).\n\nTruco: en el Explorador, clic derecho en la carpeta → «Copiar como ruta de acceso».', MU.dir); if (d) mapi({ action: 'carpeta', dir: d }); };
+  // perfiles
+  $('#perfil').onchange = e => { mapi({ action: 'perfil', name: e.target.value }); e.target.blur(); };
+  $('#pNew').onclick = () => {
+    const n = prompt('Nombre del perfil nuevo (por ejemplo: Torneo, Charla, Terror):'); if (!n) return;
+    mapi({ action: 'perfilNuevo', name: n, copiar: confirm('¿Empezar copiando las canciones del perfil actual?\n\nAceptar = copiar · Cancelar = empezar vacío') });
+  };
+  $('#pRen').onclick = () => { const n = prompt('Nuevo nombre para el perfil «' + MU.perfil + '»:', MU.perfil); if (n && n !== MU.perfil) mapi({ action: 'perfilRenombrar', name: n }); };
+  $('#pDel').onclick = () => { if (confirm('¿Borrar el perfil «' + MU.perfil + '»? Las canciones no se borran de la carpeta.')) mapi({ action: 'perfilBorrar' }); };
+  // Atajos: 1-9 primeros espacios, 0 parar (no cuentan mientras escribes)
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input,textarea,select') || e.ctrlKey || e.altKey || e.metaKey || !MU) return;
+    if (e.key === '0') return mapi({ action: 'stop' });
+    const n = Number(e.key);
+    if (n >= 1 && n <= 9 && MU.slots[n - 1]?.track) mapi({ action: 'play', slot: n - 1 });
+  });
+
+  // ======================================================= CHAT
+  // ---- actualizaciones
+  let UPD = null;
+  function showUpd(u){
+    UPD = u; const el = $('#upd');
+    const ocultar = sessionStorage.getItem('updOculta') === (u && u.version);
+    el.classList.toggle('on', !!(u && u.estado === 'nueva' && !ocultar));
+    if (!u || u.estado !== 'nueva') return;
+    $('#updV').textContent = u.version;
+    $('#updN').textContent = (u.notas || '').split('\n').filter(Boolean)[0] || '';
+    $('#updN').title = u.notas || '';
+  }
+  $('#updVer').onclick = () => UPD && UPD.pagina && window.open(UPD.pagina, '_blank');
+  $('#updX').onclick = () => { sessionStorage.setItem('updOculta', UPD.version); $('#upd').classList.remove('on'); };
+  $('#updGo').onclick = async () => {
+    if (!confirm('¿Actualizar a la versión ' + UPD.version + '?\n\nAntes se guarda una copia de la versión actual (Versiones.bat la puede recuperar). Tu música y tus perfiles no se tocan. La app se reiniciará: si estás en directo, el chat se desconectará unos segundos y tendrás que pulsar Conectar.')) return;
+    $('#upd').classList.add('busy'); $('#updN').textContent = 'Descargando e instalando… la app se reiniciará sola.';
+    try { await api('actualizar'); } catch (e) { $('#upd').classList.remove('busy'); alert('No se pudo actualizar: ' + e.message); return; }
+    setTimeout(function esperar(){ fetch('/panel.html', {cache:'no-store'}).then(r => r.ok ? location.reload() : setTimeout(esperar, 1000)).catch(() => setTimeout(esperar, 1000)); }, 2500);
+  };
+
+  function showSalud(s){
+    const el = $('#salud'); el.className = s && s.nivel !== 'ok' ? s.nivel : '';
+    if (!s || s.nivel === 'ok') return;
+    $('#saludT').textContent = s.nivel === 'roto' ? '⚠️ El chat no funciona bien' : 'ℹ️ Aviso';
+    $('#saludX').textContent = s.texto;
+  }
+  async function diagnostico(){
+    $('#diag').classList.add('on'); $('#diagBody').textContent = 'Comprobando… (unos 10 segundos)';
+    let r; try { r = await api('diagnostico', { input: $('#src').value.trim() }); } catch (e) { $('#diagBody').textContent = 'No se pudo hacer el diagnóstico: ' + e.message; return; }
+    $('#diagBody').innerHTML = r.pasos.map(p => '<div class="st"><i>' + (p.ok === true ? '✅' : p.ok === false ? '❌' : '⚠️') + '</i><div>' + esc(p.nombre) + (p.detalle ? '<small>' + esc(p.detalle) + '</small>' : '') + '</div></div>').join('')
+      + '<div class="fin">' + esc(r.conclusion) + '</div>'
+      + '<textarea readonly title="Copia esto y pásaselo a quien te lo arregle">' + esc(r.informe) + '</textarea>';
+  }
+  $('#saludBtn').onclick = $('#diagBtn').onclick = diagnostico;
+  $('#diagClose').onclick = () => $('#diag').classList.remove('on');
+
+  $('#powerOff').onclick = async () => {
+    if (!confirm('¿Apagar la app? El chat y la música dejarán de funcionar en OBS hasta que la vuelvas a abrir.')) return;
+    try { await api('shutdown'); } catch {}
+    document.body.innerHTML = '<div style="margin:auto;text-align:center;color:#8b95a7;font:15px system-ui;padding:40px">App apagada.<br>Para volver a usarla, abre el icono <b>Chat del directo</b> del escritorio.</div>';
+  };
+
+  // ---- enlaces para OBS
+  $('#u-chat').value = location.origin + '/chat.html';
+  $('#u-feat').value = location.origin + '/destacado.html';
+  $('#u-mus').value = location.origin + '/musica.html';
+  $('#u-pan').value = location.origin + '/';
+  // ventanitas emergentes (Enlaces, Probar)
+  function closePops(){ document.querySelectorAll('.pop.on').forEach(p => p.classList.remove('on')); document.querySelectorAll('.zb.on').forEach(b => b.classList.remove('on')); }
+  document.querySelectorAll('[data-pop]').forEach(b => b.onclick = e => {
+    e.stopPropagation();
+    const p = document.getElementById(b.dataset.pop), open = p.classList.contains('on');
+    closePops(); if (open) return;
+    const r = b.getBoundingClientRect();
+    p.style.top = (r.bottom / Z + 6) + 'px';
+    p.style.left = Math.max(8, Math.min(r.right / Z - 380, innerWidth / Z - 390)) + 'px';
+    p.classList.add('on'); b.classList.add('on');
+  });
+  document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+  document.querySelectorAll('.pclose').forEach(b => b.onclick = closePops);
+  document.addEventListener('click', closePops);
+  // Esc cierra la ventanita abierta (y solo eso; si no hay ninguna, Esc quita el destacado)
+  addEventListener('keydown', e => { if (e.key === 'Escape' && document.querySelector('.pop.on')) { closePops(); e.stopImmediatePropagation(); } }, true);
+  document.querySelectorAll('[data-copy]').forEach(b => b.onclick = () => { navigator.clipboard.writeText($('#' + b.dataset.copy).value); b.textContent = '¡Copiado!'; setTimeout(() => b.textContent = 'Copiar', 1200); });
+  document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => api('test', {type: b.dataset.test}).catch(()=>{}));
+
+  // ---- estado de la conexión
+  function setStatus(s){
+    const pill = $('#st'), t = $('#stt');
+    pill.className = 'pill';
+    if (!s || s.state === 'idle') t.textContent = 'Sin conectar';
+    else if (s.state === 'connecting') { pill.classList.add('wait'); t.textContent = 'Conectando…'; }
+    else if (s.state === 'live') { pill.classList.add('live'); t.textContent = 'En directo · ' + (s.title || s.videoId); pill.title = (s.channel||'') + ' — ' + (s.title||''); }
+    else if (s.state === 'retrying') { pill.classList.add('wait'); t.textContent = 'Reconectando… (' + (s.error||'') + ')'; }
+    else if (s.state === 'ended') { pill.classList.add('err'); t.textContent = 'El directo terminó'; }
+    else if (s.state === 'error') { pill.classList.add('err'); t.textContent = s.error; }
+  }
+  $('#go').onclick = async () => {
+    const v = $('#src').value.trim(); if (!v) return $('#src').focus();
+    setStatus({state:'connecting'});
+    try { await api('connect', {input: v}); } catch (e) { setStatus({state:'error', error:e.message}); }
+  };
+  $('#src').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+  $('#stop').onclick = () => api('disconnect').catch(()=>{});
+
+  // ---- filtros
+  let filter = 'all', query = '';
+  const isPaid = m => m.type === 'superchat' || m.type === 'sticker';
+  const isEvent = m => ['member','gift','milestone','giftreceived','regaloyt'].includes(m.type);
+  const isQ = m => m.type === 'chat' && /\?/.test(m.text || m.html || '');
+  const match = m => {
+    if (filter === 'paid' && !isPaid(m)) return false;
+    if (filter === 'members' && !(isEvent(m) || (m.roles||[]).includes('member'))) return false;
+    if (filter === 'mods' && !(m.roles||[]).some(r => r === 'mod' || r === 'owner')) return false;
+    if (filter === 'q' && !isQ(m)) return false;
+    if (query && !((m.name + ' ' + (m.text || m.html || '')).toLowerCase().includes(query))) return false;
+    return true;
+  };
+  document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+    filter = t.dataset.f; redraw();
+  });
+  $('#q').addEventListener('input', e => { query = e.target.value.trim().toLowerCase(); redraw(); });
+
+  // ---- mensajes
+  const all = [];
+  const counts = {all:0, paid:0, members:0, q:0};
+  let featuredId = null;
+  const avatarHTML = (m, cls) => m.avatar ? `<img class="${cls}" src="${esc(m.avatar)}" alt="" loading="lazy">`
+    : `<div class="${cls}" style="background:hsl(${hue(m.name)} 55% 45%)">${esc(String(m.name||'?').charAt(0).toUpperCase())}</div>`;
+  const time = ts => new Date(ts).toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
+  const content = m => m.html != null ? m.html : esc(m.text);
+
+  function rowFor(m){
+    const el = document.createElement('div');
+    el.className = 'row'; el.dataset.id = m.id;
+    const r = m.roles || [];
+    let tags = '';
+    if (r.includes('owner')) tags += '<span class="tag t-owner">HOST</span>';
+    if (r.includes('mod')) tags += '<span class="tag t-mod">MOD</span>';
+    if (r.includes('member')) tags += `<span class="tag t-member">★${m.memberMonths ? ' ' + m.memberMonths + 'm' : ''}</span>`;
+    let body;
+    if (isPaid(m)) {
+      const [bg, ink] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))];
+      el.classList.add('paid'); el.style.setProperty('--tier', bg); el.style.setProperty('--ink', ink);
+      body = `<span class="amt">${esc(m.label||'')}</span>` + (m.type === 'sticker' ? '<i>Super Sticker</i>' : content(m));
+    } else if (m.type === 'gift') { el.classList.add('event'); body = `🎁 ha regalado <b>${m.count||1}</b> membresías`; }
+    else if (m.type === 'member') { el.classList.add('event'); body = '⭐ Nuevo miembro'; }
+    else if (m.type === 'milestone') { el.classList.add('event'); body = `⭐ ${esc(m.title||'')} ${content(m)}`; }
+    else if (m.type === 'giftreceived') { el.classList.add('event'); body = '🎁 recibió una membresía de regalo'; }
+    else if (m.type === 'regaloyt') { el.classList.add('event'); body = `🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? ` <img class="emote gift" src="${esc(m.sticker)}" alt="">` : ''}`; }
+    else body = content(m);
+    el.innerHTML = `${avatarHTML(m, 'av')}<div class="b">${tags}<span class="nm">${esc(m.name)}</span><span class="tx">${body}</span></div><span class="tm">${time(m.ts)}</span><button class="feat">Destacar</button>`;
+    if (m.id === featuredId) el.classList.add('is-feat');
+    el.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
+    return el;
+  }
+
+  // Pausa automática al pasar el ratón por la lista (para poder hacer clic)
+  let hover = false, pending = 0;
+  list.addEventListener('mouseenter', () => hover = true);
+  list.addEventListener('mouseleave', () => { hover = false; resume(); });
+  paused.onclick = () => { hover = false; resume(); };
+  const atBottom = () => list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+  function resume(){ pending = 0; paused.style.display = 'none'; list.scrollTop = list.scrollHeight; }
+
+  function appendRow(m){
+    const stick = !hover && atBottom();
+    list.insertBefore(rowFor(m), paused);
+    while (list.children.length - 1 > MAX_ROWS) list.firstElementChild.remove();
+    if (stick || (!hover && pending === 0)) list.scrollTop = list.scrollHeight;
+    else { pending++; $('#pn').textContent = pending; paused.style.display = 'block'; }
+  }
+  function redraw(){
+    [...list.querySelectorAll('.row')].forEach(r => r.remove());
+    const sel = all.filter(match).slice(-MAX_ROWS);
+    const frag = document.createDocumentFragment();
+    sel.forEach(m => frag.appendChild(rowFor(m)));
+    list.insertBefore(frag, paused);
+    resume();
+  }
+  function count(m){
+    counts.all++; if (isPaid(m)) counts.paid++;
+    if (isEvent(m) || (m.roles||[]).includes('member')) counts.members++;
+    if (isQ(m)) counts.q++;
+    for (const k in counts) { const e = $('#n-' + k); if (e) e.textContent = counts[k] ? ' ' + counts[k] : ''; }
+  }
+  function addPaid(m){
+    if (!(isPaid(m) || ['gift','member','milestone','regaloyt'].includes(m.type))) return;
+    const el = document.createElement('div');
+    el.className = 'sc-item'; el.dataset.id = m.id;
+    if (isPaid(m)) { const [bg, ink] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))]; el.style.setProperty('--tier', bg); el.style.setProperty('--ink', ink); }
+    else el.classList.add('event');
+    const what = isPaid(m) ? esc(m.label) : m.type === 'gift' ? `🎁 ${m.count||1}` : m.type === 'regaloyt' ? (m.sticker ? `<img class="emote" style="height:1.6em" src="${esc(m.sticker)}" alt="">` : '🎁') : '⭐';
+    const msg = isPaid(m) ? (m.type === 'sticker' ? '<i>Super Sticker</i>' : content(m)) : m.type === 'gift' ? 'Regaló membresías' : m.type === 'regaloyt' ? esc(m.title) : m.type === 'milestone' ? esc(m.title) : 'Nuevo miembro';
+    el.innerHTML = `<div class="h"><span>${esc(m.name)}</span><span>${what}</span></div>${msg ? `<div class="m">${msg}</div>` : ''}`;
+    el.title = 'Clic para destacar · otro clic para quitarlo';
+    el.onclick = () => feature(m.id);
+    paidBox.prepend(el);
+    while (paidBox.children.length > 200) paidBox.lastElementChild.remove();
+  }
+  function onMsg(m){
+    all.push(m); if (all.length > 3000) all.splice(0, 500);
+    count(m); addPaid(m);
+    if (match(m)) appendRow(m);
+  }
+
+  // ---- destacar
+  // Un clic destaca el mensaje; otro clic en el mismo lo quita de la pantalla
+  async function feature(id){ try { if (id === featuredId) await api('unfeature'); else await api('feature', {id}); } catch (e) { if (e.message !== 'Contraseña') alert(e.message); } }
+  list.addEventListener('click', e => { const row = e.target.closest('.row'); if (row) feature(row.dataset.id); });
+  function showFeatured(m){
+    featuredId = m ? m.id : null;
+    document.querySelectorAll('.row.is-feat').forEach(r => r.classList.remove('is-feat'));
+    document.querySelectorAll('.sc-item.on').forEach(r => r.classList.remove('on'));
+    if (m) { document.querySelectorAll(`.row[data-id="${CSS.escape(m.id)}"]`).forEach(r => r.classList.add('is-feat'));
+             document.querySelectorAll(`.sc-item[data-id="${CSS.escape(m.id)}"]`).forEach(r => r.classList.add('done', 'on')); }
+    const box = $('#featured');
+    if (!m) { box.innerHTML = '<div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div>'; return; }
+    const tmp = rowFor(m); tmp.querySelector('.feat').remove(); tmp.style.padding = '0'; tmp.classList.remove('is-feat');
+    box.innerHTML = ''; box.appendChild(tmp);
+    const fx = document.createElement('div'); fx.className = 'fx';
+    fx.innerHTML = '<button class="danger" style="flex:1">Quitar de pantalla</button>';
+    fx.firstChild.onclick = () => api('unfeature').catch(()=>{});
+    box.appendChild(fx);
+  }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { if (document.body.classList.contains('mopen')) document.body.classList.remove('mopen'); else api('unfeature').catch(()=>{}); } });
+
+  // ---- conexión en vivo con el servidor
+  const es = new EventSource('/events?role=panel' + (KEY ? '&key=' + encodeURIComponent(KEY) : ''));
+  es.onerror = () => { fetch('/events?role=panel&key=' + encodeURIComponent(KEY)).then(r => { if (r.status === 401) { es.close(); askKey(); } }); };
+  es.onmessage = e => {
+    const d = JSON.parse(e.data);
+    switch (d.t) {
+      case 'music': renderMusic(d.s); break;
+      case 'hello':
+        if (d.app) { $('#appVer').textContent = 'beta ' + d.app.version.replace(/-beta.*/, ''); $('#appVer').title = d.app.nombre + ' ' + d.app.version; }
+        if (d.music) renderMusic(d.music);
+        showSalud(d.salud); showUpd(d.update);
+        setStatus(d.status);
+        if (d.lastInput && !$('#src').value) $('#src').value = d.lastInput;
+        all.length = 0; paidBox.innerHTML = ''; for (const k in counts) counts[k] = 0;
+        (d.history || []).forEach(m => { all.push(m); count(m); addPaid(m); });
+        redraw(); showFeatured(d.featured);
+        break;
+      case 'msg': onMsg(d.m); break;
+      case 'status': setStatus(d.status || d.s); break;
+      case 'salud': showSalud(d.s); break;
+      case 'update': showUpd(d.u); break;
+      case 'actualizando': $('#upd').classList.add('on', 'busy'); $('#updN').textContent = 'Instalando la versión ' + d.version + '… la app se reiniciará sola.'; break;
+      case 'clear': all.length = 0; paidBox.innerHTML = ''; for (const k in counts) counts[k] = 0; redraw(); break;
+      case 'del': {
+        const i = all.findIndex(m => m.id === d.id); if (i >= 0) all.splice(i, 1);
+        document.querySelectorAll(`[data-id="${CSS.escape(d.id)}"]`).forEach(x => x.remove());
+        break;
+      }
+      case 'feature': showFeatured(d.m); break;
+      case 'unfeature': showFeatured(null); break;
+    }
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# Datos de cada persona: NUNCA se suben
+config.json
+musica/*
+!musica/LEEME.txt
+versiones/
+registro-eventos.jsonl
+registro-servidor.txt
+diagnostico.txt
+muestras-nuevas/
+# Node portátil y paquetes generados (van en Releases, no en el código)
+node/
+dist/

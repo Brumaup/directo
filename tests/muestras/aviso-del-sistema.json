@@ -1,0 +1,51 @@
+{
+  "nota": "Real. Aviso de YouTube: no se muestra.",
+  "espera": null,
+  "item": {
+    "liveChatViewerEngagementMessageRenderer": {
+      "id": "ID-ejemplo-real",
+      "timestampUsec": "1796848914297500",
+      "icon": {
+        "iconType": "YOUTUBE_ROUND"
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "¡Te damos la bienvenida al chat en vivo! Recuerda proteger tu privacidad y satisfacer nuestros Lineamientos de la Comunidad."
+          }
+        ]
+      },
+      "actionButton": {
+        "buttonRenderer": {
+          "style": "STYLE_BLUE_TEXT",
+          "size": "SIZE_DEFAULT",
+          "isDisabled": false,
+          "text": {
+            "simpleText": "Más información"
+          },
+          "navigationEndpoint": {
+            "clickTrackingParams": "CCUQ8FsiEwjvrP_pl8eYAxXcYEgAHQW0LBrKAQQzgBy6",
+            "commandMetadata": {
+              "webCommandMetadata": {
+                "url": "//support.google.com/youtube/answer/2853856?hl=es-419#safe",
+                "webPageType": "WEB_PAGE_TYPE_UNKNOWN",
+                "rootVe": 83769
+              }
+            },
+            "urlEndpoint": {
+              "url": "//support.google.com/youtube/answer/2853856?hl=es-419#safe",
+              "target": "TARGET_NEW_WINDOW"
+            }
+          },
+          "trackingParams": "",
+          "accessibilityData": {
+            "accessibilityData": {
+              "label": "¡Te damos la bienvenida al chat en vivo! Recuerda proteger tu privacidad y satisfacer nuestros Lineamientos de la Comunidad. Más información"
+            }
+          }
+        }
+      },
+      "trackingParams": ""
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "nota": "Nuevo miembro.",
+  "espera": {
+    "type": "member",
+    "roles": [
+      "member"
+    ],
+    "memberMonths": 0
+  },
+  "item": {
+    "liveChatMembershipItemRenderer": {
+      "id": "ID-obs17vvx",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "headerSubtext": {
+        "runs": [
+          {
+            "text": "¡Bienvenido a "
+          },
+          {
+            "text": "Miembros"
+          },
+          {
+            "text": "!"
+          }
+        ]
+      },
+      "authorBadges": [
+        {
+          "liveChatAuthorBadgeRenderer": {
+            "customThumbnail": {
+              "thumbnails": [
+                {
+                  "url": "https://yt3.ggpht.com/insignia=s32"
+                }
+              ]
+            },
+            "tooltip": "Nuevo miembro"
+          }
+        }
+      ]
+    }
+  }
+}

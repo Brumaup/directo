@@ -1,0 +1,62 @@
+{
+  "nota": "Aniversario de miembro con mensaje.",
+  "espera": {
+    "type": "milestone",
+    "memberMonths": 12,
+    "contiene": "Un año"
+  },
+  "item": {
+    "liveChatMembershipItemRenderer": {
+      "id": "ID-ut7n1wsr",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "headerPrimaryText": {
+        "runs": [
+          {
+            "text": "Miembro durante "
+          },
+          {
+            "text": "12"
+          },
+          {
+            "text": " meses"
+          }
+        ]
+      },
+      "headerSubtext": {
+        "simpleText": "Miembros"
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "Un año ya!"
+          }
+        ]
+      },
+      "authorBadges": [
+        {
+          "liveChatAuthorBadgeRenderer": {
+            "customThumbnail": {
+              "thumbnails": [
+                {
+                  "url": "https://yt3.ggpht.com/insignia=s32"
+                }
+              ]
+            },
+            "tooltip": "Miembro (1 año)"
+          }
+        }
+      ]
+    }
+  }
+}

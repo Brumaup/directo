@@ -1,0 +1,43 @@
+{
+  "nota": "Mensaje del dueño del canal.",
+  "espera": {
+    "type": "chat",
+    "roles": [
+      "owner"
+    ]
+  },
+  "item": {
+    "liveChatTextMessageRenderer": {
+      "id": "ID-065vr2nb",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "hola"
+          }
+        ]
+      },
+      "authorBadges": [
+        {
+          "liveChatAuthorBadgeRenderer": {
+            "icon": {
+              "iconType": "OWNER"
+            },
+            "tooltip": "OWNER"
+          }
+        }
+      ]
+    }
+  }
+}

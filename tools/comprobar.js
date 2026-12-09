@@ -1,0 +1,56 @@
+// Comprobación completa después de cualquier cambio (con la app abierta).
+//   node tools/comprobar.js
+// 1) Pruebas del formato de mensajes (sin internet).
+// 2) Que cada página y cada función responda: panel, overlays, música, botones, mensajes de prueba, destacar.
+// No cambia nada tuyo: lo que toca (destacado, mensajes de prueba) lo deja como estaba.
+'use strict';
+const { probar } = require('./probar');
+const BASE = process.env.APP_URL || 'http://localhost:3000';
+const fallos = [], oks = [];
+const check = (nombre, ok, det) => (ok ? oks : fallos).push(nombre + (!ok && det ? ' — ' + det : ''));
+const post = (p, b) => fetch(BASE + '/api/' + p, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(b || {}) }).then(async r => ({ status: r.status, j: await r.json().catch(() => ({})) }));
+
+(async () => {
+  const t = probar();
+  check(`Formato de mensajes (${t.total} ejemplos)`, !t.fallos.length, t.fallos.join('; '));
+
+  try { await fetch(BASE + '/panel.html'); } catch { console.log('✘ La app no está abierta. Ábrela con el icono y vuelve a probar.'); process.exitCode = 1; return; }
+
+  for (const [p, txt] of [['/', 'musicZone'], ['/chat.html', 'EventSource'], ['/destacado.html', 'EventSource'], ['/musica.html', 'Audio'], ['/?solo=musica', 'solomusica']]) {
+    const r = await fetch(BASE + p); const h = await r.text();
+    check('Página ' + p, r.ok && h.includes(txt), r.ok ? '' : 'error ' + r.status);
+  }
+
+  // estado de la música
+  const m = await post('music', { action: 'refresh' });
+  check('Música: estado', m.status === 200 && Array.isArray(m.j.music?.slots) && m.j.music.slots.length >= 20, m.j.error);
+  const mu = m.j.music || {};
+  check('Música: perfil activo', !!mu.perfil && mu.perfiles?.includes(mu.perfil));
+  const faltan = (mu.slots || []).filter(s => s.track && !mu.tracks.includes(s.track)).map(s => s.label);
+  check('Música: canciones de los espacios existen en la carpeta', !faltan.length, 'faltan: ' + faltan.join(', '));
+  const r404 = await fetch(BASE + '/musica/' + encodeURIComponent('../server.js'));
+  check('Música: no deja leer archivos fuera de la carpeta', r404.status === 404);
+  if (mu.tracks?.length) { const a = await fetch(BASE + '/musica/' + encodeURIComponent(mu.tracks[0]), { headers: { range: 'bytes=0-99' } }); check('Música: sirve el audio', a.status === 206); }
+
+  // botones externos (solo respuestas de error, para no poner música)
+  const b = await fetch(BASE + '/boton/musica/999'); check('Botones externos responden', b.status === 400);
+  const b2 = await fetch(BASE + '/boton/inventado'); check('Botón desconocido da error', b2.status === 404);
+
+  // destacar y quitar con un mensaje de prueba
+  const antes = await new Promise(ok => { // leer el destacado actual por el canal de eventos
+    const ctrl = new AbortController();
+    fetch(BASE + '/events?role=panel', { signal: ctrl.signal }).then(async r => {
+      const rd = r.body.getReader(); let s = '';
+      while (true) { const { value, done } = await rd.read(); if (done) break; s += Buffer.from(value).toString(); const i = s.indexOf('\n\n', s.indexOf('data:')); if (i > 0) { ctrl.abort(); ok(JSON.parse(s.slice(s.indexOf('data:') + 5, i))); return; } }
+    }).catch(() => ok(null));
+  });
+  check('Canal de eventos (panel y OBS)', !!antes && antes.t === 'hello');
+  for (const ty of ['chat', 'superchat', 'member', 'gift', 'regaloyt', 'mod']) { const r = await post('test', { type: ty }); check('Mensaje de prueba ' + ty, r.status === 200); }
+  const f = await post('feature', { m: { id: 'comprobar', type: 'chat', name: 'Comprobación', html: 'ok', roles: [] } });
+  check('Destacar', f.status === 200);
+  if (antes?.featured) await post('feature', { m: antes.featured }); else await post('unfeature');
+
+  console.log('\n' + oks.map(o => '  ✔ ' + o).join('\n'));
+  if (fallos.length) { console.log('\n' + fallos.map(o => '  ✘ ' + o).join('\n') + `\n\n✘ ${fallos.length} cosas fallan.`); process.exitCode = 1; }
+  else console.log(`\n✔ Todo bien (${oks.length} comprobaciones).`);
+})();

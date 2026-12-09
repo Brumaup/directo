@@ -1,0 +1,29 @@
+{
+  "nota": "Super Chat sin mensaje (nivel 1).",
+  "espera": {
+    "type": "superchat",
+    "label": "2,00 €",
+    "tier": 1
+  },
+  "item": {
+    "liveChatPaidMessageRenderer": {
+      "id": "ID-hqq96sqa",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "purchaseAmountText": {
+        "simpleText": "2,00 €"
+      },
+      "headerBackgroundColor": 4278237396
+    }
+  }
+}

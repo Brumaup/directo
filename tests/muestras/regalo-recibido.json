@@ -1,0 +1,34 @@
+{
+  "nota": "Alguien recibió una membresía regalada.",
+  "espera": {
+    "type": "giftreceived",
+    "contiene": "recibido"
+  },
+  "item": {
+    "liveChatSponsorshipsGiftRedemptionAnnouncementRenderer": {
+      "id": "ID-0pr2mpfk",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "ha recibido una membresía de "
+          },
+          {
+            "text": "@Generoso"
+          }
+        ]
+      }
+    }
+  }
+}

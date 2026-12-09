@@ -1,0 +1,58 @@
+{
+  "nota": "Mod que además es miembro.",
+  "espera": {
+    "type": "chat",
+    "roles": [
+      "mod",
+      "member"
+    ],
+    "memberMonths": 6,
+    "contiene": "qué tal"
+  },
+  "item": {
+    "liveChatTextMessageRenderer": {
+      "id": "ID-xqvgxg10",
+      "timestampUsec": "1765000000000000",
+      "authorName": {
+        "simpleText": "@Espectador"
+      },
+      "authorExternalChannelId": "UCxxxxxxxxxxxxxxxxxxxxxx",
+      "authorPhoto": {
+        "thumbnails": [
+          {
+            "url": "https://yt4.ggpht.com/ejemplo=s64"
+          }
+        ]
+      },
+      "message": {
+        "runs": [
+          {
+            "text": "¿Hola, qué tal?"
+          }
+        ]
+      },
+      "authorBadges": [
+        {
+          "liveChatAuthorBadgeRenderer": {
+            "icon": {
+              "iconType": "MODERATOR"
+            },
+            "tooltip": "MODERATOR"
+          }
+        },
+        {
+          "liveChatAuthorBadgeRenderer": {
+            "customThumbnail": {
+              "thumbnails": [
+                {
+                  "url": "https://yt3.ggpht.com/insignia=s32"
+                }
+              ]
+            },
+            "tooltip": "Miembro (6 meses)"
+          }
+        }
+      ]
+    }
+  }
+}
