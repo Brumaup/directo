@@ -32,13 +32,33 @@ function mayor(a, b) { // ¿a es más nueva que b?
   return false;
 }
 
+// Plan B sin límite de consultas: la lista pública de versiones (releases.atom).
+// La API de GitHub solo deja 60 consultas por hora a cada conexión sin sesión.
+async function desdeAtom(repo) {
+  const r = await fetch(`https://github.com/${repo}/releases.atom`, { headers: { 'user-agent': 'directo-app' } });
+  if (!r.ok) throw new Error('GitHub respondió ' + r.status);
+  const xml = await r.text();
+  const limpiar = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  return [...xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)].map(([, e]) => {
+    const tag = decodeURIComponent((e.match(/releases\/tag\/([^"<]+)/) || [])[1] || '');
+    const html = limpiar((e.match(/<content[^>]*>([\s\S]*?)<\/content>/) || [])[1] || '');
+    const body = limpiar(html.replace(/<\/(p|li|h\d)>/g, '\n').replace(/<[^>]+>/g, '')).replace(/\n{2,}/g, '\n').trim();
+    const v = tag.replace(/^v/i, '');
+    return { tag_name: tag, body, html_url: `https://github.com/${repo}/releases/tag/${tag}`,
+      assets: [{ name: `Directo-${v}-actualizacion.zip`, browser_download_url: `https://github.com/${repo}/releases/download/${tag}/Directo-${v}-actualizacion.zip` }] };
+  }).filter(x => x.tag_name);
+}
+
 async function comprobar() {
   const app = leerApp();
   const url = process.env.ACTUALIZAR_URL || (app.repo ? `https://api.github.com/repos/${app.repo}/releases?per_page=10` : '');
   if (!url) return { estado: 'sinRepo', actual: app.version };
-  const r = await fetch(url, { headers: { 'user-agent': 'directo-app', accept: 'application/vnd.github+json' } });
-  if (!r.ok) throw new Error('GitHub respondió ' + r.status);
-  const rel = (await r.json()).filter(x => !x.draft).sort((a, b) => (mayor(a.tag_name, b.tag_name) ? -1 : 1))[0];
+  let lista;
+  const r = await fetch(url, { headers: { 'user-agent': 'directo-app', accept: 'application/vnd.github+json' } }).catch(() => null);
+  if (r && r.ok) lista = await r.json();
+  else if (app.repo && !process.env.ACTUALIZAR_URL) lista = await desdeAtom(app.repo);
+  else throw new Error('GitHub respondió ' + (r ? r.status : 'sin conexión'));
+  const rel = lista.filter(x => !x.draft).sort((a, b) => (mayor(a.tag_name, b.tag_name) ? -1 : 1))[0];
   if (!rel) return { estado: 'alDia', actual: app.version };
   const zip = (rel.assets || []).find(a => /-actualizacion\.zip$/i.test(a.name)) || (rel.assets || []).find(a => /\.zip$/i.test(a.name));
   const version = rel.tag_name.replace(/^v/i, '');
