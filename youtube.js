@@ -88,6 +88,10 @@ const YT = {
     nuevoMensaje: a => a?.addChatItemAction?.item,
     mensajeBorrado: a => a?.markChatItemAsDeletedAction?.targetItemId,
     regaloCabecera: h => h?.liveChatSponsorshipsHeaderRenderer,
+    // encuestas: aparece (banner), se actualizan los votos cada ~1 s, y se quitan
+    encuestaNueva: a => a?.addBannerToLiveChatCommand?.bannerRenderer?.liveChatBannerRenderer?.contents?.pollRenderer,
+    encuestaVotos: a => a?.updateLiveChatPollAction?.pollToUpdate?.pollRenderer,
+    encuestaQuitada: a => a?.removeBannerForLiveChatCommand?.targetActionId || a?.closeLiveChatActionPanelAction?.targetPanelId,
   },
   // Niveles de color de los Super Chats (0 = azul ... 6 = rojo)
   coloresNivel: ['#1565c0', '#00b8d4', '#00bfa5', '#ffb300', '#e65100', '#c2185b', '#d00000'],
@@ -174,6 +178,7 @@ async function openChat(videoId) {
   s.continuation = all || contOf(lc.continuations);
   if (!s.continuation) throw new YTError('configuracion', 'No se encuentra el punto de inicio del chat.', 'Sección 1 → rutas.selectorDeChat / continuations.');
   s.iniciales = (lc.actions || []).map(YT.rutas.nuevoMensaje).filter(Boolean);
+  s.encuestaInicial = (lc.actions || []).map(a => YT.rutas.encuestaNueva(a) || YT.rutas.encuestaVotos(a)).filter(Boolean).pop() || null;
   return s;
 }
 
@@ -190,6 +195,24 @@ async function fetchChat(s) {
   const d = c.invalidationContinuationData || c.timedContinuationData || c.reloadContinuationData || {};
   if (d.continuation) s.continuation = d.continuation;
   return { actions: lcc.actions || [], timeoutMs: d.timeoutMs };
+}
+
+// Encuesta de YouTube -> { id, pregunta, autor, votos, opciones: [{ texto, pct }] }
+// pct es null hasta que YouTube manda los primeros porcentajes
+function leerEncuesta(p) {
+  const h = p.header?.pollHeaderRenderer || {};
+  const meta = (h.metadataText?.runs || []).map(r => r.text || '');
+  const votosTxt = meta.find(x => /\d/.test(x) && !/hace|ago/i.test(x)) || '';
+  // «415 votos», «1.234 votos», «1,2 mil votos», «3.4K votes»: se guarda el texto tal cual y un número aproximado
+  const mv = votosTxt.match(/([\d][\d.,\s]*)\s*(mil|k|m)?/i) || [];
+  const votos = !mv[1] ? 0 : mv[2] ? Math.round(parseFloat(mv[1].replace(/\s/g, '').replace(',', '.')) * (/m$/i.test(mv[2]) && !/mil/i.test(mv[2]) ? 1e6 : 1e3)) : Number(mv[1].replace(/\D/g, '')) || 0;
+  return {
+    id: p.liveChatPollId || '',
+    pregunta: plain(h.pollQuestion),
+    autor: meta[0] || '',
+    votos, votosTexto: votosTxt.trim(),
+    opciones: (p.choices || []).map(c => ({ texto: plain(c.text), pct: typeof c.voteRatio === 'number' ? Math.round(c.voteRatio * 1000) / 10 : null })),
+  };
 }
 
 // =============================================================================
@@ -324,7 +347,8 @@ function guardarMuestra(nombre, item) {
 }
 
 class YouTubeChat {
-  constructor({ onMessage, onStatus, onDelete, onRaw, onHealth }) {
+  constructor({ onMessage, onStatus, onDelete, onRaw, onHealth, onPoll, onPollEnd }) {
+    this.onPoll = onPoll || (() => {}); this.onPollEnd = onPollEnd || (() => {});
     this.onMessage = onMessage; this.onStatus = onStatus || (() => {}); this.onDelete = onDelete || (() => {});
     this.onRaw = onRaw; this.onHealth = onHealth || (() => {});
     this.running = false; this.seen = new Set();
@@ -357,6 +381,7 @@ class YouTubeChat {
     this.title = title; this.channel = channel;
     this.onStatus({ state: 'live', videoId: this.videoId, title, channel });
     this.onHealth(this.health);
+    if (this.s.encuestaInicial) { try { this.onPoll(leerEncuesta(this.s.encuestaInicial)); } catch {} }
     this.loop(run);
   }
 
@@ -391,6 +416,13 @@ class YouTubeChat {
           }
           const del = YT.rutas.mensajeBorrado(a);
           if (del) this.onDelete(del);
+          // encuestas (un fallo aquí nunca debe parar el chat)
+          try {
+            const enc = YT.rutas.encuestaNueva(a) || YT.rutas.encuestaVotos(a);
+            if (enc) this.onPoll(leerEncuesta(enc));
+            const fin = YT.rutas.encuestaQuitada(a);
+            if (fin) this.onPollEnd(fin);
+          } catch {}
         }
         // YouTube sugiere hasta 10 s (su web recibe avisos al instante por otro canal);
         // aquí preguntamos cada ~1 s para que el chat llegue casi al momento.
@@ -432,4 +464,4 @@ function extractJSON(html, marca) {
   return null;
 }
 
-module.exports = { YT, YTError, PASOS, YouTubeChat, resolveVideoId, openChat, fetchChat, analyze, normalize };
+module.exports = { YT, YTError, PASOS, YouTubeChat, resolveVideoId, openChat, fetchChat, analyze, normalize, leerEncuesta };

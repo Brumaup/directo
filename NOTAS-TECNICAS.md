@@ -2,16 +2,47 @@
 
 **Léelo antes de cambiar nada.** Aquí está cómo encaja todo, por qué se hizo así y qué se rompe si tocas una pieza sin la otra.
 
-## Regla de oro al cambiar algo
-1. **Antes:** guarda una versión con `Versiones.bat` (opción 1) o con `node tools/versiones.js guardar "antes de X"`.
-2. Haz el cambio.
-3. **Después:**
-   - reinicia la app: ⏻ Apagar y abrir el icono;
-   - ejecuta `node tools/comprobar.js` (debe decir "Todo bien");
-   - si tocaste el lector del chat, ejecuta además el Diagnóstico.
-4. Si algo falla y no se arregla rápido, vuelve atrás con `Versiones.bat` (opción 2). Tus perfiles de música no se tocan.
-5. Apunta el cambio en el **Historial** de abajo.
+## Documentos del proyecto (qué es cada uno)
+| Documento | Para quién | Qué tiene |
+|---|---|---|
+| `CAMBIOS.md` | el usuario y Claude | Lista simple de cada cambio: qué pasaba, qué se hizo, qué no tocar. Lo pendiente de publicar va arriba. |
+| `REPARAR.md` | el usuario | Si pasa X, haz Y. Sin programar. |
+| `NOTAS-TECNICAS.md` | Claude / quien programe | Este archivo: cómo encaja todo y las trampas. |
+| `PUBLICAR.md` | ambos | Cómo sacar una versión para la crew. |
+| `LEEME.md` / `README.md` | usuarios | Cómo se usa (el README es la portada de GitHub). |
 
+## Lista de pasos en CADA cambio (no saltarse ninguno)
+1. **Leer** este archivo y `CAMBIOS.md`, para no deshacer un arreglo anterior. Mirar la columna «No tocar».
+2. **Antes:** `node tools/versiones.js guardar "antes de X"`.
+3. Hacer el cambio. **Si el usuario puede estar en directo, no reiniciar su app:** probar en una copia (otra carpeta, con `PORT=3100`).
+4. **Probar:**
+   - `node tools/comprobar.js` (21 comprobaciones);
+   - `node tools/probar.js` (lector);
+   - una prueba específica del arreglo.
+5. **Aplicar** en la app del usuario solo cuando diga que puede. Hay que arrancarla con `explorer.exe "<carpeta>\Abrir.vbs"`, **nunca** con `Start-Process` ni `cmd` desde la consola de Claude: Windows la mata al limpiar esa consola.
+6. **Después:** `node tools/versiones.js guardar "X"`.
+7. **Apuntar:**
+   - entrada en `CAMBIOS.md`, sección «Pendiente», con el número de versión;
+   - trampa nueva, si la hay, en «Cosas que se rompen fácil» (aquí abajo).
+8. **Publicar** cuando el usuario lo pida: `node tools/publicar.js <versión> "nota"`. Luego, en `CAMBIOS.md`, pasar lo pendiente a la sección de esa beta con ✅.
+9. **Avisar al usuario:**
+   - recargar en OBS las fuentes y el panel acoplado;
+   - pulsar Conectar si la app se reinició.
+
+## Qué se puede tocar y qué es delicado
+- 🟢 **Seguro, cambia poco:**
+  - textos y colores de los `.html`;
+  - sección 1 «AJUSTES DE YOUTUBE» de `youtube.js` (está hecha para eso);
+  - `tests/muestras`.
+- 🟡 **Con cuidado (revisar la tabla de archivos):**
+  - `analyze()` en `youtube.js`: el formato de mensaje lo usan 4 páginas;
+  - `server.js`: las acciones de `/api/...` las usa el panel.
+- 🔴 **Delicado (ya dio problemas):**
+  - las listas de mensajes (`history`, `importantes`, `all`);
+  - la cola de `chat.html`;
+  - los tiempos de espera del lector;
+  - `tools/actualizar.js` (si se rompe, la crew deja de recibir actualizaciones);
+  - la caja negra de `server.js`.
 ## Cómo encaja todo
 ```
 YouTube ──(youtube.js)──> server.js ──(SSE /events)──> panel.html      (tú)
@@ -29,10 +60,21 @@ Panel ──(POST /api/...)──> server.js
 | `server.js` | Estado, eventos en vivo, API del panel, música (espacios, perfiles, carpeta), botones físicos, mensajes de prueba. | `panel.html` (usa las mismas acciones `/api/music`), `musica.html` (usa `out`). |
 | `public/panel.html` | Panel: zona CHAT (azul) y zona MÚSICA (ámbar), ventanitas Enlaces/Probar/Diagnóstico, letra A−/A+. | — |
 | `public/chat.html` | Chat flotante para OBS. Parámetros por URL en el LEEME. | — |
-| `public/destacado.html` | Mensaje destacado para OBS. | — |
+| `public/destacado.html` | Mensaje destacado para OBS. Servida también como `/alertas.html` (modo ALERTAS: escucha `alerta`/`alertaFin`, «ding» con WebAudio y voz). | `public/disenos/*.css` (usan sus clases). |
+| `public/encuesta.html` | Encuesta de YouTube para OBS (opcional). Usa el diseño y `--dn`/`--dt` del destacado. | `state.encuesta` del servidor; clases `.card`/`.tag`/`.t`/`.c0-4` de los diseños. |
+| `alertas.js` | Alertas automáticas: cola, texto que se lee y voz (lanza `tools/voz.ps1` y lo deja abierto). Ajustes en `config.alertas`. Audio temporal en `voz-tmp/`. | `server.js` (`addMessage` → `alertas.nuevoMensaje`), modo ALERTAS de `destacado.html`, caja `#aBox` del panel. |
+| `tools/voz.ps1` | Voz de Windows (WinRT OneCore: Pablo/Laura/Helena). Protocolo por líneas: `voces` y `decir<TAB>voz<TAB>base64<TAB>ruta`. | `alertas.js` |
+| `public/disenos/` | Un `.css` por diseño, con la cabecera `nombre:` y `para:`. Guía en su `LEEME.md`. | Las clases `.nm`/`.tag`/`.c0-4` de chat y destacado. |
 | `public/musica.html` | Reproductor invisible para OBS: 2 reproductores con fundido cruzado. Volumen = `out` (general × volumen del espacio), con curva v². | `server.js` → `musicState()` |
 | `public/musica-control.html` | Solo redirige a `/?solo=musica` (compatibilidad con el panel antiguo de OBS). | — |
-| `tools/` | `diagnostico.js`, `probar.js`, `comprobar.js`, `versiones.js`, `crear-acceso-directo.ps1`. | — |
+| `tools/diagnostico.js`, `probar.js`, `comprobar.js` | Diagnóstico de conexión, pruebas del lector con muestras y comprobación completa de la app en marcha. | — |
+| `tools/versiones.js` | Copias de seguridad en `versiones/` (`guardar`, `lista`, `restaurar`). Restaurar no toca `config.json`. | Lista `INCLUIR` si añades archivos nuevos. |
+| `tools/actualizar.js` | Busca versiones en GitHub (API y, de reserva, `releases.atom`), descarga, guarda copia, instala y reinicia. `NO_TOCAR` = datos del usuario. | 🔴 Si falla, la crew se queda sin actualizaciones. |
+| `tools/empaquetar.js` | Crea los dos zip en `dist/`. `PROHIBIDO` impide meter datos privados. | Lista `ARCHIVOS` si añades archivos nuevos. |
+| `tools/publicar.js` | Sube la versión, empaqueta, crea el Release y sube el código (con GitHub CLI en `D:\Programas\GitHub CLI`). | `app.json` |
+| `tools/crear-acceso-directo.ps1` | Dibuja el icono (tecla con ඕ) y crea el acceso directo. | — |
+| `app.json` | Nombre, versión y repositorio de GitHub. | `publicar.js` sube la versión solo. |
+| **Datos del usuario (nunca se suben ni se sobrescriben)** | `config.json`, `importantes.json`, `musica/`, `versiones/` y los `registro-*`. | `.gitignore`, `PROHIBIDO`, `NO_TOCAR` |
 | `tests/muestras/` | Ejemplos de cada tipo de mensaje y lo que debe salir. | — |
 
 ## Formato de un mensaje (lo que comparten todos los archivos)
@@ -61,10 +103,15 @@ Panel ──(POST /api/...)──> server.js
 - **Si abres OBS con la app cerrada,** las fuentes cargan una página de error. Hay que recargarlas.
 - **`config.json` antiguo:** `server.js` convierte los 3 ambientes antiguos (`music.slots`) al perfil "Principal". No borres esa conversión.
 - **Editar archivos con PowerShell:** `Set-Content` sin `-Encoding utf8` estropea las tildes. `Abrir.vbs` debe ir en ANSI (Windows-1252) para que se vean bien las tildes de sus mensajes.
+- **No meter los Super Chats en listas que se recortan con el chat normal** (`history`, `all`): van en `importantes`.
+- **Nunca arrancar la app desde la consola de Claude** (`Start-Process`/`cmd`): se muere al limpiarse la consola. Usar `explorer.exe Abrir.vbs`.
 - **No volver a subir el retraso** entre peticiones ni bajar `queue` en `chat.html`: ese era el origen del "chat lento" y de los "comentarios que desaparecen".
+- **Una fuente de OBS cargada con la app cerrada no revive sola:** hay que recargarla, o marcar en OBS «Actualizar navegador cuando la escena se active». El contador `OBS:` del panel lo delata.
 - **El zoom de la letra** usa CSS `zoom` en el body. Los cálculos de posición (ventanitas, separador) dividen entre `Z`.
 
-## Historial de cambios
+## Historial técnico
+(La versión en palabras simples está en `CAMBIOS.md`.)
+
 - **2026-12-09**:
   - Primera versión: lector sin API, panel, chat flotante, destacado y música con 3 ambientes.
   - Acceso directo con icono (tecla con ඕ); arranca sin ventanas y no se duplica; botón ⏻ Apagar.
@@ -85,3 +132,17 @@ Panel ──(POST /api/...)──> server.js
     - Los lanzadores (`Abrir.vbs` y los `.bat`) usan `node\node.exe` si existe. `Instalar.bat` desbloquea los archivos y crea el icono.
     - **Trampas encontradas:** Windows no guarda accesos directos con ඕ en el nombre (se crea con nombre simple y se renombra). Al reiniciar desde Node hay que usar `windowsVerbatimArguments` o cmd no encuentra node.exe.
     - **Para publicar:** sube el número en `app.json`, ejecuta `node tools/empaquetar.js` y crea el Release `v<versión>` con los dos zip (ver PUBLICAR.md).
+  - **Publicada en GitHub** el 09-12 (https://github.com/Brumaup/directo). GitHub CLI portable está en `D:\Programas\GitHub CLI` con la sesión de Brumaup. **Para publicar un arreglo:** `node tools/publicar.js 0.1.0-beta.2 "nota"` (paquetes, Release y código de una vez). `actualizar.js` usa la API y, si se agota el límite de 60 consultas por hora, `releases.atom`.
+  - **Super Chats que desaparecían a los ~10 min (10-12):** el servidor guardaba solo los últimos 400 mensajes mezclados, y el panel se rehace desde ahí cada vez que se reconecta. Con chat rápido, 400 mensajes son unos 10 min. Ahora `state.importantes` (todo lo que no es `chat`, hasta 1000) va aparte en `importantes.json` por `videoId`: sobrevive a reconectar y a reiniciar, y se vacía al conectar a otro directo. El panel usa `cargar(history, importantes)` y `recortar()` nunca quita importantes. Probado: 5 importantes + 600 chats → 5 tras recargar y 5 tras reiniciar.
+  - **Pruebas completas (10-12):**
+    - Arranque en frío desde el icono: ~6 s; abrirlo dos veces no duplica el servidor.
+    - Directo real a 15,6 mensajes/s durante 3 min: 2815 mensajes, 15/15 importantes conservados al reconectar. Servidor: 0,8 % de CPU y 75 MB.
+    - El panel pintaba mensaje a mensaje y estaba bloqueado el 39 % del tiempo. Ahora pinta en tandas cada 100 ms (`porPintar` y `pintarTanda`): 0 % bloqueado, sin filas repetidas. Chat de OBS: 0 %.
+    - Instalación limpia + actualización simulada: los Super Chats se conservan.
+  - **La app se cerró sola en pleno directo (10-12):** no fue un fallo de la app. Claude la había reiniciado desde su consola, que está dentro de un *job* de Windows: al limpiarse la consola, Windows mató la app sin dejar ningún error. **Regla:** arrancarla siempre con `explorer.exe Abrir.vbs` (o desde el icono), nunca con `Start-Process` ni `cmd` desde la consola de Claude. Además ahora hay `registro-errores.txt`: los errores inesperados se apuntan y la app sigue funcionando. Los mensajes `test-*` ya no se guardan entre los importantes.
+  - **Destacar Super Chats antiguos (10-12):** `/api/feature` y `/boton/destacar-ultimo` buscaban solo en `history`. Ahora usan `buscarMensaje()`, que busca en `history` y en `importantes`.
+  - **Documentación (10-12):** `CAMBIOS.md` y `REPARAR.md`; pasos de cada cambio y zonas 🟢🟡🔴 en este archivo. `registro-eventos.jsonl` se rota a `.old` al pasar de 5 MB (`rotarRegistro()`, cada 10 min y al arrancar).
+  - **Destacado visible en una escena y no en otra (10-12):** una fuente cargada con la app cerrada se queda con una página de error, sin JS, hasta recargarla; las ya cargadas se reconectan solas (probado 8 s y 40 s). Las páginas de OBS se conectan con `/events?que=chat|destacado|musica`; el servidor las cuenta (`contarObs()`) y el panel lo muestra en `#obsInfo`. `destacado.html` se sincroniza con `hello` (muestra lo destacado o lo quita).
+  - **Opciones y diseños (10-12):** `config.estilo` = {destacado:{diseno, nombre, texto}, chat:{diseno, tam}}; `POST /api/estilo` (con límites; `restablecer`) emite `{t:'estilo'}`; `hello` lleva `estilo` y `disenos`. `disenos()` lee `public/disenos/*.css` (cabecera `nombre:`/`para:`). Las páginas cargan el diseño en `<link id=diseno>` y ponen `body.d-<id>`. Ganchos para los diseños: `.nm`, `.tag` (`etiqueta()`), `.c0`–`.c4` (`colorDe()`), `.t-<tipo>` y `--dn`/`--dt`/`--s`. La vista previa (`?demo=1`) escucha `/events` sin `que` para no contar como fuente de OBS. El CSS se sirve con `charset=utf-8`.
+  - **Nombres largos (10-12):** destacado: `.who .n` con `-webkit-line-clamp:2` y `.nm{min-width:0}`; `.chip` y `.av` con `flex:none` (el monto se partía letra a letra en flex). Chat: `corto(name, 30)` con `Array.from` (emojis) y `.chip{white-space:nowrap}`. Un diseño nuevo no debe quitar estas reglas.
+  - **Encuestas (10-12):** YouTube manda `addBannerToLiveChatCommand` (`pollRenderer`) al aparecer, `updateLiveChatPollAction` con `voteRatio` cada ~1 s, y para quitarla se espera `removeBannerForLiveChatCommand.targetActionId` (= `liveChatPollId`; aún no visto en real). `leerEncuesta()` -> `{id, pregunta, autor, votos, votosTexto, opciones:[{texto,pct}]}`; los votos vienen como texto («415 votos», «1,2 mil»). Servidor: `state.encuesta` (+ `activa`, `oculta`, `fin`), `avisarEncuesta()` solo emite si cambia; 90 s sin votos = terminada; `/api/encuesta {mostrar}`, `/api/encuesta-prueba`. La encuesta de prueba no la pisa una real mientras dura y durante 30 s de resultado. `que=encuesta` en `contarObs` (el panel solo la enseña si hay fuente, nunca en rojo). Un fallo leyendo la encuesta va en `try` y no para el chat.

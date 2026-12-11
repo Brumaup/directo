@@ -1,0 +1,51 @@
+/* nombre: Bauhaus | para: ambos
+   Blanco con bloques rojo, azul y amarillo; nombres en etiqueta de color.
+   Los bloques son sombras (box-shadow): no cuestan nada al PC. */
+
+.c0{--nc:#f2c018;--nk:#111}
+.c1{--nc:#e1251b;--nk:#fff}
+.c2{--nc:#1d4ed8;--nk:#fff}
+.c3{--nc:#f2c018;--nk:#111}
+.c4{--nc:#1d4ed8;--nk:#fff}
+
+/* ---------- chat ---------- */
+.m{
+  background:#fbfaf6;color:#111;text-shadow:none;font-weight:600;
+  border:calc(2px*var(--s)) solid #111;border-radius:0;
+}
+.m .nm{background:var(--nc);color:var(--nk);font-weight:700;padding:0 calc(6px*var(--s));margin-right:calc(7px*var(--s))}
+.m .n{color:inherit;margin:0}
+.m .t{font-weight:500}
+.paid{border-left:calc(8px*var(--s)) solid var(--c)}
+.paid .chip{border-radius:0}
+.ev{border-left:calc(8px*var(--s)) solid #e1251b}
+
+/* ---------- destacado ---------- */
+.card{
+  position:relative;margin-top:1.4em;background:#fbfaf6;color:#111;text-shadow:none;
+  border:calc(3px*var(--s)) solid #111;border-radius:0;
+  box-shadow:
+    calc(-16px*var(--s)) calc(14px*var(--s)) 0 #1d4ed8,
+    calc(18px*var(--s)) calc(-16px*var(--s)) 0 #f2c018,
+    calc(22px*var(--s)) calc(22px*var(--s)) 0 calc(-8px*var(--s)) #e1251b;
+}
+.card .tag{
+  display:block;position:absolute;left:calc(-3px*var(--s));bottom:100%;
+  background:#fbfaf6;color:#111;border:calc(3px*var(--s)) solid #111;border-bottom:0;
+  font-weight:800;letter-spacing:.04em;font-size:calc(.42em*var(--dn,1.2));
+  padding:calc(4px*var(--s)) calc(12px*var(--s));
+}
+.card .tag::after{content:'';display:inline-block;width:.9em;height:.9em;background:#e1251b;margin-left:.6em;vertical-align:-.1em}
+.card .n{color:#1d4ed8}
+.card .t{color:#111}
+.card.t-member .t,.card.t-milestone .t{color:#e1251b}
+.card .chip{border-radius:0}
+
+/* ---------- encuesta ---------- */
+/* barras planas en rojo, azul y amarillo; el ganador lleva un cuadrado rojo */
+.t-encuesta .bar{height:calc(14px*var(--s));border-radius:0;background:#e9e6dc;border:calc(2px*var(--s)) solid #111}
+.t-encuesta .bar i{border-radius:0;background:var(--nc)}
+.t-encuesta .q{color:#111}
+.t-encuesta .gana .tx::before{content:'';display:inline-block;width:.7em;height:.7em;background:#e1251b;margin-right:.4em;vertical-align:.02em}
+.t-encuesta .gana .pc{color:#e1251b}
+.t-encuesta.final .op:not(.gana){opacity:.45}

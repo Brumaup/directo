@@ -52,7 +52,7 @@
 
   /* Super Chat / Sticker: borde y etiqueta con el color de su nivel */
   .paid{border-left:calc(4px*var(--s)) solid var(--c);background:rgba(10,12,16,.7)}
-  .chip{display:inline-block;background:var(--c);color:var(--k);font-weight:800;font-size:.85em;
+  .chip{display:inline-block;white-space:nowrap;background:var(--c);color:var(--k);font-weight:800;font-size:.85em;
         padding:0 calc(7px*var(--s));border-radius:calc(6px*var(--s));margin-right:calc(6px*var(--s));text-shadow:none}
   .stk{display:block;height:calc(64px*var(--s));margin-top:calc(4px*var(--s))}
 
@@ -61,6 +61,7 @@
   .ev .t{opacity:.9}
   .gift{height:2.2em;vertical-align:middle;margin-left:6px}
 </style>
+<link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
 </head>
 <body>
 <div id="chat"></div>
@@ -73,11 +74,14 @@
     solo: (P.get('solo') || 'todo').toLowerCase(), avatar: P.get('avatar') === '1',
   };
   document.documentElement.style.setProperty('--accent', '#' + (P.get('accent') || '7c9cff').replace('#',''));
-  document.documentElement.style.setProperty('--s', Number(P.get('scale') || 1));
+  const ESCALA_URL = Number(P.get('scale') || 1);
+  document.documentElement.style.setProperty('--s', ESCALA_URL);
   document.body.classList.add(P.get('pos') === 'right' ? 'right' : 'left');
   if (P.get('bg') === '1') document.body.classList.add('bg');
 
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  // nombres larguísimos: se cortan a 30 caracteres con «…» (cuenta bien los emojis)
+  const corto = (s, n = 30) => { const a = Array.from(String(s ?? '')); return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
   const TIERS = [['#1e88e5','#fff'],['#00b8d4','#04262c'],['#00bfa5','#02241f'],['#ffb300','#2b1d00'],['#f57c00','#fff'],['#e91e63','#fff'],['#e62117','#fff']];
   const body = m => m.html != null ? m.html : esc(m.text);
   const isPaid = m => m.type === 'superchat' || m.type === 'sticker';
@@ -90,13 +94,16 @@
     return true;
   }
 
+  // color fijo por persona (c0..c4): los diseños eligen la paleta
+  const colorDe = n => { let h = 0; for (const ch of String(n || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 'c' + (h % 5); };
+
   function render(m){
     const r = m.roles || [];
     const el = document.createElement('div');
-    el.className = 'm' + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
+    el.className = 'm ' + colorDe(m.name) + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
     const av = cfg.avatar && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
     const icon = r.includes('owner') ? '<span class="ic">👑</span>' : r.includes('mod') ? '<span class="ic">🔧</span>' : r.includes('member') ? '<span class="ic">★</span>' : '';
-    const name = `${av}${icon}<span class="n">${esc(m.name)}</span>`;
+    const name = `${av}<span class="nm">${icon}<span class="n">${esc(corto(m.name))}</span></span>`;   // .nm = bloque del nombre (los diseños lo usan como etiqueta)
     let life = cfg.fade;
 
     if (isPaid(m)) {
@@ -150,8 +157,18 @@
   }, TICK);
   window.addChatMessage = enqueue;
 
+  // ---- opciones de aspecto (botón Opciones del panel): se aplican al momento
+  function aplicarEstilo(e){
+    const c = e && e.chat; if (!c) return;
+    document.documentElement.style.setProperty('--s', ESCALA_URL * (c.tam || 1));
+    const link = document.getElementById('diseno');
+    if (c.diseno && c.diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(c.diseno) + '.css'; else link.removeAttribute('href');
+    document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (c.diseno || 'clasico');
+  }
+  const DEMO = P.get('demo') === '1';
+
   // ---- conexión con la app
-  if (P.get('demo') === '1') {
+  if (DEMO) {
     const S = [
       {type:'chat', name:'Lucía_G', text:'holaaa, llegué justo 👋'},
       {type:'chat', name:'ModeradorX', text:'recordad respetar las normas', roles:['mod']},
@@ -164,10 +181,14 @@
       {type:'sticker', name:'Andrés', tier:1, label:'2,00 €', sticker:''},
     ];
     let i = 0; setInterval(() => enqueue({...S[i++ % S.length], id: 'd' + i}), 1500);
-  } else if (location.protocol.startsWith('http')) {
-    const es = new EventSource('/events');
+  }
+  if (location.protocol.startsWith('http')) {
+    // la vista previa (demo) solo escucha las opciones y no cuenta como fuente de OBS
+    const es = new EventSource(DEMO ? '/events' : '/events?que=chat');
     es.onmessage = e => {
       const d = JSON.parse(e.data);
+      if (d.t === 'estilo' || d.t === 'hello') aplicarEstilo(d.e || d.estilo);
+      if (DEMO) return;
       if (d.t === 'msg') enqueue(d.m);
       else if (d.t === 'del') { const el = chat.querySelector('[data-id="' + CSS.escape(d.id) + '"]'); if (el) el.remove(); }
       else if (d.t === 'clear') { chat.innerHTML = ''; hi.length = lo.length = 0; }

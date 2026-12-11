@@ -9,4 +9,7 @@ diagnostico.txt
 muestras-nuevas/
 # Node portátil y paquetes generados (van en Releases, no en el código)
 node/
-dist/
+dist/importantes.json
+registro-errores.txt
+registro-eventos.jsonl.old
+voz-tmp/

@@ -2,6 +2,8 @@
 
 Lee el chat de YouTube sin API ni cuota y lo muestra con diseño propio en OBS.
 
+> **¿Algo falla?** Mira `REPARAR.md`. **¿Qué ha cambiado en cada versión?** Mira `CAMBIOS.md`.
+
 ## Arrancar
 Doble clic en el icono **Chat del directo** del escritorio.
 - Arranca la app sin ventanas negras y abre el panel, con dos zonas: 💬 **CHAT** a la izquierda y 🎵 **MÚSICA** a la derecha.
@@ -18,6 +20,8 @@ Hace falta Node.js instalado (https://nodejs.org). Si algo falla al arrancar, mi
 2. En OBS, añade dos **fuentes de navegador**. Ponlas a **30 FPS** para que gasten menos.
    - Chat: `http://localhost:3000/chat.html`, a 450 x 900.
    - Destacado: `http://localhost:3000/destacado.html`, a 1920 x 1080.
+   - Encuesta (opcional): `http://localhost:3000/encuesta.html`, a 1920 x 1080. Sale sola cuando hay una encuesta en el chat de YouTube.
+   - Alertas automáticas (opcional): `http://localhost:3000/alertas.html`, a 1920 x 1080. Marca **«Controlar audio mediante OBS»** para oír la voz. Se activan con **⚡ Automático** en el panel.
 3. Panel dentro de OBS: ve a *Docks → Paneles de navegador personalizados*, ponle de nombre "Chat" y de URL `http://localhost:3000/`. Incluye también la barra de música.
 4. En el panel, haz clic en cualquier mensaje para sacarlo en grande. Para quitarlo, usa **Quitar de pantalla** o pulsa `Esc`.
 
@@ -89,6 +93,8 @@ Cada acción tiene su propia dirección. Asigna a cada botón una petición web 
 | Cambiar de perfil | `http://localhost:3000/boton/perfil/Torneo` |
 | Destacar el último Super Chat o evento | `http://localhost:3000/boton/destacar-ultimo` |
 | Quitar el destacado | `http://localhost:3000/boton/quitar-destacado` |
+| Cortar la alerta que está sonando | `http://localhost:3000/boton/saltar-alerta` |
+| Activar / desactivar las alertas automáticas | `http://localhost:3000/boton/alertas` (o `/boton/alertas/on` · `/off`) |
 
 - En **Stream Deck**, usa un plugin que haga peticiones web sin abrir el navegador, por ejemplo "API Ninja" o "Web Requests" (tienda de Elgato). La acción "Sitio web" que viene de serie abre el navegador cada vez, así que no sirve.
 - En **Touch Portal**, usa la acción "HTTP Get".

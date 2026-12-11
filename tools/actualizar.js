@@ -11,7 +11,7 @@ const path = require('path');
 const { execFileSync, spawn } = require('child_process');
 
 const APPDIR = path.join(__dirname, '..');
-const NO_TOCAR = new Set(['config.json', 'musica', 'versiones', 'node', 'muestras-nuevas', 'registro-eventos.jsonl', 'registro-servidor.txt', 'diagnostico.txt']);
+const NO_TOCAR = new Set(['config.json', 'musica', 'voz-tmp', 'versiones', 'node', 'muestras-nuevas', 'registro-eventos.jsonl', 'registro-servidor.txt', 'registro-errores.txt', 'diagnostico.txt', 'importantes.json']);
 const leerApp = () => JSON.parse(fs.readFileSync(path.join(APPDIR, 'app.json'), 'utf8'));
 
 // "0.1.0-beta.2" -> comparable

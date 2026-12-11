@@ -8,6 +8,19 @@ const { YouTubeChat, PASOS } = require('./youtube');
 const { diagnosticar } = require('./tools/diagnostico');
 const actualizador = require('./tools/actualizar');
 
+// ---- caja negra: si algo falla por dentro, se apunta en registro-errores.txt y la app SIGUE en marcha
+//      (un fallo puntual no debe tumbar el chat en mitad del directo)
+function apuntarError(tipo, e) {
+  const linea = `[${new Date().toLocaleString('es-ES')}] ${tipo}: ${e && e.stack || e}\n`;
+  console.error(linea.trim());
+  try { fs.appendFileSync(path.join(__dirname, 'registro-errores.txt'), linea); } catch {}
+}
+process.on('uncaughtException', e => apuntarError('Error inesperado', e));
+process.on('unhandledRejection', e => apuntarError('Promesa fallida', e));
+// y si la app se cierra, queda apuntado cuándo y por qué
+process.on('exit', code => { try { fs.appendFileSync(path.join(__dirname, 'registro-errores.txt'), `[${new Date().toLocaleString('es-ES')}] La app se cerró (código ${code})\n`); } catch {} });
+for (const sig of ['SIGINT', 'SIGTERM', 'SIGBREAK', 'SIGHUP']) process.on(sig, () => { apuntarError('Cerrada desde fuera', sig); process.exit(0); });
+
 const PORT = Number(process.env.PORT || 3000);
 const PASSWORD = process.env.PANEL_PASSWORD || '';          // opcional (obligatorio en la nube)
 const PUBLIC = path.join(__dirname, 'public');
@@ -20,6 +33,40 @@ let config = {};
 try { config = JSON.parse(fs.readFileSync(CONFIG, 'utf8')); } catch {}
 const saveConfig = () => fs.writeFile(CONFIG, JSON.stringify(config, null, 2), () => {});
 
+// ------------------------------------------------------------- opciones de aspecto (OBS)
+// Se guardan en config.json → "estilo". Las páginas de OBS las aplican al momento.
+// Diseños: cada uno es un archivo public/disenos/<id>.css que empieza por
+//   /* nombre: Minimal | para: destacado|chat|ambos */
+// "clasico" es el diseño de serie (no necesita archivo). Para añadir uno nuevo basta con
+// dejar su .css en esa carpeta: aparece solo en Opciones.
+const ESTILO_BASE = { destacado: { diseno: 'clasico', nombre: 1.2, texto: 1 }, chat: { diseno: 'clasico', tam: 1 } };
+function estilo() {
+  const e = config.estilo || {};
+  return { destacado: { ...ESTILO_BASE.destacado, ...e.destacado }, chat: { ...ESTILO_BASE.chat, ...e.chat } };
+}
+const LIMITES = { nombre: [0.6, 2.5], texto: [0.6, 2], tam: [0.6, 2] };
+function cambiarEstilo(body) {
+  if (body.restablecer) { delete config.estilo; saveConfig(); return estilo(); }
+  const e = estilo(), lista = disenos();
+  for (const zona of ['destacado', 'chat']) {
+    const c = body[zona]; if (!c || typeof c !== 'object') continue;
+    if (typeof c.diseno === 'string' && lista.some(d => d.id === c.diseno && (d.para === 'ambos' || d.para === zona))) e[zona].diseno = c.diseno;
+    for (const k of Object.keys(LIMITES)) if (k in e[zona] && Number.isFinite(+c[k])) e[zona][k] = Math.min(LIMITES[k][1], Math.max(LIMITES[k][0], +c[k]));
+  }
+  config.estilo = e; saveConfig();
+  return e;
+}
+function disenos() {
+  const lista = [{ id: 'clasico', nombre: 'Clásico', para: 'ambos' }];
+  try {
+    for (const f of fs.readdirSync(path.join(PUBLIC, 'disenos')).filter(f => /^[\w-]+\.css$/.test(f)).sort()) {
+      const cab = fs.readFileSync(path.join(PUBLIC, 'disenos', f), 'utf8').slice(0, 300);
+      const nombre = (cab.match(/nombre:\s*([^|*\n]+)/) || [])[1], para = ((cab.match(/para:\s*(\w+)/) || [])[1] || 'ambos').toLowerCase();
+      lista.push({ id: f.replace(/\.css$/, ''), nombre: (nombre || f).trim(), para: ['destacado', 'chat'].includes(para) ? para : 'ambos' });
+    }
+  } catch {}
+  return lista;
+}
 const state = { status: { state: 'idle' }, featured: null, history: [] };
 
 // ------------------------------------------------------------------ música
@@ -140,18 +187,107 @@ function musicAction(body) {
 }const clients = new Set();   // { res, role }
 
 function send(res, obj) { res.write(`data: ${JSON.stringify(obj)}\n\n`); }
+// cuántas páginas de OBS (fuentes de navegador) están conectadas ahora mismo, por tipo
+function contarObs() { const n = { chat: 0, destacado: 0, musica: 0, encuesta: 0, alertas: 0 }; for (const c of clients) if (c.que) n[c.que]++; return n; }
+function avisarObs() { broadcast({ t: 'obs', n: contarObs() }, 'panel'); }
 function broadcast(obj, role) { for (const c of clients) if (!role || c.role === role) send(c.res, obj); }
+
+// ---- Super Chats, miembros y regalos: lista aparte que NO se recorta con el chat normal
+// (antes solo se guardaban los últimos 400 mensajes mezclados: con chat rápido, ~10 min).
+// Se guarda en disco por directo: sobrevive a reconectar y a reiniciar la app.
+const IMPORTANTES_FILE = path.join(__dirname, 'importantes.json');
+const IMPORTANTES_MAX = 1000;
+const esImportante = m => m.type !== 'chat' && !String(m.id).startsWith('test-');   // los de prueba no se guardan
+state.importantes = { videoId: null, items: [] };
+try { state.importantes = JSON.parse(fs.readFileSync(IMPORTANTES_FILE, 'utf8')); state.importantes.items = state.importantes.items.filter(esImportante); } catch {}
+let guardarImpT = null;
+function guardarImportantes() {
+  clearTimeout(guardarImpT);
+  guardarImpT = setTimeout(() => fs.writeFile(IMPORTANTES_FILE, JSON.stringify(state.importantes), () => {}), 1000);
+}
+function nuevoDirecto(videoId) {   // otro directo: se empieza la lista de cero
+  if (state.importantes.videoId === videoId) return;
+  state.importantes = { videoId, items: [] }; guardarImportantes();
+  broadcast({ t: 'importantes', items: [] }, 'panel');
+}
+
+// Busca un mensaje en el chat reciente y, si es viejo, entre los Super Chats/miembros/regalos guardados
+function buscarMensaje(id) { return state.history.find(x => x.id === id) || state.importantes.items.find(x => x.id === id); }
 
 function addMessage(m) {
   state.history.push(m);
   if (state.history.length > HISTORY) state.history.shift();
+  if (esImportante(m) && !state.importantes.items.some(x => x.id === m.id)) {
+    state.importantes.items.push(m);
+    if (state.importantes.items.length > IMPORTANTES_MAX) state.importantes.items.shift();
+    guardarImportantes();
+  }
   broadcast({ t: 'msg', m });
+  try { alertas.nuevoMensaje(m); } catch (e) { apuntarError('alertas', e); }
+}
+
+// registro-eventos.jsonl: copia de cada evento especial para revisar formatos. Se limita a ~5 MB:
+// al pasarse, se guarda como .old (se pierde el .old anterior) y empieza de nuevo.
+const REG_EVENTOS = path.join(__dirname, 'registro-eventos.jsonl');
+function rotarRegistro() { try { if (fs.statSync(REG_EVENTOS).size > 5 * 1048576) fs.renameSync(REG_EVENTOS, REG_EVENTOS + '.old'); } catch {} }
+rotarRegistro(); setInterval(rotarRegistro, 10 * 60 * 1000);
+
+// ------------------------------------------------------------- encuestas de YouTube
+// YouTube manda la encuesta al aparecer, los votos cada ~1 s y un aviso al quitarla.
+// Si deja de mandar votos 90 s, se da por terminada. Se ve en el panel y en /encuesta.html (OBS).
+state.encuesta = null;
+let encuestaClave = '';
+function avisarEncuesta() {
+  const e = state.encuesta, clave = e ? JSON.stringify([e.id, e.votos, e.opciones.map(o => o.pct), e.activa, e.oculta]) : '';
+  if (clave === encuestaClave) return;
+  encuestaClave = clave; broadcast({ t: 'encuesta', e });
+}
+function onPoll(p) {
+  if (!p || !p.id) return;
+  // mientras dura la de prueba (y 30 s de resultado), no la pisa una real
+  if (!p.prueba && state.encuesta?.prueba && (state.encuesta.activa || Date.now() - state.encuesta.fin < 30000)) return;
+  const prev = state.encuesta && state.encuesta.id === p.id ? state.encuesta : null;
+  if (prev && !prev.activa) return;   // ya terminada: no revivirla con un aviso atrasado
+  // si una actualización llega sin porcentajes, se conservan los anteriores
+  const opciones = p.opciones.map((o, i) => ({ texto: o.texto, pct: o.pct ?? prev?.opciones[i]?.pct ?? null }));
+  state.encuesta = { ...p, opciones, activa: true, oculta: prev ? prev.oculta : false, prueba: !!p.prueba, desde: prev?.desde || Date.now(), visto: Date.now(), fin: 0 };
+  avisarEncuesta();
+}
+function onPollEnd(id) {
+  const e = state.encuesta;
+  if (!e || !e.activa || (id && e.id !== id)) return;
+  e.activa = false; e.fin = Date.now(); avisarEncuesta();
+  console.log('[encuesta] terminada:', e.pregunta);
+}
+setInterval(() => { const e = state.encuesta; if (e && e.activa && !e.prueba && Date.now() - e.visto > 90000) onPollEnd(e.id); }, 15000);
+
+// ------------------------------------------------------------- alertas automáticas (alertas.js)
+const alertas = require('./alertas')({ dir: __dirname, config, saveConfig, broadcast, log: apuntarError });
+setTimeout(() => alertas.cargarVoces().catch(() => {}), 3000);
+
+// Encuesta de prueba: 3 opciones, los votos suben 20 s y termina sola (para probar OBS sin directo)
+let pruebaEnc = null;
+function encuestaPrueba() {
+  clearInterval(pruebaEnc);
+  const id = 'test-encuesta-' + Date.now(), v = [3, 2, 1];
+  const opciones = ['Opción A', 'Opción B', 'Opción C'];
+  let n = 0;
+  const paso = () => {
+    const tot = v.reduce((a, b) => a + b, 0);
+    onPoll({ id, prueba: true, pregunta: '¿Encuesta de prueba: qué opción gana?', autor: 'Prueba', votos: tot, votosTexto: tot + ' votos', opciones: opciones.map((texto, i) => ({ texto, pct: Math.round(v[i] / tot * 1000) / 10 })) });
+  };
+  paso();
+  pruebaEnc = setInterval(() => {
+    if (++n > 20) { clearInterval(pruebaEnc); return onPollEnd(id); }
+    v[Math.floor(Math.random() * 3)] += 1 + Math.floor(Math.random() * 6); paso();
+  }, 1000);
 }
 
 const yt = new YouTubeChat({
-  onMessage: addMessage,
+  onPoll, onPollEnd,  onMessage: addMessage,
   onDelete: id => {
     state.history = state.history.filter(m => m.id !== id);
+    const n = state.importantes.items.length; state.importantes.items = state.importantes.items.filter(m => m.id !== id); if (state.importantes.items.length !== n) guardarImportantes();
     if (state.featured?.id === id) { state.featured = null; broadcast({ t: 'unfeature' }); }
     broadcast({ t: 'del', id });
   },
@@ -159,7 +295,7 @@ const yt = new YouTubeChat({
   // para revisar el formato real. Archivo: registro-eventos.jsonl
   onRaw: (kind, item) => fs.appendFile(path.join(__dirname, 'registro-eventos.jsonl'),
     JSON.stringify({ at: new Date().toISOString(), kind, item }) + '\n', () => {}),
-  onStatus: s => { state.status = s; broadcast({ t: 'status', s }); console.log('[estado]', s.state, s.title || s.error || ''); },
+  onStatus: s => { if (s.state === 'live' && s.videoId) nuevoDirecto(s.videoId); state.status = s; broadcast({ t: 'status', s }); console.log('[estado]', s.state, s.title || s.error || ''); },
   onHealth: h => updateHealth(h),
 });
 
@@ -189,7 +325,8 @@ function updateHealth(h) {
 
 async function connect(input) {
   state.history = [];
-  broadcast({ t: 'clear' });
+  if (state.encuesta) { state.encuesta = null; avisarEncuesta(); }
+  broadcast({ t: 'clear', importantes: state.importantes.items });   // los Super Chats del directo se conservan
   try { await yt.start(input); config.lastInput = input; saveConfig(); }
   catch (e) {
     state.status = { state: 'error', error: e.message, pista: e.pista || '' }; broadcast({ t: 'status', s: state.status });
@@ -217,7 +354,7 @@ function testMessage(type) {
 }
 
 // ------------------------------------------------------------------ HTTP
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 function readBody(req) {
   return new Promise(ok => { let b = ''; req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
@@ -234,9 +371,12 @@ const server = http.createServer(async (req, res) => {
     if (role === 'panel' && PASSWORD && url.searchParams.get('key') !== PASSWORD) return json(res, 401, { error: 'Contraseña incorrecta' });
     res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive', 'access-control-allow-origin': '*' });
     res.write('retry: 2000\n\n');
-    const c = { res, role }; clients.add(c);
-    send(res, { t: 'hello', app: { nombre: APP.nombre, marca: APP.marca, version: APP.version }, status: state.status, featured: state.featured, history: role === 'panel' ? state.history : [], salud: state.salud, update: state.update, lastInput: role === 'panel' ? config.lastInput : undefined, music: musicState() });
-    req.on('close', () => clients.delete(c));
+    // "que": qué página de OBS es (chat, destacado, musica), para contar las conectadas
+    const que = ['chat', 'destacado', 'musica', 'encuesta', 'alertas'].includes(url.searchParams.get('que')) ? url.searchParams.get('que') : '';
+    const c = { res, role, que }; clients.add(c);
+    send(res, { t: 'hello', app: { nombre: APP.nombre, marca: APP.marca, version: APP.version }, status: state.status, featured: state.featured, encuesta: state.encuesta, alerta: alertas.actual(), alertas: role === 'panel' ? alertas.estado() : undefined, history: role === 'panel' ? state.history : [], importantes: role === 'panel' ? state.importantes.items : [], salud: state.salud, update: state.update, obs: contarObs(), estilo: estilo(), disenos: disenos(), lastInput: role === 'panel' ? config.lastInput : undefined, music: musicState() });
+    if (que) avisarObs();
+    req.on('close', () => { clients.delete(c); if (que) avisarObs(); });
     return;
   }
 
@@ -262,8 +402,10 @@ const server = http.createServer(async (req, res) => {
         }
         case 'perfil': musicAction({ action: 'perfil', name: arg }); return ok('Perfil: ' + arg);
         case 'quitar-destacado': state.featured = null; broadcast({ t: 'unfeature' }); return ok('Quitado');
+        case 'saltar-alerta': alertas.saltar(); return ok('Alerta saltada');
+        case 'alertas': { const on = arg === 'on' ? true : arg === 'off' ? false : !alertas.estado().cfg.auto; alertas.cambiar({ auto: on }); return ok(on ? 'Alertas automáticas ACTIVADAS' : 'Alertas automáticas desactivadas'); }
         case 'destacar-ultimo': {
-          const m = [...state.history].reverse().find(x => x.type !== 'chat' && x.id !== state.featured?.id && !x.yaDestacado);
+          const m = [...state.importantes.items, ...state.history.filter(x => x.id.startsWith('test-'))].sort((a, b) => (a.ts || 0) - (b.ts || 0)).reverse().find(x => x.type !== 'chat' && x.id !== state.featured?.id && !x.yaDestacado);
           if (!m) return ok('No hay Super Chats ni eventos nuevos');
           m.yaDestacado = true; state.featured = m; broadcast({ t: 'feature', m }); return ok('Destacado: ' + m.name);
         }
@@ -282,7 +424,7 @@ const server = http.createServer(async (req, res) => {
         case '/api/connect': await connect(body.input); return json(res, 200, { ok: true, status: state.status });
         case '/api/disconnect': yt.stop(); state.status = { state: 'idle' }; state.salud = { nivel: 'ok', texto: '' }; broadcast({ t: 'salud', s: state.salud }, 'panel'); broadcast({ t: 'status', s: state.status }); return json(res, 200, { ok: true });
         case '/api/feature': {
-          const m = state.history.find(x => x.id === body.id) || body.m;
+          const m = buscarMensaje(body.id) || body.m;
           if (!m) return json(res, 404, { error: 'Mensaje no encontrado' });
           state.featured = m; broadcast({ t: 'feature', m }); return json(res, 200, { ok: true });
         }
@@ -305,6 +447,12 @@ const server = http.createServer(async (req, res) => {
         case '/api/diagnostico':
           return json(res, 200, await diagnosticar(body.input || config.lastInput));
         case '/api/test': addMessage(testMessage(body.type)); return json(res, 200, { ok: true });
+        case '/api/encuesta': if (state.encuesta) { state.encuesta.oculta = !body.mostrar; avisarEncuesta(); } return json(res, 200, { ok: true, encuesta: state.encuesta });
+        case '/api/alertas': return json(res, 200, { ok: true, alertas: alertas.cambiar(body) });
+        case '/api/alertas-saltar': return json(res, 200, { ok: true, alertas: alertas.saltar() });
+        case '/api/alertas-vaciar': return json(res, 200, { ok: true, alertas: alertas.vaciar() });
+        case '/api/encuesta-prueba': encuestaPrueba(); return json(res, 200, { ok: true });
+        case '/api/estilo': { const e = cambiarEstilo(body); broadcast({ t: 'estilo', e }); return json(res, 200, { ok: true, estilo: e, disenos: disenos() }); }
         case '/api/music': musicAction(body); return json(res, 200, { ok: true, music: musicState() });
         default: return json(res, 404, { error: 'No existe' });
       }
@@ -332,7 +480,13 @@ const server = http.createServer(async (req, res) => {
   }
 
   // ---- archivos (overlays y panel)
-  let file = p === '/' ? '/panel.html' : p;
+  // audio de la voz de las alertas (archivos temporales)
+  if (p.startsWith('/voz-tmp/')) {
+    const f = path.join(alertas.carpetaVoz, path.basename(decodeURIComponent(p)));
+    return fs.readFile(f, (err, data) => { if (err || !f.endsWith('.wav')) { res.writeHead(404); return res.end(); } res.writeHead(200, { 'content-type': 'audio/wav', 'cache-control': 'no-store' }); res.end(data); });
+  }
+  // la fuente de alertas es la misma página que el destacado, en modo alertas
+  let file = p === '/' ? '/panel.html' : p === '/alertas.html' ? '/destacado.html' : p;
   file = path.normalize(path.join(PUBLIC, file));
   if (!file.startsWith(PUBLIC)) { res.writeHead(403); return res.end(); }
   fs.readFile(file, (err, data) => {

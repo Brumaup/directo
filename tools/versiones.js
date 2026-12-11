@@ -11,7 +11,7 @@ const path = require('path');
 
 const APP = path.join(__dirname, '..');
 const DIR = path.join(APP, 'versiones');
-const INCLUIR = ['server.js', 'youtube.js', 'app.json', 'Instalar.bat', 'Versiones.bat', 'README.md', 'LICENSE', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Diagnostico.bat', 'LEEME.md', 'NOTAS-TECNICAS.md', 'icono.ico', 'config.json'];
+const INCLUIR = ['server.js', 'youtube.js', 'alertas.js', 'app.json', 'Instalar.bat', 'Versiones.bat', 'README.md', 'LICENSE', 'CAMBIOS.md', 'REPARAR.md', 'PUBLICAR.md', '.gitignore', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Diagnostico.bat', 'LEEME.md', 'NOTAS-TECNICAS.md', 'icono.ico', 'config.json'];
 const NO_RESTAURAR = ['config.json'];
 
 function copiar(src, dst) {

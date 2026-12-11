@@ -69,7 +69,7 @@
     cur = s;
   }
 
-  const es = new EventSource('/events');
+  const es = new EventSource('/events?que=musica');
   es.onmessage = e => {
     const d = JSON.parse(e.data);
     if (d.t === 'music') apply(d.s);

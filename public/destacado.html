@@ -11,6 +11,8 @@
     &scale=1   &accent=7c9cff   &avatar=0 (ocultar foto)
     &time=0    segundos hasta ocultarse solo (0 = hasta que lo quites en el panel)
     &demo=1  &bg=1
+  /alertas.html = esta misma página en modo ALERTAS: Super Chats y eventos automáticos, con «ding» y voz
+  (por defecto arriba y centrada; marca «Controlar audio mediante OBS» en la fuente).
 -->
 <style>
   :root{--accent:#7c9cff;--s:1}
@@ -33,18 +35,28 @@
     overflow-wrap:anywhere;
   }
   .card.out{animation:out .35s ease-in forwards}
+  /* alertas: entran con un pequeño «pop» */
+  .card.alerta{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+  .card.alerta.out{animation:out .35s ease-in forwards}
+  @keyframes pop{from{opacity:0;transform:scale(.7)}}
   @keyframes in{from{opacity:0;transform:translateY(16px)}}
   @keyframes out{to{opacity:0;transform:translateY(10px)}}
 
-  .who{display:flex;align-items:center;gap:calc(10px*var(--s));font-size:.68em;margin-bottom:calc(6px*var(--s))}
-  .av{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover}
+  /* --dn = tamaño de nombre y monto, --dt = tamaño del texto (botón Opciones del panel) */
+  .who{display:flex;align-items:center;gap:calc(10px*var(--s));font-size:calc(.68em*var(--dn,1.2));margin-bottom:calc(6px*var(--s))}
+  .av{width:1.7em;height:1.7em;border-radius:50%;object-fit:cover;flex:none}
   .n{font-weight:800}
+  /* nombres larguísimos: como mucho 2 líneas y «…»; el monto (.chip) nunca se parte ni se encoge */
+  .who .nm{min-width:0;flex:0 1 auto}
+  .who .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
   .member .n{color:var(--accent)} .mod .n{color:#8fb0ff} .owner .n{color:#ffd54a}
-  .chip{background:var(--c);color:var(--k);font-weight:800;padding:0 calc(9px*var(--s));border-radius:calc(7px*var(--s));text-shadow:none}
-  .t{font-weight:600}
+  .chip{background:var(--c);color:var(--k);font-weight:800;padding:0 calc(9px*var(--s));border-radius:calc(7px*var(--s));text-shadow:none;flex:none;white-space:nowrap}
+  .t{font-weight:600;font-size:calc(1em*var(--dt,1))}
+  .tag{display:none}   /* etiqueta del tipo: oculta en el diseño Clásico */
   .emote{height:1.2em;vertical-align:-.25em}
   .stk{height:calc(140px*var(--s));display:block}
 </style>
+<link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
 </head>
 <body>
 <div id="stage"></div>
@@ -54,7 +66,9 @@
   const stage = document.getElementById('stage');
   document.documentElement.style.setProperty('--accent', '#' + (P.get('accent') || '7c9cff').replace('#',''));
   document.documentElement.style.setProperty('--s', Number(P.get('scale') || 1));
-  document.body.classList.add(P.get('pos') || 'bottom', 'a-' + (P.get('align') || 'center'));
+  // /alertas.html es esta misma página en modo ALERTAS (Super Chats automáticos con sonido y voz)
+  const ALERTAS = /\/alertas\.html$/.test(location.pathname);
+  document.body.classList.add(P.get('pos') || (ALERTAS ? 'top' : 'bottom'), 'a-' + (P.get('align') || 'center'));
   if (P.get('bg') === '1') document.body.classList.add('bg');
   const AUTO = Number(P.get('time') || 0), SHOW_AV = P.get('avatar') !== '0';
 
@@ -63,11 +77,25 @@
   const body = m => m.html != null ? m.html : esc(m.text);
 
   let current = null, timer = null;
+  // color fijo por persona (c0..c4) y etiqueta del tipo de mensaje (los diseños deciden si se ven)
+  const colorDe = n => { let h = 0; for (const ch of String(n || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 'c' + (h % 5); };
+  function etiqueta(m){
+    const r = m.roles || [], meses = m.memberMonths ? ` // ${m.memberMonths} ${m.memberMonths === 1 ? 'MES' : 'MESES'}` : '';
+    if (m.type === 'superchat') return '★ SUPER CHAT';
+    if (m.type === 'sticker') return '★ SUPER STICKER';
+    if (m.type === 'member') return '★ NUEVO MIEMBRO';
+    if (m.type === 'milestone') return '★ MIEMBRO' + meses;
+    if (m.type === 'gift' || m.type === 'regaloyt') return '🎁 REGALO';
+    if (r.includes('owner')) return 'DIRECTO';
+    if (r.includes('mod')) return 'MOD';
+    if (r.includes('member')) return '★ MIEMBRO' + meses;
+    return 'MENSAJE';
+  }
   function show(m){
     hide(true);
     const r = m.roles || [];
     const el = document.createElement('div');
-    el.className = 'card' + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
+    el.className = 'card t-' + (m.type || 'chat') + ' ' + colorDe(m.name) + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
     const av = SHOW_AV && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
     const icon = r.includes('owner') ? '👑 ' : r.includes('mod') ? '🔧 ' : r.includes('member') ? '★ ' : '';
     let chip = '', text;
@@ -83,8 +111,9 @@
     else if (m.type === 'milestone') text = `★ ${esc(m.title || '')}${body(m) ? '<br>' + body(m) : ''}`;
     else text = body(m);
 
-    el.innerHTML = `<div class="who">${av}<span class="n">${icon}${esc(m.name)}</span>${chip}</div><div class="t">${text}</div>`;
+    el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="who">${av}<span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div>`;
     el.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.classList.contains('emote') ? i.replaceWith(i.alt || '') : i.remove(); }, true);
+    el.dataset.id = m.id || '';
     stage.appendChild(el);
     current = el;
     if (AUTO > 0) timer = setTimeout(() => hide(), AUTO * 1000);
@@ -97,20 +126,63 @@
     el.classList.add('out'); setTimeout(() => el.remove(), 350);
   }
 
-  if (P.get('demo') === '1') {
+  // ---- opciones de aspecto (botón Opciones del panel): se aplican al momento
+  function aplicarEstilo(e){
+    const d = e && e.destacado; if (!d) return;
+    document.documentElement.style.setProperty('--dn', d.nombre);
+    document.documentElement.style.setProperty('--dt', d.texto);
+    const link = document.getElementById('diseno');
+    if (d.diseno && d.diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(d.diseno) + '.css'; else link.removeAttribute('href');
+    document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (d.diseno || 'clasico');
+  }
+  const DEMO = P.get('demo') === '1';
+
+  // ---- sonido de las alertas: un «ding» (hecho aquí, sin archivos) y luego la voz
+  let ctx = null, voz = null, vozT = null;
+  function ding(vol){
+    try {
+      ctx = ctx || new AudioContext();
+      [[880, 0], [1320, .13]].forEach(([f, t0]) => {
+        const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime + t0;
+        o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25 * vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+        o.start(t); o.stop(t + .65);
+      });
+    } catch {}
+  }
+  function sonar(a){
+    callar();
+    const vol = Math.max(0, Math.min(1, Number(a.volumen ?? .9)));
+    if (a.sonido !== false) ding(vol);
+    if (a.audio) vozT = setTimeout(() => { voz = new Audio(a.audio); voz.volume = vol; voz.play().catch(() => {}); }, a.sonido !== false ? 700 : 0);
+  }
+  function callar(){ clearTimeout(vozT); if (voz) { voz.pause(); voz = null; } }
+
+  if (DEMO) {
     const S = [
-      {type:'chat', name:'Lucía_G', text:'¿cuándo es el próximo directo con invitados? 😄', roles:['member']},
       {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana, ¡no cambies nunca!'},
+      {type:'chat', name:'Lucía_G', text:'¿cuándo es el próximo directo con invitados? 😄', roles:['member']},
       {type:'gift', name:'KevinTV', count:10},
     ];
     let i = 0; show(S[0]); setInterval(() => show(S[++i % S.length]), 5000);
-  } else if (location.protocol.startsWith('http')) {
-    const es = new EventSource('/events');
+  }
+  if (location.protocol.startsWith('http')) {
+    // la vista previa (demo) solo escucha las opciones y no cuenta como fuente de OBS
+    const es = new EventSource(DEMO ? '/events' : ALERTAS ? '/events?que=alertas' : '/events?que=destacado');
     es.onmessage = e => {
       const d = JSON.parse(e.data);
+      if (d.t === 'estilo' || d.t === 'hello') aplicarEstilo(d.e || d.estilo);
+      if (DEMO) return;
+      if (ALERTAS) {
+        if (d.t === 'alerta') { show(d.a.m); current.classList.add('alerta'); sonar(d.a); }
+        else if (d.t === 'alertaFin') { callar(); hide(); }
+        else if (d.t === 'hello') { if (d.alerta) { if (!current || current.dataset.id !== d.alerta.id) { show(d.alerta.m); current.classList.add('alerta'); } } else hide(true); }
+        return;
+      }
       if (d.t === 'feature') show(d.m);
       else if (d.t === 'unfeature') hide();
-      else if (d.t === 'hello' && d.featured) show(d.featured);
+      // al (re)conectar, ponerse al día: mostrar lo destacado ahora o quitar lo que ya no lo está
+      else if (d.t === 'hello') { if (d.featured) { if (!current || current.dataset.id !== d.featured.id) show(d.featured); } else hide(true); }
     };
   }
 })();

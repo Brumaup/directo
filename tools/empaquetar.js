@@ -10,9 +10,9 @@ const { execFileSync } = require('child_process');
 
 const APP = path.join(__dirname, '..');
 const DIST = path.join(APP, 'dist');
-const ARCHIVOS = ['server.js', 'youtube.js', 'app.json', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Instalar.bat',
-  'Diagnostico.bat', 'Versiones.bat', 'LEEME.md', 'NOTAS-TECNICAS.md', 'README.md', 'LICENSE', 'icono.ico', 'musica/LEEME.txt'];
-const PROHIBIDO = /config\.json$|registro-|diagnostico\.txt$|muestras-nuevas|versiones[\\/]|\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i;
+const ARCHIVOS = ['server.js', 'youtube.js', 'alertas.js', 'app.json', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Instalar.bat',
+  'Diagnostico.bat', 'Versiones.bat', 'LEEME.md', 'NOTAS-TECNICAS.md', 'README.md', 'LICENSE', 'CAMBIOS.md', 'REPARAR.md', 'icono.ico', 'musica/LEEME.txt'];
+const PROHIBIDO = /config\.json$|importantes\.json$|registro-|diagnostico\.txt$|muestras-nuevas|versiones[\\/]|\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i;
 
 const info = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 const v = info.version;

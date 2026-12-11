@@ -16,9 +16,15 @@ const post = (p, b) => fetch(BASE + '/api/' + p, { method: 'POST', headers: { 'c
 
   try { await fetch(BASE + '/panel.html'); } catch { console.log('✘ La app no está abierta. Ábrela con el icono y vuelve a probar.'); process.exitCode = 1; return; }
 
-  for (const [p, txt] of [['/', 'musicZone'], ['/chat.html', 'EventSource'], ['/destacado.html', 'EventSource'], ['/musica.html', 'Audio'], ['/?solo=musica', 'solomusica']]) {
+  for (const [p, txt] of [['/', 'musicZone'], ['/chat.html', 'EventSource'], ['/destacado.html', 'EventSource'], ['/encuesta.html', 'EventSource'], ['/alertas.html', 'ALERTAS'], ['/musica.html', 'Audio'], ['/?solo=musica', 'solomusica']]) {
     const r = await fetch(BASE + p); const h = await r.text();
     check('Página ' + p, r.ok && h.includes(txt), r.ok ? '' : 'error ' + r.status);
+  }
+  // el código de cada página debe estar bien escrito (un error aquí deja la página en blanco o sin botones)
+  for (const p of ['/panel.html', '/chat.html', '/destacado.html', '/encuesta.html', '/musica.html']) {
+    const h = await (await fetch(BASE + p)).text();
+    const errores = [...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(s => { try { new Function(s[1]); return null; } catch (e) { return e.message; } }).filter(Boolean);
+    check('Código de ' + p, !errores.length, errores.join('; '));
   }
 
   // estado de la música
