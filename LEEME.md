@@ -23,7 +23,8 @@ Hace falta Node.js instalado (https://nodejs.org). Si algo falla al arrancar, mi
    - Encuesta (opcional): `http://localhost:3000/encuesta.html`, a 1920 x 1080. Sale sola cuando hay una encuesta en el chat de YouTube.
    - Alertas automáticas (opcional): `http://localhost:3000/alertas.html`, a 1920 x 1080. Marca **«Controlar audio mediante OBS»** para oír la voz. Se activan con **⚡ Automático** en el panel.
 3. Panel dentro de OBS: ve a *Docks → Paneles de navegador personalizados*, ponle de nombre "Chat" y de URL `http://localhost:3000/`. Incluye también la barra de música.
-4. En el panel, haz clic en cualquier mensaje para sacarlo en grande. Para quitarlo, usa **Quitar de pantalla** o pulsa `Esc`.
+4. Arriba tienes las pestañas **🎨 Opciones** (aspecto en OBS), **🔗 Enlaces OBS** (los enlaces para copiar) y **🧩 Paneles** (mostrar u ocultar la música).
+5. En el panel, haz clic en cualquier mensaje para sacarlo en grande. Para quitarlo, usa **Quitar de pantalla** o pulsa `Esc`.
 
 ## Música de fondo
 1. Pulsa **Abrir carpeta** en la zona MÚSICA y mete ahí tus canciones (mp3, ogg, wav, m4a, aac, flac, opus). La app las detecta sola, también dentro de subcarpetas. Si las tienes en otro sitio, pulsa **Cambiar** y pega la ruta de esa carpeta. Usa música libre de derechos, por ejemplo StreamBeats.

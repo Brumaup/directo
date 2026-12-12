@@ -1,0 +1,71 @@
+/* nombre: Psicodelia | para: ambos
+   Años 70 en neón: marco de rayas rosa, morado y lima alrededor de un centro oscuro, con destellos ✦.
+   Solo CSS: el marco es un degradado cónico en el borde (sin imágenes). */
+
+.c0{--nc:#c6f432}
+.c1{--nc:#4fe3ff}
+.c2{--nc:#ffd84f}
+.c3{--nc:#ff7ac6}
+.c4{--nc:#b896ff}
+
+/* ---------- chat ---------- */
+.m{
+  background:rgba(38,22,72,.9);color:#fff;text-shadow:none;
+  border:calc(2px*var(--s)) solid #ff3fa4;border-radius:calc(10px*var(--s));
+  box-shadow:calc(3px*var(--s)) calc(3px*var(--s)) 0 #a970ff;
+}
+.m .n{color:var(--nc);font-family:'Segoe UI Black','Arial Black',sans-serif;margin-right:calc(5px*var(--s))}
+.paid .chip{border-radius:calc(20px*var(--s))}
+
+/* ---------- destacado ---------- */
+.card{
+  position:relative;overflow:visible;color:#fff;text-shadow:none;text-align:center;
+  border:calc(16px*var(--s)) solid transparent;border-radius:calc(22px*var(--s));
+  background:
+    linear-gradient(#24164a,#24164a) padding-box,
+    repeating-conic-gradient(from 10deg at 30% 50%, #ff3fa4 0 12deg, #a970ff 12deg 24deg, #c6f432 24deg 32deg, #ffd1ec 32deg 38deg) border-box;
+  box-shadow:0 0 0 calc(3px*var(--s)) #1a0f36,0 calc(10px*var(--s)) calc(28px*var(--s)) rgba(0,0,0,.4);
+  padding-bottom:calc(14px*var(--s));
+}
+.card .tag{
+  display:inline-block;margin:calc(14px*var(--s)) auto 0;
+  background:#c6f432;color:#1a0f36;border-radius:calc(10px*var(--s));
+  font:900 calc(.42em*var(--dn,1.2))/1.15 'Segoe UI Black','Arial Black',sans-serif;
+  padding:calc(6px*var(--s)) calc(18px*var(--s));
+}
+.card .who{justify-content:center;padding:calc(10px*var(--s)) calc(26px*var(--s)) 0}
+.card .n{font-family:'Segoe UI Black','Arial Black',sans-serif;color:#fff}
+.card .n::before{content:'★ ';color:#ffc531}
+.card .t{padding:calc(6px*var(--s)) calc(26px*var(--s)) 0}
+/* estallido rosa en la esquina */
+.card::before{
+  content:'✸';position:absolute;left:calc(-34px*var(--s));top:calc(-40px*var(--s));
+  font-size:calc(2.2em*var(--s));color:#c6f432;-webkit-text-stroke:calc(3px*var(--s)) #ff3fa4;line-height:1;
+}
+.card::after{content:'✦';position:absolute;right:calc(-8px*var(--s));bottom:calc(-14px*var(--s));font-size:calc(1.2em*var(--s));color:#fff;line-height:1}
+
+/* ---------- encuesta ---------- */
+.t-encuesta{text-align:left}
+.t-encuesta .tag{margin-left:calc(26px*var(--s))}
+.t-encuesta .q{padding:calc(10px*var(--s)) calc(26px*var(--s)) 0;font-family:'Segoe UI Black','Arial Black',sans-serif}
+.t-encuesta .bar{border-radius:calc(20px*var(--s));background:rgba(255,255,255,.12)}
+.t-encuesta .bar i{border-radius:calc(20px*var(--s));background:linear-gradient(90deg,#ff3fa4,#a970ff)}
+.t-encuesta .gana .bar i{background:linear-gradient(90deg,#c6f432,#4fe3ff)}
+.t-encuesta .gana .tx{color:#c6f432}
+.t-encuesta.final .tag{background:#ff3fa4;color:#fff}
+
+/* ---------- tarjeta de donación ---------- */
+/* foto redonda con aro lima y rosa; destellos ✦ y estallidos */
+.card.don{text-align:left}
+.card.don .drow{padding:calc(14px*var(--s)) calc(26px*var(--s)) 0}
+.card.don .who{justify-content:flex-start;padding-left:0;padding-right:0}
+.card.don .t{padding-left:0;padding-right:0}
+.card.don .tag{margin-left:calc(26px*var(--s))}
+.don .dav .avg,.don .dav .ini{border-radius:50%;border:calc(5px*var(--s)) solid #c6f432;box-shadow:0 0 0 calc(5px*var(--s)) #ff3fa4}
+.don .dav .ini{background:#a970ff;color:#fff}
+.m.don .avw .avd,.m.don .avw .ini{border-radius:50%;border:calc(2px*var(--s)) solid #c6f432}
+.fx i{--fc:#c6f432;text-shadow:none}
+.fx i:nth-child(odd){--fc:#ff3fa4}
+.fx i:nth-child(3n){--fc:#fff}
+.fx i::before,.fx i:nth-child(n)::before{content:'✦'}
+.fx i:nth-child(4n)::before{content:'✸'}

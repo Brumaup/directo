@@ -27,6 +27,11 @@ const post = (p, b) => fetch(BASE + '/api/' + p, { method: 'POST', headers: { 'c
     check('Código de ' + p, !errores.length, errores.join('; '));
   }
 
+  // piezas del panel que usa el código (si falta alguna, un botón deja de funcionar)
+  const ph = await (await fetch(BASE + '/panel.html')).text();
+  const faltanIds = ['aCfg2', 'aAviso', 'aEj', 'aSet', 'go', 'stop', 'src', 'optsBtn', 'popLinks', 'popPan', 'panMus', 'aAuto', 'aSkip', 'u-chat', 'u-feat', 'u-ale', 'u-enc', 'u-mus', 'u-pan', 'obsInfo'].filter(id => !ph.includes(`id="${id}"`));
+  check('Panel: están todos sus botones y ventanitas', !faltanIds.length, 'faltan: ' + faltanIds.join(', '));
+
   // estado de la música
   const m = await post('music', { action: 'refresh' });
   check('Música: estado', m.status === 200 && Array.isArray(m.j.music?.slots) && m.j.music.slots.length >= 20, m.j.error);
@@ -51,7 +56,17 @@ const post = (p, b) => fetch(BASE + '/api/' + p, { method: 'POST', headers: { 'c
     }).catch(() => ok(null));
   });
   check('Canal de eventos (panel y OBS)', !!antes && antes.t === 'hello');
-  for (const ty of ['chat', 'superchat', 'member', 'gift', 'regaloyt', 'mod']) { const r = await post('test', { type: ty }); check('Mensaje de prueba ' + ty, r.status === 200); }
+  // 🎨 Opciones: las 4 fuentes (destacado, alertas, encuesta, chat) con su posición/entrada (Super Chat Update, 11-12)
+  const es = antes && antes.estilo || {};
+  check('Opciones: destacado, alertas, encuesta y chat con posición y entrada', ['destacado', 'alertas', 'encuesta'].every(z => es[z] && es[z].pos && es[z].align && es[z].entrada) && !!(es.chat && es.chat.flujo && es.chat.lado && es.chat.entrada), 'falta alguna zona o ajuste');
+  // alertas automáticas: si están activadas, NO se mandan Super Chats de prueba (sonarían en el directo)
+  const al = await post('alertas', {});
+  const ac = al.j.alertas || {};
+  check('Alertas: estado', al.status === 200 && !!ac.cfg);
+  check('Alertas: la voz está cerrada si «Automático» está apagado (ahorra ~95 MB)', ac.cfg?.auto || !ac.vozAbierta, 'la voz sigue abierta con Automático apagado');
+  const tiposPrueba = ac.cfg?.auto ? ['chat', 'mod'] : ['chat', 'superchat', 'member', 'gift', 'regaloyt', 'mod'];
+  if (ac.cfg?.auto) console.log('  (Automático activado: no mando Super Chats de prueba para que no suenen en el directo)');
+  for (const ty of tiposPrueba) { const r = await post('test', { type: ty }); check('Mensaje de prueba ' + ty, r.status === 200); }
   const f = await post('feature', { m: { id: 'comprobar', type: 'chat', name: 'Comprobación', html: 'ok', roles: [] } });
   check('Destacar', f.status === 200);
   if (antes?.featured) await post('feature', { m: antes.featured }); else await post('unfeature');

@@ -26,21 +26,23 @@
   .a-center #stage{justify-content:center} .a-left #stage{justify-content:flex-start} .a-right #stage{justify-content:flex-end}
 
   .card{
-    max-width:calc(1100px*var(--s));
+    max-width:min(var(--anc, calc(1100px*var(--s))), 100%);
     padding:calc(18px*var(--s)) calc(26px*var(--s));
     background:rgba(10,12,16,.72);border-radius:calc(16px*var(--s));
     border-left:calc(6px*var(--s)) solid var(--c, var(--accent));
     text-shadow:0 1px 3px rgba(0,0,0,.6);
-    animation:in .35s ease-out both;
+    animation:in .4s cubic-bezier(.2,.8,.3,1) both;
     overflow-wrap:anywhere;
   }
   .card.out{animation:out .35s ease-in forwards}
-  /* alertas: entran con un pequeño «pop» */
-  .card.alerta{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
-  .card.alerta.out{animation:out .35s ease-in forwards}
-  @keyframes pop{from{opacity:0;transform:scale(.7)}}
-  @keyframes in{from{opacity:0;transform:translateY(16px)}}
-  @keyframes out{to{opacity:0;transform:translateY(10px)}}
+  /* por dónde entra (🎨 Opciones → Entrada). --ex/--ey = desde dónde viene; --es = tamaño inicial */
+  body{--ex:0px;--ey:40px;--es:1}
+  body.e-arriba{--ex:0px;--ey:-90px} body.e-abajo{--ex:0px;--ey:90px}
+  body.e-izquierda{--ex:-160px;--ey:0px} body.e-derecha{--ex:160px;--ey:0px}
+  body.e-aparecer{--ex:0px;--ey:0px;--es:.7}
+  body.e-aparecer .card:not(.out){animation-timing-function:cubic-bezier(.2,1.4,.4,1)}
+  @keyframes in{from{opacity:0;transform:translate(var(--ex),var(--ey)) scale(var(--es))}}
+  @keyframes out{to{opacity:0;transform:translate(calc(var(--ex)*.5),calc(var(--ey)*.5)) scale(calc((1 + var(--es))/2))}}
 
   /* --dn = tamaño de nombre y monto, --dt = tamaño del texto (botón Opciones del panel) */
   .who{display:flex;align-items:center;gap:calc(10px*var(--s));font-size:calc(.68em*var(--dn,1.2));margin-bottom:calc(6px*var(--s))}
@@ -55,6 +57,36 @@
   .tag{display:none}   /* etiqueta del tipo: oculta en el diseño Clásico */
   .emote{height:1.2em;vertical-align:-.25em}
   .stk{height:calc(140px*var(--s));display:block}
+
+  /* ---------- TARJETA DE DONACIÓN (Super Chat, sticker, miembros, regalos) ----------
+     Foto grande a la izquierda (--fa = px, 🎨 Opciones → Tamaño de la foto), nombre y monto grandes,
+     color del nivel (--c) y un destello de estrellitas (.fx) al entrar. Cada diseño le da su toque. */
+  .don .drow{display:flex;align-items:center;gap:calc(24px*var(--s))}
+  .don .dbody{flex:1;min-width:0}
+  .don .who{font-size:calc(1.12em*var(--dn,1.2));line-height:1.15;flex-wrap:wrap;row-gap:calc(6px*var(--s));margin-bottom:calc(8px*var(--s))}
+  .don .t{font-size:calc(.92em*var(--dt,1))}
+  .don .chip{padding:0 calc(12px*var(--s))}
+  .don .stk{height:calc(170px*var(--s))}
+  .dav{position:relative;flex:none;width:calc(var(--fa,150)*1px*var(--s));height:calc(var(--fa,150)*1px*var(--s))}
+  .dav .avg,.dav .ini{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;
+    border:calc(5px*var(--s)) solid var(--c);box-shadow:0 0 calc(28px*var(--s)) var(--c)}
+  .dav .ini{display:flex;align-items:center;justify-content:center;background:var(--c);color:var(--k);
+    font-weight:900;font-size:calc(var(--fa,150)*.42px*var(--s));text-shadow:none}
+  .don:not(.out) .dav{animation:davpop .65s .1s cubic-bezier(.2,1.5,.4,1) both}
+  @keyframes davpop{from{opacity:0;transform:scale(.3) rotate(-14deg)}}
+  /* Clásico: franja del color del nivel y fondo teñido */
+  .d-clasico .card.don{position:relative;border-left-width:calc(9px*var(--s))}
+  .d-clasico .card.don::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:linear-gradient(90deg,var(--c),transparent 70%);opacity:.3}
+  /* estrellitas: 12 piezas que salen de la foto una sola vez (~1,5 s) y se borran */
+  .fx{position:absolute;left:50%;top:50%;width:0;height:0;pointer-events:none;z-index:2}
+  .fx i{position:absolute;left:0;top:0;font-style:normal;font-weight:900;line-height:1;
+    font-size:calc(var(--z)*1px*var(--s));color:var(--fc,#ffd54a);text-shadow:0 0 calc(8px*var(--s)) currentColor;
+    opacity:0;transform:translate(-50%,-50%) scale(0);animation:chispa var(--d) var(--w) cubic-bezier(.15,.8,.3,1) forwards}
+  .fx i:nth-child(odd){--fc:#fff6c2}
+  .fx i::before{content:'✦'} .fx i:nth-child(3n)::before{content:'★'} .fx i:nth-child(4n)::before{content:'✧'}
+  @keyframes chispa{12%,55%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--x)*1px*var(--s)),calc(-50% + var(--y)*1px*var(--s))) rotate(var(--r)) scale(1)}}
+  .quieto .fx{display:none} .quieto .don .dav{animation:none}
 </style>
 <link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
 </head>
@@ -62,13 +94,33 @@
 <div id="stage"></div>
 <script>
 (function(){
-  const P = new URLSearchParams(location.search);
+  // ---- se actualiza sola: al reconectar con la app (p. ej. tras actualizarla y reiniciarla) compara esta
+  //      página con la del servidor; si cambió, se recarga. Así OBS nunca se queda con una versión vieja.
+  //      El diseño (.css) se vuelve a pedir en cada reconexión.
+  const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return t.length + ':' + h; };
+  const pedirHuella = () => fetch(location.pathname, { cache: 'no-store' }).then(r => r.ok ? r.text() : null).then(t => t && huella(t)).catch(() => null);
+  let HUELLA = null, primerHola = true;
+  pedirHuella().then(h => { HUELLA = h; });
+  function alReconectar(){
+    if (primerHola) { primerHola = false; return; }
+    const l = document.getElementById('diseno'), h = l && l.getAttribute('href');
+    if (h) l.href = h.split('?')[0] + '?t=' + Date.now();
+    pedirHuella().then(n => { if (n && HUELLA && n !== HUELLA) location.reload(); });
+  }  const P = new URLSearchParams(location.search);
   const stage = document.getElementById('stage');
   document.documentElement.style.setProperty('--accent', '#' + (P.get('accent') || '7c9cff').replace('#',''));
   document.documentElement.style.setProperty('--s', Number(P.get('scale') || 1));
   // /alertas.html es esta misma página en modo ALERTAS (Super Chats automáticos con sonido y voz)
   const ALERTAS = /\/alertas\.html$/.test(location.pathname);
-  document.body.classList.add(P.get('pos') || (ALERTAS ? 'top' : 'bottom'), 'a-' + (P.get('align') || 'center'));
+  // posición: la de 🎨 Opciones, salvo que el enlace traiga ?pos= / ?align= (manda el enlace)
+  const URL_POS = ['top', 'center', 'bottom'].includes(P.get('pos')) ? P.get('pos') : null;
+  const URL_ALIGN = ['left', 'center', 'right'].includes(P.get('align')) ? P.get('align') : null;
+  function colocar(pos, align, entrada){
+    const b = document.body;
+    b.className = b.className.replace(/\b(top|center|bottom|a-\w+|e-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
+    b.classList.add(URL_POS || pos, 'a-' + (URL_ALIGN || align), 'e-' + (entrada || 'abajo'));
+  }
+  colocar(ALERTAS ? 'top' : 'bottom', 'center', ALERTAS ? 'aparecer' : 'abajo');
   if (P.get('bg') === '1') document.body.classList.add('bg');
   const AUTO = Number(P.get('time') || 0), SHOW_AV = P.get('avatar') !== '0';
 
@@ -77,6 +129,21 @@
   const body = m => m.html != null ? m.html : esc(m.text);
 
   let current = null, timer = null;
+  // tarjeta de donación: 'si' (con estrellitas) | 'quieto' (sin animación) | 'no' (como un mensaje normal)
+  let DON = 'si';
+  const TIPOS_DON = ['superchat', 'sticker', 'member', 'milestone', 'gift', 'regaloyt'];
+  const COLOR_EV = { member: ['#2ba640', '#fff'], milestone: ['#2ba640', '#fff'], gift: ['#2ba640', '#fff'], regaloyt: ['#9b5cff', '#fff'] };
+  // YouTube manda la foto en 64 px: se pide la misma en 256 px para que se vea nítida en grande
+  const grande = u => String(u || '').replace(/=s\d+(?=-|$)/, '=s256');
+  const inicial = n => (Array.from(String(n || '?').replace(/^@/, '').trim())[0] || '?').toUpperCase();
+  function chispas(n, dist){
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * .5, d = dist * (.75 + Math.random() * .7);
+      h += `<i style="--x:${Math.round(Math.cos(a) * d)};--y:${Math.round(Math.sin(a) * d)};--r:${Math.round(Math.random() * 360 - 180)}deg;--z:${Math.round(28 + Math.random() * 24)};--d:${(.9 + Math.random() * .6).toFixed(2)}s;--w:${(.12 + Math.random() * .35).toFixed(2)}s"></i>`;
+    }
+    return `<div class="fx">${h}</div>`;
+  }
   // color fijo por persona (c0..c4) y etiqueta del tipo de mensaje (los diseños deciden si se ven)
   const colorDe = n => { let h = 0; for (const ch of String(n || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 'c' + (h % 5); };
   function etiqueta(m){
@@ -105,14 +172,24 @@
       el.style.setProperty('--c', c); el.style.setProperty('--k', k);
       chip = `<span class="chip">${esc(m.label || '')}</span>`;
       text = m.type === 'sticker' ? (m.sticker ? `<img class="stk" src="${esc(m.sticker)}" alt="">` : 'Super Sticker') : body(m);
-    } else if (m.type === 'gift') text = `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`;
+    } else if (m.type === 'gift') { text = `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`; chip = `<span class="chip">🎁 ×${m.count || 1}</span>`; }
     else if (m.type === 'member') text = '★ ¡nuevo miembro del canal!';
     else if (m.type === 'regaloyt') text = `🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? `<br><img class="stk" src="${esc(m.sticker)}" alt="">` : ''}`;
-    else if (m.type === 'milestone') text = `★ ${esc(m.title || '')}${body(m) ? '<br>' + body(m) : ''}`;
+    else if (m.type === 'milestone') { text = `★ ${esc(m.title || '')}${body(m) ? '<br>' + body(m) : ''}`; if (m.memberMonths) chip = `<span class="chip">★ ${m.memberMonths} ${m.memberMonths === 1 ? 'mes' : 'meses'}</span>`; }
     else text = body(m);
 
+    const esDon = DON !== 'no' && TIPOS_DON.includes(m.type);
+    if (esDon) {
+      if (COLOR_EV[m.type]) { el.style.setProperty('--c', COLOR_EV[m.type][0]); el.style.setProperty('--k', COLOR_EV[m.type][1]); }
+      el.classList.add('don');
+      const foto = m.avatar ? `<img class="avg" src="${esc(grande(m.avatar))}" alt="">` : `<span class="ini">${esc(inicial(m.name))}</span>`;
+      el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="drow"><div class="dav">${foto}${DON === 'si' ? chispas(12, 170) : ''}</div>`
+        + `<div class="dbody"><div class="who"><span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div></div></div>`;
+      setTimeout(() => { const fx = el.querySelector('.fx'); if (fx) fx.remove(); }, 2400);
+    } else
     el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="who">${av}<span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div>`;
-    el.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG') i.classList.contains('emote') ? i.replaceWith(i.alt || '') : i.remove(); }, true);
+    // imagen que no carga: emote -> su texto; foto grande -> su inicial; el resto se quita
+    el.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; if (i.classList.contains('emote')) i.replaceWith(i.alt || ''); else if (i.classList.contains('avg')) { const s = document.createElement('span'); s.className = 'ini'; s.textContent = inicial(m.name); i.replaceWith(s); } else i.remove(); }, true);
     el.dataset.id = m.id || '';
     stage.appendChild(el);
     current = el;
@@ -127,13 +204,19 @@
   }
 
   // ---- opciones de aspecto (botón Opciones del panel): se aplican al momento
+  // el destacado usa e.destacado; las alertas, e.alertas (con diseño 'igual' = el del destacado)
   function aplicarEstilo(e){
-    const d = e && e.destacado; if (!d) return;
-    document.documentElement.style.setProperty('--dn', d.nombre);
-    document.documentElement.style.setProperty('--dt', d.texto);
+    const d = e && (ALERTAS ? e.alertas : e.destacado); if (!d) return;
+    const diseno = d.diseno === 'igual' ? (e.destacado && e.destacado.diseno) || 'clasico' : d.diseno;
+    const r = document.documentElement.style;
+    r.setProperty('--dn', d.nombre); r.setProperty('--dt', d.texto);
+    if (d.ancho) r.setProperty('--anc', Math.round(1920 * d.ancho / 100) + 'px');
+    if (d.foto) r.setProperty('--fa', d.foto);
+    DON = d.donacion || 'si'; document.body.classList.toggle('quieto', DON === 'quieto');
     const link = document.getElementById('diseno');
-    if (d.diseno && d.diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(d.diseno) + '.css'; else link.removeAttribute('href');
-    document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (d.diseno || 'clasico');
+    if (diseno && diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(diseno) + '.css?v=' + (window.__carga || (window.__carga = Date.now())); else link.removeAttribute('href');   // ?v=: OBS no usa una copia vieja del diseño
+    document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (diseno || 'clasico');
+    colocar(d.pos, d.align, d.entrada);
   }
   const DEMO = P.get('demo') === '1';
 
@@ -163,6 +246,7 @@
       {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana, ¡no cambies nunca!'},
       {type:'chat', name:'Lucía_G', text:'¿cuándo es el próximo directo con invitados? 😄', roles:['member']},
       {type:'gift', name:'KevinTV', count:10},
+      {type:'member', name:'Sofi.mp4'},
     ];
     let i = 0; show(S[0]); setInterval(() => show(S[++i % S.length]), 5000);
   }
@@ -171,6 +255,7 @@
     const es = new EventSource(DEMO ? '/events' : ALERTAS ? '/events?que=alertas' : '/events?que=destacado');
     es.onmessage = e => {
       const d = JSON.parse(e.data);
+      if (d.t === 'hello') alReconectar();
       if (d.t === 'estilo' || d.t === 'hello') aplicarEstilo(d.e || d.estilo);
       if (DEMO) return;
       if (ALERTAS) {

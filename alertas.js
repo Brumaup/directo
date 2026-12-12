@@ -14,6 +14,7 @@ const BASE = {
   duracion: 8,        // segundos mínimos en pantalla (si la voz dura más, espera a que termine)
   minLeer: 0,         // importe mínimo para LEER un Super Chat (se muestra igual aunque no llegue)
   maxLetras: 200,     // lo que se lee del mensaje, como mucho
+  leer: { nombre: true, monto: true, mensaje: true },   // qué dice la voz (🎨 Opciones → Super Chats y eventos)
 };
 const COLA_MAX = 200;
 
@@ -24,12 +25,18 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
 
   const cfg = () => {
     const c = config.alertas || {};
-    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) } };
+    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) }, leer: { ...BASE.leer, ...(c.leer || {}) } };
   };
-  let cola = [], actual = null, timer = null, siguienteT = null, voces = [];
+  let cola = [], actual = null, timer = null, siguienteT = null, voces = Array.isArray(config.vocesWindows) ? config.vocesWindows : [];
 
-  // ---------------------------------------------------------------- voz de Windows (proceso que se queda abierto)
-  let ps = null, buffer = '', esperando = [];
+  // ---------------------------------------------------------------- voz de Windows
+  // Ocupa ~95 MB, así que SOLO está abierta cuando hace falta:
+  //  - se abre al activar «⚡ Automático» (o al pedir la lista de voces en Ajustes),
+  //  - se cierra al desactivarlo, o sola tras CERRAR_TRAS sin hablar (la siguiente alerta la vuelve a abrir en ~1-2 s).
+  const CERRAR_TRAS = 10 * 60 * 1000;
+  let ps = null, buffer = '', esperando = [], cierreT = null;
+  function programarCierre() { clearTimeout(cierreT); cierreT = setTimeout(cerrarVoz, cfg().auto ? CERRAR_TRAS : 60 * 1000); }
+  function cerrarVoz() { clearTimeout(cierreT); if (!ps || esperando.length) return; const p = ps; ps = null; try { p.stdin.end(); } catch {} setTimeout(() => { try { p.kill(); } catch {} }, 2000); }
   function arrancarVoz() {
     if (ps) return ps;
     ps = spawn('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', path.join(dir, 'tools', 'voz.ps1')], { windowsHide: true });
@@ -48,13 +55,17 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
   function ordenVoz(linea, ms = 10000) {
     return new Promise(ok => {
       try { arrancarVoz().stdin.write(linea + '\n'); } catch (e) { return ok(['error', e.message]); }
+      programarCierre();
       const w = { ok, t: setTimeout(() => { const i = esperando.indexOf(w); if (i >= 0) esperando.splice(i, 1); ok(['error', 'la voz tardó demasiado']); }, ms) };
       esperando.push(w);
     });
   }
-  async function cargarVoces() {
-    const r = await ordenVoz('voces', 20000);   // la primera vez Windows tarda un poco en cargar
-    if (r[0] === 'voces') voces = r[1].split('|').filter(Boolean);
+  // lista de voces: se guarda en config.json para no tener que abrir la voz solo para saber cuáles hay
+  async function cargarVoces(forzar) {
+    const c = cfg();
+    if (!forzar && !(c.auto && c.voz)) return;          // sin Automático no se abre nada
+    const r = await ordenVoz('voces', 20000);            // la primera vez Windows tarda un poco en cargar
+    if (r[0] === 'voces') { voces = r[1].split('|').filter(Boolean); config.vocesWindows = voces; saveConfig(); }
     avisar();
   }
   let nArchivo = 0;
@@ -83,15 +94,21 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     return parseFloat(s) || 0;
   }
   function corta(t, n) { const a = Array.from(String(t || '').trim()); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }
+  // lo que dice la voz, según «leer»: nombre, monto y/o mensaje (si no queda nada, no habla)
   function frase(m, c) {
-    const n = nombre(m.name), txt = corta(m.text || String(m.html || '').replace(/<[^>]*>/g, ''), c.maxLetras);
+    const L = c.leer || BASE.leer;
+    const n = L.nombre ? nombre(m.name) : '', imp = L.monto ? importe(m.label) : '';
+    const txt = L.mensaje ? corta(m.text || String(m.html || '').replace(/<[^>]*>/g, ''), c.maxLetras) : '';
+    const junta = (...p) => p.filter(Boolean).join('. ');
+    const meses = m.memberMonths ? `${m.memberMonths} ${m.memberMonths === 1 ? 'mes' : 'meses'}` : '';
+    const regalo = `${m.count || 1} ${(m.count || 1) > 1 ? 'membresías' : 'membresía'}`;
     switch (m.type) {
-      case 'superchat': return `${n} donó ${importe(m.label)}` + (txt ? `. ${txt}` : '');
-      case 'sticker': return `${n} envió un Super Sticker de ${importe(m.label)}`;
-      case 'member': return `${n} se ha hecho miembro del canal`;
-      case 'milestone': return `${n} lleva ${m.memberMonths || ''} meses como miembro` + (txt ? `. ${txt}` : '');
-      case 'gift': return `${n} ha regalado ${m.count || 1} ${(m.count || 1) > 1 ? 'membresías' : 'membresía'}`;
-      case 'regaloyt': return `${n} ${m.title || 'ha enviado un regalo'}`;
+      case 'superchat': return junta(n && imp ? `${n} donó ${imp}` : n ? `Super Chat de ${n}` : imp ? `Donación de ${imp}` : '', txt);
+      case 'sticker': return n && imp ? `${n} envió un Super Sticker de ${imp}` : n ? `${n} envió un Super Sticker` : imp ? `Super Sticker de ${imp}` : '';
+      case 'member': return n ? `${n} se ha hecho miembro del canal` : (L.monto || L.mensaje ? 'Nuevo miembro del canal' : '');
+      case 'milestone': return junta(n ? `${n} lleva ${meses} como miembro` : (L.monto ? `${meses} como miembro` : ''), txt);
+      case 'gift': return n ? `${n} ha regalado ${regalo}` : (L.monto || L.mensaje ? `Han regalado ${regalo}` : '');
+      case 'regaloyt': return n ? `${n} ${m.title || 'ha enviado un regalo'}` : (L.monto || L.mensaje ? (m.title || 'Nuevo regalo') : '');
       default: return '';
     }
   }
@@ -99,7 +116,7 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
 
   // ---------------------------------------------------------------- cola
   function estado() {
-    return { cfg: cfg(), cola: cola.length, actual: actual ? { id: actual.m.id, name: actual.m.name, type: actual.m.type, label: actual.m.label || '' } : null, voces };
+    return { cfg: cfg(), cola: cola.length, actual: actual ? { id: actual.m.id, name: actual.m.name, type: actual.m.type, label: actual.m.label || '' } : null, voces, vozAbierta: !!ps };
   }
   function avisar() { broadcast({ t: 'alertas', s: estado() }, 'panel'); }
 
@@ -137,6 +154,7 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     cambiar(body) {
       const c = cfg(), n = { ...c };
       if (typeof body.auto === 'boolean') n.auto = body.auto;
+      if (body.leer) for (const k of Object.keys(BASE.leer)) if (typeof body.leer[k] === 'boolean') n.leer = { ...n.leer, [k]: body.leer[k] };
       if (body.tipos) for (const k of Object.keys(BASE.tipos)) if (typeof body.tipos[k] === 'boolean') n.tipos = { ...n.tipos, [k]: body.tipos[k] };
       for (const k of ['voz', 'sonido']) if (typeof body[k] === 'boolean') n[k] = body[k];
       if (typeof body.vozNombre === 'string') n.vozNombre = body.vozNombre.slice(0, 100);
@@ -147,13 +165,16 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
       if (body.maxLetras != null && !isNaN(body.maxLetras)) n.maxLetras = lim(body.maxLetras, 20, 500);
       config.alertas = n; saveConfig();
       if (!n.auto) { cola = []; fin(); }       // al apagar: se vacía la cola y se quita la que haya
+      if (n.auto && n.voz && !c.auto) cargarVoces(true).catch(() => {});   // al activar: se abre la voz ya, para que la 1.ª alerta no espere
+      if (!n.auto || !n.voz) cerrarVoz();
       avisar();
       return estado();
     },
     saltar() { fin(); return estado(); },
     vaciar() { cola = []; fin(); return estado(); },
     estado, actual: () => actual && actual.a,
-    cargarVoces,
+    frase: (m, c) => frase(m, c || cfg()),   // para las pruebas: lo que diría la voz
+    cargarVoces, vozAbierta: () => !!ps, cerrarVoz,
     carpetaVoz,
   };
 };

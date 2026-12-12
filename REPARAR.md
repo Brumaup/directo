@@ -9,7 +9,7 @@ Prueba los pasos en orden y para en cuanto se arregle.
 1. Mira la franja de arriba del panel:
    - **«Chat pausado — X nuevos»** no es un fallo. Solo se detuvo el desplazamiento porque tenías el ratón encima. Haz clic en la franja.
    - Si sale un aviso **rojo o amarillo**, lee lo que dice.
-2. Pulsa **Desconectar** y luego **Conectar**. No pierdes los Super Chats.
+2. Pulsa **Desconectar** y luego **Conectar** (el botón pone «✓ Conectado» cuando ya lo estás). No pierdes los Super Chats.
 3. Si el panel no responde: pulsa **⏻ Apagar**, abre el icono **ඕ Directo** y pulsa **Conectar**.
 4. Si sigue igual, haz doble clic en **`Diagnostico.bat`**. Crea `diagnostico.txt`: **pásaselo a Claude**, que con eso sabe exactamente qué falla.
 
@@ -39,6 +39,23 @@ Vuelve a la versión anterior, que funcionaba:
 
 Tu música, tus perfiles y tus ajustes **no se tocan** al volver atrás.
 
+## 🟡 Las alertas automáticas no salen o no se oyen
+1. En el panel, **⚡ Automático** tiene que estar marcado (sale el aviso naranja).
+2. En OBS tiene que haber una fuente con el enlace de **Alertas** (🔗 Enlaces OBS → «Alertas», termina en `alertas.html`). **No** pongas el enlace del panel: se vería el panel entero en el directo.
+3. Si sale pero **no se oye**: en esa fuente marca **«Controlar audio mediante OBS»** y mira en el mezclador que «Alertas» no esté silenciada.
+4. Prueba con **⚙ Ajustes → ▶ Probar con un Super Chat**.
+5. La primera alerta después de un rato sin ninguna puede tardar 1–2 segundos más: la voz se vuelve a abrir (se cierra sola para no gastar memoria).
+
+## 🟡 Me sale el panel entero encima de la cámara
+Pusiste en una fuente el enlace del **panel** (`localhost:3000/`, sin `.html`). Cámbialo en las propiedades de la fuente por el que toca (🔗 Enlaces OBS, apartado «Fuentes que ve el público»). El panel solo va en *Paneles → Paneles de navegador personalizados*.
+
+## 🟡 Cambio la posición en 🎨 Opciones y en OBS no se mueve
+Mira el enlace de esa fuente en OBS: si lleva `?pos=` o `&align=` detrás, **el enlace manda**. Déjalo solo como `http://localhost:3000/destacado.html` (o el que sea) y vuelve a probar. Si sigue igual, clic derecho en la fuente → **Actualizar**.
+## 🟡 Tras una actualización, OBS sigue viéndose como antes
+Selecciona la fuente en OBS y pulsa **Actualizar** (botón bajo la vista previa). Desde la versión 034 las fuentes se actualizan solas al reiniciar la app; solo las que tengan una versión más vieja necesitan este clic una vez.
+
+## 🟡 No veo la zona de Música
+Arriba, **🧩 Paneles** → marca **🎵 Música**.
 ## 🟡 La música no suena en el directo
 1. En la fuente de música de OBS debe estar marcado **«Controlar audio mediante OBS»**.
 2. En el mezclador de OBS, comprueba que esa fuente no esté silenciada.
@@ -66,3 +83,9 @@ Dile tres cosas:
 3. **Qué estabas haciendo.**
 
 Si puedes, añade una captura y el archivo `registro-errores.txt`. Con eso basta.
+
+## Una fuente de OBS no coge el diseño, la voz no suena o la música no carga (y en el navegador sí va bien)
+Casi siempre es que varias fuentes usan la misma dirección (`localhost:3000`) y OBS se queda sin conexiones.
+1. En el panel, abre **🔗 Enlaces OBS** y copia el enlace de esa fuente: ya trae su propia dirección (`chat.localhost`, `destacado.localhost`, `alertas.localhost`, `encuesta.localhost`, `musica.localhost`).
+2. En OBS, doble clic en la fuente → pega la dirección en **URL** → **Aceptar**.
+3. Si la misma fuente está en dos escenas (por ejemplo el destacado), las dos pueden usar la misma dirección.

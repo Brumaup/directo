@@ -49,3 +49,14 @@
 .t-encuesta .gana .tx::before{content:'';display:inline-block;width:.7em;height:.7em;background:#e1251b;margin-right:.4em;vertical-align:.02em}
 .t-encuesta .gana .pc{color:#e1251b}
 .t-encuesta.final .op:not(.gana){opacity:.45}
+
+/* ---------- tarjeta de donación ---------- */
+/* foto cuadrada sobre un bloque rojo; salen cuadrados, círculos y triángulos rojo/azul/amarillo */
+.don .dav .avg,.don .dav .ini{border-radius:0;border:calc(3px*var(--s)) solid #111;box-shadow:calc(11px*var(--s)) calc(11px*var(--s)) 0 #e1251b}
+.don .dav .ini{background:#1d4ed8;color:#fff}
+.m.don .avw .avd,.m.don .avw .ini{border-radius:0;border:calc(2px*var(--s)) solid #111;box-shadow:calc(4px*var(--s)) calc(4px*var(--s)) 0 #e1251b}
+.fx i{--fc:#e1251b;text-shadow:none}
+.fx i:nth-child(3n+1){--fc:#1d4ed8} .fx i:nth-child(3n+2){--fc:#f2c018}
+.fx i::before,.fx i:nth-child(n)::before{content:'';display:block;width:.62em;height:.62em;background:currentColor}
+.fx i:nth-child(3n)::before{border-radius:50%}
+.fx i:nth-child(3n+1)::before{width:0;height:0;background:none;border-left:.36em solid transparent;border-right:.36em solid transparent;border-bottom:.62em solid currentColor}

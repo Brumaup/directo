@@ -54,3 +54,8 @@ Para la encuesta, pon tus reglas en un bloque `/* ---------- encuesta ----------
 
 ## Comprobar nombres largos
 Antes de dar por bueno un diseño, pruébalo con un nombre de 100 letras sin espacios y con la letra al máximo. El nombre no debe pasar de 2 líneas y el monto no debe partirse. No quites `flex:none` ni `white-space:nowrap` del `.chip`.
+## Tarjeta de donación (opcional)
+Super Chats, miembros y regalos llevan la clase `.don` (en el destacado y las alertas: `.card.don`; en el chat: `.m.don`). Puedes cambiar:
+- la foto grande: `.don .dav .avg, .don .dav .ini` (y en el chat `.m.don .avw .avd, .m.don .avw .ini`);
+- las estrellitas: `.fx i::before, .fx i:nth-child(n)::before { content: '★' }` y su color con `--fc`.
+Prueba siempre con un nombre de 100 letras y la letra y la foto al máximo.

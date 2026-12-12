@@ -31,11 +31,16 @@
     background:rgba(10,12,16,.72);border-radius:calc(16px*var(--s));
     border-left:calc(6px*var(--s)) solid var(--accent);
     text-shadow:0 1px 3px rgba(0,0,0,.6);
-    animation:in .35s ease-out both;overflow-wrap:anywhere;
+    animation:in .4s cubic-bezier(.2,.8,.3,1) both;overflow-wrap:anywhere;
   }
   .card.out{animation:out .35s ease-in forwards}
-  @keyframes in{from{opacity:0;transform:translateY(-12px)}}
-  @keyframes out{to{opacity:0;transform:translateY(-8px)}}
+  /* por dónde entra (🎨 Opciones → Encuesta → Entrada) */
+  body{--ex:0px;--ey:-40px;--es:1}
+  body.e-arriba{--ex:0px;--ey:-90px} body.e-abajo{--ex:0px;--ey:90px}
+  body.e-izquierda{--ex:-160px;--ey:0px} body.e-derecha{--ex:160px;--ey:0px}
+  body.e-aparecer{--ex:0px;--ey:0px;--es:.7}
+  @keyframes in{from{opacity:0;transform:translate(var(--ex),var(--ey)) scale(var(--es))}}
+  @keyframes out{to{opacity:0;transform:translate(calc(var(--ex)*.5),calc(var(--ey)*.5)) scale(calc((1 + var(--es))/2))}}
 
   .tag{font-size:calc(.5em*var(--dn,1.2));font-weight:800;letter-spacing:.04em;opacity:.85;margin-bottom:calc(4px*var(--s))}
   .q{font-size:calc(.8em*var(--dn,1.2));font-weight:800;line-height:1.2;margin-bottom:calc(12px*var(--s))}
@@ -59,13 +64,31 @@
 <div id="stage"></div>
 <script>
 (() => {
-  const P = new URLSearchParams(location.search);
+  // ---- se actualiza sola: al reconectar con la app (p. ej. tras actualizarla y reiniciarla) compara esta
+  //      página con la del servidor; si cambió, se recarga. Así OBS nunca se queda con una versión vieja.
+  //      El diseño (.css) se vuelve a pedir en cada reconexión.
+  const huella = t => { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 + t.charCodeAt(i)) >>> 0; return t.length + ':' + h; };
+  const pedirHuella = () => fetch(location.pathname, { cache: 'no-store' }).then(r => r.ok ? r.text() : null).then(t => t && huella(t)).catch(() => null);
+  let HUELLA = null, primerHola = true;
+  pedirHuella().then(h => { HUELLA = h; });
+  function alReconectar(){
+    if (primerHola) { primerHola = false; return; }
+    const l = document.getElementById('diseno'), h = l && l.getAttribute('href');
+    if (h) l.href = h.split('?')[0] + '?t=' + Date.now();
+    pedirHuella().then(n => { if (n && HUELLA && n !== HUELLA) location.reload(); });
+  }  const P = new URLSearchParams(location.search);
   const DEMO = ['1', '2'].includes(P.get('demo'));
   // demo=1 encuesta en curso, demo=2 resultado (no se va solo)
   const FINAL = DEMO ? 0 : P.has('final') ? Number(P.get('final')) : 30;
-  const pos = ['top', 'bottom', 'center'].includes(P.get('pos')) ? P.get('pos') : 'top';
-  const align = ['left', 'center', 'right'].includes(P.get('align')) ? P.get('align') : 'right';
-  document.body.classList.add(pos, 'a-' + align);
+  // posición: la de 🎨 Opciones, salvo que el enlace traiga ?pos= / ?align= (manda el enlace)
+  const URL_POS = ['top', 'bottom', 'center'].includes(P.get('pos')) ? P.get('pos') : null;
+  const URL_ALIGN = ['left', 'center', 'right'].includes(P.get('align')) ? P.get('align') : null;
+  function colocar(pos, align, entrada){
+    const b = document.body;
+    b.className = b.className.replace(/\b(top|center|bottom|a-\w+|e-\w+)\b/g, '').replace(/\s+/g, ' ').trim();
+    b.classList.add(URL_POS || pos, 'a-' + (URL_ALIGN || align), 'e-' + (entrada || 'arriba'));
+  }
+  colocar('top', 'right', 'arriba');
   if (P.get('bg') === '1') document.body.classList.add('bg');
   const ESCALA_URL = Number(P.get('scale')) || 1;
   document.documentElement.style.setProperty('--s', ESCALA_URL);
@@ -107,14 +130,17 @@
     if (!e.activa && FINAL > 0) ocultarT = setTimeout(quitar, Math.max(0, FINAL * 1000 - (Date.now() - e.fin)));
   }
 
-  // mismo diseño y tamaños que el mensaje destacado
+  // tamaños de nombre/texto del destacado; diseño, tamaño general y posición de e.encuesta
   function aplicarEstilo(e){
     if (!e || !e.destacado) return;
-    const d = e.destacado, r = document.documentElement.style;
+    const d = e.destacado, en = e.encuesta || {}, r = document.documentElement.style;
     r.setProperty('--dn', d.nombre); r.setProperty('--dt', d.texto);
+    r.setProperty('--s', ESCALA_URL * (en.tam || 1));
+    const diseno = !en.diseno || en.diseno === 'igual' ? d.diseno : en.diseno;
     const link = document.getElementById('diseno');
-    if (d.diseno && d.diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(d.diseno) + '.css'; else link.removeAttribute('href');
-    document.body.className = document.body.className.replace(/\bd-\S+/g, '').trim() + ' d-' + (d.diseno || 'clasico');
+    if (diseno && diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(diseno) + '.css?v=' + (window.__carga || (window.__carga = Date.now())); else link.removeAttribute('href');   // ?v=: OBS no usa una copia vieja del diseño
+    document.body.className = document.body.className.replace(/\bd-\S+/g, '').trim() + ' d-' + (diseno || 'clasico');
+    colocar(en.pos || 'top', en.align || 'right', en.entrada || 'arriba');
   }
 
   if (DEMO) {
@@ -124,7 +150,7 @@
   const es = new EventSource(DEMO ? '/events' : '/events?que=encuesta');
   es.onmessage = ev => {
     const d = JSON.parse(ev.data);
-    if (d.t === 'hello') { aplicarEstilo(d.estilo); if (!DEMO) pintar(d.encuesta); }
+    if (d.t === 'hello') { alReconectar(); aplicarEstilo(d.estilo); if (!DEMO) pintar(d.encuesta); }
     else if (d.t === 'estilo') aplicarEstilo(d.e);
     else if (d.t === 'encuesta' && !DEMO) pintar(d.e);
   };

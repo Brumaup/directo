@@ -56,3 +56,15 @@
 .t-encuesta .gana .pc{background:#c6ff00;color:#111;border:calc(2px*var(--s)) solid #111}
 .t-encuesta.final .tag{background:#2340ff;color:#fff}
 .t-encuesta .pie{font-weight:700}
+
+/* ---------- tarjeta de donación ---------- */
+/* foto cuadrada con borde negro y sombra dura del color del nivel; estrellas negras y lima */
+.card.don .drow{padding:calc(16px*var(--s)) calc(24px*var(--s)) 0}
+.card.don .who,.card.don .t{padding-left:0;padding-right:0}
+.card.don::after{display:none}
+.don .dav .avg,.don .dav .ini{border-radius:0;border:calc(4px*var(--s)) solid #111;box-shadow:calc(8px*var(--s)) calc(8px*var(--s)) 0 var(--c)}
+.m.don .avw .avd,.m.don .avw .ini{border-radius:0;border:calc(2px*var(--s)) solid #111;box-shadow:calc(3px*var(--s)) calc(3px*var(--s)) 0 var(--c)}
+.fx i{--fc:#111;text-shadow:none}
+.fx i:nth-child(odd){--fc:#c6ff00;-webkit-text-stroke:calc(1.5px*var(--s)) #111}
+.fx i::before,.fx i:nth-child(n)::before{content:'★'}
+.fx i:nth-child(3n)::before{content:'✚'}

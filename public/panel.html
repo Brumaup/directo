@@ -36,6 +36,19 @@
   #obsInfo .o.cero b{color:#ffb3b3}
   nav .ver{font-size:10.5px;font-weight:700;color:var(--music);border:1px solid color-mix(in srgb,var(--music) 45%,transparent);padding:1px 7px;border-radius:999px}
   nav .sp{flex:1}
+  /* pestañas de la barra de arriba */
+  nav .navt{display:flex;gap:4px;margin-left:10px;padding-left:10px;border-left:1px solid var(--line)}
+  nav .nt{background:transparent;border:1px solid transparent;color:var(--muted);padding:5px 11px;font-size:12.5px;border-radius:8px}
+  nav .nt:hover{color:var(--text);background:var(--panel2)}
+  nav .nt.on{color:var(--text);background:var(--panel2);border-color:var(--line)}
+  #popPan .prow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035);cursor:pointer}
+  #popPan .prow input{width:16px;height:16px;accent-color:var(--music)}
+  #popPan .prow small{display:block;color:var(--muted);font-weight:400}
+  #popPan .soon{opacity:.55;cursor:default}
+  body.sinmusica #musicZone,body.sinmusica #split,body.sinmusica #mbar{display:none !important}
+  /* botones apagados (p. ej. Conectar cuando ya estás conectado) */
+  button:disabled{opacity:.38;cursor:default;filter:saturate(.4)}
+  button:disabled:hover{border-color:var(--line)}
   nav .zoom{display:flex;align-items:center;gap:4px;color:var(--muted);font-size:12px}
   nav .zoom button,nav .off{background:transparent;border:1px solid var(--line);color:var(--muted);padding:4px 9px;font-size:12px}
   nav .zoom button:hover{color:var(--text)}
@@ -58,7 +71,7 @@
   #optsBtn{font-size:12px;padding:4px 10px}
   #opts{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
   #opts.on{display:flex}
-  #opts .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(860px,94vw);max-height:88vh;overflow:auto;padding:16px 18px}
+  #opts .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(860px,94vw);max-height:calc(88vh / var(--zm,1));overflow:auto;padding:16px 18px}
   #opts .oh{display:flex;align-items:center;justify-content:space-between}
   #opts .oh h3{font-size:15px}
   #opts .oh button{background:transparent;border:0;font-size:16px;color:var(--muted)}
@@ -76,6 +89,36 @@
   #opts input[type=range]{flex:1}
   #opts label b{min-width:44px;text-align:right;color:var(--text,#e6e9f0)}
   #opts .ofoot{display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--line);padding-top:12px}
+  #opts .ofoot{position:sticky;bottom:-18px;background:inherit;padding-bottom:12px;margin-bottom:-12px;z-index:3}   /* botones siempre a la vista aunque la ventana sea larga */
+  #opts .otabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-top:4px}
+  #opts .otabs button{background:transparent;border:1px solid transparent;border-bottom:0;border-radius:8px 8px 0 0;color:var(--muted);padding:7px 12px;font-size:12.5px}
+  #opts .otabs button.on{color:var(--text);background:var(--panel2);border-color:var(--line)}
+  #opts .oz{display:none;border-top:0} #opts .oz.on{display:block}
+  #opts .ozh{color:var(--muted);font-size:12.5px;margin:0 0 10px}
+  #opts .seg{display:flex;flex-wrap:wrap;gap:4px}
+  #opts .seg button{padding:4px 9px;font-size:12px;font-weight:600;color:var(--muted)}
+  #opts .seg button.on{background:var(--accent);border-color:var(--accent);color:#0b0d12}
+  #opts .ctl .lab{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  /* posición arrastrando: rejilla de tercios + X como guía, 9 puntos y el asa ✥ */
+  #opts .pmap{position:absolute;inset:0;z-index:2;cursor:crosshair;touch-action:none}
+  #opts .pmap svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s;pointer-events:none}
+  #opts .pmap svg line{stroke:#fff;stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+  #opts .pmap svg line.x{stroke:var(--accent);opacity:.7}
+  #opts .pmap:hover svg,#opts .pmap.arr svg{opacity:.6}
+  #opts .pmap i{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid #ffffffcc;background:#0008;opacity:0;transition:opacity .2s,transform .15s;pointer-events:none}
+  #opts .pmap:hover i,#opts .pmap.arr i{opacity:1}
+  #opts .pmap i.on{opacity:1;background:var(--accent);border-color:#fff;transform:scale(1.35)}
+  #opts .pmap .mano{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--accent);color:#0b0d12;display:grid;place-items:center;font-size:15px;box-shadow:0 2px 10px #000a,0 0 0 3px #ffffff66;cursor:grab;transition:left .18s,top .18s;pointer-events:none}
+  #opts .pmap.arr .mano,#opts .pmap.arr svg,#opts .pmap.arr i{transition:none}
+  #opts .pmap.arr{cursor:grabbing}
+  #opts .pmap .mtxt{position:absolute;left:6px;bottom:5px;padding:2px 7px;border-radius:5px;background:#000c;color:#fff;font-size:11px;pointer-events:none}
+  #opts .maphint{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.4}
+  #opts .maphint b{color:var(--text,#e6e9f0)}
+  #opts .ctl select{width:100%}
+  /* pestaña Super Chats y eventos: casillas en línea, como en una lista */
+  #opts #aSet label{flex-direction:row;align-items:center;gap:5px;color:var(--text,#e6e9f0);font-size:13px}
+  #opts #aSet .r{padding:8px 0;border-bottom:1px solid var(--line)} #opts #aSet .r:last-child{border:0}
+  #opts #aSet input[type=number]{width:70px} #opts #aSet input[type=range]{flex:0 1 200px}
   #diag{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
   #diag.on{display:flex}
   #diag .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(620px,92vw);max-height:86vh;overflow:auto;padding:18px}
@@ -136,24 +179,34 @@
   /* ---- lateral del chat ---- */
   aside{border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;background:var(--panel)}
   aside h2{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:12px 14px 8px}
-  #featured{margin:0 12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);min-height:70px}
+  #featured{margin:0 12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px dashed var(--line);min-height:70px;transition:box-shadow .3s,border-color .3s}
+  /* hay algo en pantalla: se ve como un monitor en directo (marco oscuro y brillo rojo) */
+  #featured.vivo{background:#0b0c10;border:2px solid #e53935;box-shadow:0 0 0 3px #e5393522,0 0 22px #e5393555,inset 0 0 30px #00000088;position:relative}
+  #featured.vivo::after{content:'';position:absolute;left:50%;bottom:-9px;width:46px;height:5px;margin-left:-23px;border-radius:0 0 6px 6px;background:#e5393566}
+  .vivoTag{display:none;margin-left:6px;padding:1px 7px;border-radius:5px;background:#e53935;color:#fff;font-size:10px;letter-spacing:.06em;vertical-align:middle;animation:latido 1.6s ease-in-out infinite}
+  #featH.vivo .vivoTag{display:inline-block} #featH.vivo{color:#ff6b6b}
+  @keyframes latido{50%{opacity:.55}}
+  @media (prefers-reduced-motion:reduce){.vivoTag{animation:none}}
   #featured .empty{color:var(--muted);font-size:13px}
   #featured .fx{display:flex;gap:8px;margin-top:10px}
   /* alertas automáticas */
   .autoSw{float:right;display:inline-flex;align-items:center;gap:5px;text-transform:none;letter-spacing:0;font-size:12px;color:var(--text,#e6e9ef);cursor:pointer}
   .autoSw input{accent-color:#f5a524}
-  #aBox{display:none;margin:0 12px 8px;padding:10px;border-radius:12px;border:1px solid #6b4a12;background:#2a1f0c;font-size:12px}
+  #aBox{display:none;margin:0 12px 6px;padding:4px 6px 4px 9px;border-radius:9px;border:1px solid #6b4a12;background:#2a1f0c;font-size:12px}
   body.aOn #aBox{display:block}
-  #aBox .aw{color:#ffcf70;line-height:1.35}
-  #aBox .ast{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted)} #aBox .ast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  #aBox button{padding:3px 9px;font-size:12px}
-  #aSet{display:none;margin-top:8px;border-top:1px solid #4a3612;padding-top:8px} #aBox.set #aSet{display:block}
+  #aBox .aw{display:none;color:#ffcf70;line-height:1.35;margin-bottom:5px} #aBox.avisa .aw{display:block}   /* el aviso largo solo unos segundos al activar */
+  #aBox .ast{display:flex;align-items:center;gap:5px;color:var(--muted)} #aBox .ast span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #aBox button{padding:1px 7px;font-size:12px}
+  .aDer{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;margin-left:10px;vertical-align:middle} .aDer .autoSw{float:none}
+  .aAtajo{padding:0 6px;font-size:12px;line-height:1.5;text-transform:none;letter-spacing:0} .aAtajo:hover{background:#ffb300;border-color:#ffb300;color:#1c1300}
+  #aSet .r{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center} #aSet label{display:inline-flex;gap:4px;align-items:center} #aSet .mut{color:var(--muted);font-size:12px;font-style:italic}
   #aSet .r{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap} #aSet label{display:inline-flex;align-items:center;gap:4px}
   #aSet input[type=number]{width:64px} #aSet select{max-width:170px} #aSet input[type=range]{width:110px}
-  #pollH,#poll{display:none} body.hayEnc #pollH{display:block} body.hayEnc #poll{display:block}
-  #poll{margin:0 12px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:13px}
-  #poll .pq{font-weight:700;margin-bottom:8px}
-  #poll .po{margin-top:6px} #poll .pr{display:flex;gap:8px} #poll .pr span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #poll .pr b{white-space:nowrap}
+  /* encuesta en una sola línea; las barras solo al desplegar (▾) */
+  #poll{display:none;margin:8px 12px 0;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px} body.hayEnc #poll{display:block}
+  #poll .pl{display:flex;align-items:center;gap:6px} #poll .pt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)} #poll .pt b{color:var(--text,#e6e9f0)}
+  #poll .pl button{padding:1px 7px;font-size:12px} #poll .pdet{display:none;margin-top:6px} #poll.ab .pdet{display:block}
+ #poll .po{margin-top:6px} #poll .pr{display:flex;gap:8px} #poll .pr span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #poll .pr b{white-space:nowrap}
   #poll .pb{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:3px;overflow:hidden} #poll .pb i{display:block;height:100%;background:var(--accent,#7c9cff);border-radius:inherit;transition:width .5s}
   #poll .pm{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:12px} #poll .pm span{flex:1}
   #poll .pm button{padding:4px 10px;font-size:12px}  #paid{flex:1;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
@@ -279,9 +332,13 @@
 <body>
 <nav>
   <span class="brand"><span class="mk">ඕ</span> Directo <span class="ver" id="appVer">beta</span></span>
-  <span id="obsInfo" title="Fuentes de OBS conectadas ahora mismo. Si una escena no muestra algo y aquí falta, en OBS: clic derecho en la fuente → Actualizar."></span>
+  <span class="navt">
+    <button class="nt" id="optsBtn" title="Aspecto del chat, del destacado y de las alertas en OBS">🎨 Opciones</button>
+    <button class="nt" data-pop="popLinks" title="Enlaces para añadir en OBS">🔗 Enlaces OBS</button>
+    <button class="nt" data-pop="popPan" title="Mostrar u ocultar partes del panel">🧩 Paneles</button>
+  </span>
   <span class="sp"></span>
-  <button id="optsBtn" title="Aspecto del chat y del destacado en OBS">🎨 Opciones</button>
+  <span id="obsInfo" title="Fuentes de OBS conectadas ahora mismo. Si una escena no muestra algo y aquí falta, en OBS: clic derecho en la fuente → Actualizar."></span>
   <span class="zoom" title="Tamaño de la letra">Letra <button id="zMinus">A−</button><span id="zVal">115%</span><button id="zPlus">A+</button></span>
   <button class="off" id="powerOff" title="Apagar la app (chat y música)">⏻ Apagar</button>
 </nav>
@@ -313,6 +370,12 @@
   </div>
   <p class="hint">En las fuentes con 🔊 marca <b>«Controlar audio mediante OBS»</b>, o no se oirán en el directo.</p>
 </div>
+<div class="pop" id="popPan">
+  <h4>🧩 Paneles <button class="pclose">✕</button></h4>
+  <p class="hint">Elige qué partes quieres ver en el panel. El chat siempre está.</p>
+  <label class="prow"><input type="checkbox" id="panMus" checked><span><b>🎵 Música</b><small>Música de fondo para el directo. Si no la usas, ocúltala y el chat ocupa todo.</small></span></label>
+  <div class="prow soon"><span>➕</span><span><b>Más paneles</b><small>Próximamente.</small></span></div>
+</div>
 <div class="pop" id="popTest">
   <h4>🧪 Probar sin directo <button class="pclose">✕</button></h4>
   <p class="hint">Cada clic manda un mensaje de prueba al panel y a OBS.</p>
@@ -323,38 +386,40 @@
 </div>
 <div id="opts"><div class="box">
   <div class="oh"><h3>🎨 Opciones de OBS</h3><button id="optsClose" title="Cerrar (Esc)">✕</button></div>
-  <p class="sub">Los cambios se ven <b>al momento</b> en OBS, sin tocar enlaces ni recargar.</p>
-  <section>
-    <h4>Mensaje destacado</h4>
-    <div class="orow">
-      <div class="prev pd"><iframe data-src="/destacado.html?demo=1&bg=1" title="Vista previa del destacado"></iframe></div>
-      <div class="ctl">
-        <label>Diseño <select id="oDdis"></select></label>
-        <label>Nombre y monto <span><input type="range" id="oDn" min="60" max="250" step="5"><b id="oDnV"></b></span></label>
-        <label>Texto del mensaje <span><input type="range" id="oDt" min="60" max="200" step="5"><b id="oDtV"></b></span></label>
-      </div>
-    </div>
+  <p class="sub">Los cambios se ven <b>al momento</b> en OBS, sin tocar enlaces ni recargar. Pensado para una pantalla de <b>1920 × 1080</b>.</p>
+  <div class="otabs">
+    <button data-oz="destacado" class="on">⭐ Destacado</button>
+    <button data-oz="alertas">⚡ Alertas automáticas</button>
+    <button data-oz="encuesta">📊 Encuesta</button>
+    <button data-oz="chat">💬 Chat flotante</button>
+    <button data-oz="eventos">🔔 Super Chats y eventos</button>
+  </div>
+  <section class="oz on" data-oz="destacado"><p class="ozh">El mensaje que sacas tú en grande con un clic.</p>
+    <div class="orow"><div class="prev pd"><iframe data-src="/destacado.html?demo=1&bg=1" title="Vista previa del destacado"></iframe></div><div class="ctl" data-ctl="destacado"></div></div></section>
+  <section class="oz" data-oz="alertas"><p class="ozh">Los Super Chats y eventos que salen solos con voz (casilla ⚡ Automático).</p>
+    <div class="orow"><div class="prev pd"><iframe data-src="/alertas.html?demo=1&bg=1" title="Vista previa de las alertas"></iframe></div><div class="ctl" data-ctl="alertas"></div></div></section>
+  <section class="oz" data-oz="encuesta"><p class="ozh">La encuesta que aparece sola cuando hay una en el chat.</p>
+    <div class="orow"><div class="prev pd"><iframe data-src="/encuesta.html?demo=1&bg=1" title="Vista previa de la encuesta"></iframe></div><div class="ctl" data-ctl="encuesta"></div></div></section>
+  <section class="oz" data-oz="chat"><p class="ozh">Los mensajes del chat pasando (fuente de 450 × 900).</p>
+    <div class="orow"><div class="prev pc"><iframe data-src="/chat.html?demo=1&bg=1" title="Vista previa del chat"></iframe></div><div class="ctl" data-ctl="chat"></div></div></section>
+  <section class="oz" data-oz="eventos"><p class="ozh">Cómo funciona <b>⚡ Automático</b>. Todo se queda guardado: al activarlo, ya sale así. El aspecto en pantalla se cambia en la pestaña «⚡ Alertas automáticas».</p>
+          <div id="aSet">
+            <div class="r">Qué sale: <label><input type="checkbox" data-at="superchat">Super Chats</label><label><input type="checkbox" data-at="sticker">Stickers</label><label><input type="checkbox" data-at="member">Miembros nuevos</label><label><input type="checkbox" data-at="milestone">Aniversarios</label><label><input type="checkbox" data-at="gift">Regalos de membresías</label><label><input type="checkbox" data-at="regaloyt">Regalos (Jewels)</label></div>
+            <div class="r"><b>Qué lee la voz:</b> <label><input type="checkbox" data-al="nombre">El nombre</label><label><input type="checkbox" data-al="monto">El monto</label><label><input type="checkbox" data-al="mensaje">El mensaje</label> <span class="mut" id="aEj"></span></div>
+            <div class="r"><label><input type="checkbox" id="aVoz"> 🔊 Leer en voz alta</label> <select id="aVozN" title="Voz de Windows"></select> <label><input type="checkbox" id="aSon"> «ding»</label></div>
+            <div class="r">Volumen <input type="range" id="aVol" min="0" max="100"> En pantalla <input type="number" id="aDur" min="3" max="30"> s</div>
+            <div class="r">Leer Super Chats desde <input type="number" id="aMin" min="0" step="1"> (importe; 0 = todos) · leer como mucho <input type="number" id="aMax" min="20" max="500" step="10"> letras</div>
+            <div class="r"><button id="aTest">▶ Probar con un Super Chat</button><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
+          </div>
   </section>
-  <section>
-    <h4>Chat flotante</h4>
-    <div class="orow">
-      <div class="prev pc"><iframe data-src="/chat.html?demo=1&bg=1" title="Vista previa del chat"></iframe></div>
-      <div class="ctl">
-        <label>Diseño <select id="oCdis"></select></label>
-        <label>Tamaño <span><input type="range" id="oCt" min="60" max="200" step="5"><b id="oCtV"></b></span></label>
-      </div>
-    </div>
-  </section>
-  <div class="ofoot"><button id="optsReset" title="Volver a los valores de serie">Restablecer</button><button id="optsOk" class="primary">Listo</button></div>
-</div></div>
-<div id="diag"><div class="box"><h3>🩺 Diagnóstico del chat</h3><div id="diagBody">Comprobando… (unos 10 segundos)</div><div style="text-align:right;margin-top:12px"><button id="diagClose">Cerrar</button></div></div></div>
+  <div class="ofoot"><button id="optsResetZ" title="Solo la pestaña que estás viendo">Restablecer esta pestaña</button><button id="optsReset" title="Volver a los valores de serie">Restablecer todo</button><button id="optsOk" class="primary">Listo</button></div>
+</div></div><div id="diag"><div class="box"><h3>🩺 Diagnóstico del chat</h3><div id="diagBody">Comprobando… (unos 10 segundos)</div><div style="text-align:right;margin-top:12px"><button id="diagClose">Cerrar</button></div></div></div>
 
 <div id="app">
   <!-- ======================= CHAT ======================= -->
   <div id="chatZone">
     <div class="zl">💬 Chat
       <span class="ztools">
-        <button class="zb" data-pop="popLinks">🔗 Enlaces OBS</button>
         <button class="zb" data-pop="popTest">🧪 Probar</button>
         <button class="zb" id="diagBtn">🩺 Diagnóstico</button>
       </span>
@@ -378,22 +443,14 @@
         <div id="list"><div id="paused">⏸ Pausado — <span id="pn">0</span> nuevos · clic para seguir</div></div>
       </section>
       <aside>
-        <h2>En pantalla ahora</h2>
+        <h2 id="featH">En pantalla ahora <span class="vivoTag">● EN VIVO</span></h2>
         <div id="featured"><div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div></div>
-        <h2 id="pollH">📊 Encuesta</h2>
-        <div id="poll"></div>
-        <h2>Super Chats y eventos <label class="autoSw" title="Sacar en OBS y leer en voz alta cada Super Chat y evento, al momento"><input type="checkbox" id="aAuto"> ⚡ Automático</label></h2>
+       <div id="poll"></div>
+        <h2>Super Chats y eventos <span class="aDer"><label class="autoSw" title="Sacar en OBS cada Super Chat y evento al momento.&#10;Antes de activarlo, configúralo (voz, qué lee, qué sale…) con ⚙ o en 🎨 Opciones → 🔔 Super Chats y eventos."><input type="checkbox" id="aAuto"> Automático</label><button id="aCfg2" class="aAtajo" title="Configurar el automático: voz, qué lee, qué sale, «ding»…&#10;(🎨 Opciones → 🔔 Super Chats y eventos)">⚙</button></span></h2>
         <div id="aBox">
-          <div class="aw">⚠ <b>Automático activado:</b> TODOS los Super Chats y eventos salen en OBS y se leen en voz alta al momento, <b>sin revisar ni filtrar</b>. Usa ⏭ para cortar uno.</div>
-          <div class="ast"><span id="aSt">Esperando…</span><button id="aSkip" title="Cortar la alerta que está sonando">⏭ Saltar</button><button id="aCfg">⚙ Ajustes</button></div>
-          <div id="aSet">
-            <div class="r">Qué sale: <label><input type="checkbox" data-at="superchat">Super Chats</label><label><input type="checkbox" data-at="sticker">Stickers</label><label><input type="checkbox" data-at="member">Miembros nuevos</label><label><input type="checkbox" data-at="milestone">Aniversarios</label><label><input type="checkbox" data-at="gift">Regalos de membresías</label><label><input type="checkbox" data-at="regaloyt">Regalos (Jewels)</label></div>
-            <div class="r"><label><input type="checkbox" id="aVoz"> 🔊 Leer en voz alta</label> <select id="aVozN" title="Voz de Windows"></select> <label><input type="checkbox" id="aSon"> «ding»</label></div>
-            <div class="r">Volumen <input type="range" id="aVol" min="0" max="100"> En pantalla <input type="number" id="aDur" min="3" max="30"> s</div>
-            <div class="r">Leer Super Chats desde <input type="number" id="aMin" min="0" step="1"> (importe; 0 = todos) · leer como mucho <input type="number" id="aMax" min="20" max="500" step="10"> letras</div>
-            <div class="r"><button id="aTest">▶ Probar con un Super Chat</button><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
-          </div>
-        </div>        <div id="paid"></div>
+          <div class="aw" id="aAviso"></div>
+          <div class="ast"><span id="aSt">Esperando…</span><button id="aSkip" title="Cortar la alerta que está sonando">⏭</button><button id="aCfg" title="Ajustes del automático">⚙</button></div>
+</div>        <div id="paid"></div>
       </aside>
     </main>
     <div id="mbar">
@@ -459,7 +516,7 @@
   let Z = Number(localStorage.getItem('panelZoom')) || 1.15;
   if (new URLSearchParams(location.search).get('solo') === 'musica') document.body.classList.add('solomusica');
   function layout(){
-    document.body.style.zoom = Z;
+    document.body.style.zoom = Z; document.body.style.setProperty('--zm', Z);   // --zm: para que las ventanas no se salgan de la pantalla con letra grande
     $('#zVal').textContent = Math.round(Z * 100) + '%';
     const w = innerWidth / Z;     // ancho real disponible con la letra actual
     document.body.classList.toggle('narrow', w < 860);
@@ -629,10 +686,14 @@
     if (!s) return; ALS = s; const c = s.cfg;
     document.body.classList.toggle('aOn', !!c.auto);
     $('#aAuto').checked = !!c.auto;
+    $('#aBox').title = (c.voz ? 'Automático con voz' : 'Automático sin voz') + ': TODOS los Super Chats y eventos salen en OBS al momento, sin revisar ni filtrar. ⏭ corta el que suena.';
+    $('#aAviso').innerHTML = `⚠ <b>Automático activado${c.voz ? ' con voz' : ' sin voz'}:</b> TODOS los Super Chats y eventos salen en OBS${c.voz ? ' y se leen en voz alta' : ''} al momento, <b>sin revisar ni filtrar</b>. Usa ⏭ para cortar uno.`;
+    ejemploLectura(c);
     const act = s.actual ? `🔔 Sonando: ${esc(s.actual.name)}${s.actual.label ? ' (' + esc(s.actual.label) + ')' : ''}` : 'Esperando Super Chats y eventos…';
     $('#aSt').innerHTML = act + (s.cola ? ` · <b>${s.cola}</b> en cola` : '');
     if (document.activeElement && $('#aSet').contains(document.activeElement)) return;   // no pisar lo que se está tocando
     document.querySelectorAll('[data-at]').forEach(x => x.checked = !!c.tipos[x.dataset.at]);
+    document.querySelectorAll('[data-al]').forEach(x => x.checked = !!(c.leer || {})[x.dataset.al]);
     $('#aVoz').checked = !!c.voz; $('#aSon').checked = c.sonido !== false;
     const sel = $('#aVozN'), vs = s.voces || [];
     if (sel.options.length !== vs.length + 1) sel.innerHTML = '<option value="">Voz de Windows (automática)</option>' + vs.map(v => `<option>${esc(v)}</option>`).join('');
@@ -640,13 +701,24 @@
     $('#aVol').value = Math.round(c.volumen * 100); $('#aDur').value = c.duracion; $('#aMin').value = c.minLeer; $('#aMax').value = c.maxLetras;
   }
   const aEnviar = (cambio, ya) => { clearTimeout(aT); aT = setTimeout(() => api('alertas', cambio).then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {}), ya ? 0 : 250); };
+  // ejemplo de lo que diría la voz con lo elegido (mismas reglas que alertas.js)
+  function ejemploLectura(c){
+    const L = c.leer || {}, p = [];
+    if (L.nombre && L.monto) p.push('Paula Vega donó 20 €'); else if (L.nombre) p.push('Super Chat de Paula Vega'); else if (L.monto) p.push('Donación de 20 €');
+    if (L.mensaje) p.push('¡saludos desde Lima!');
+    $('#aEj').textContent = !c.voz ? '(sin voz: no se lee nada)' : p.length ? 'Ej.: «' + p.join('. ') + '»' : '(no se leerá nada)';
+  }
+  document.querySelectorAll('[data-al]').forEach(x => x.onchange = () => aEnviar({ leer: { [x.dataset.al]: x.checked } }, true));
   $('#aAuto').onchange = e => {
-    if (e.target.checked && !confirm('¿Activar las alertas automáticas?\n\nTODOS los Super Chats y eventos saldrán en OBS y se leerán en voz alta al momento, sin revisar ni filtrar.\n\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
+    const voz = !ALS || ALS.cfg.voz;
+    if (e.target.checked && !confirm('¿Activar las alertas automáticas' + (voz ? ' CON VOZ' : ' SIN VOZ') + '?\n\nTODOS los Super Chats y eventos saldrán en OBS' + (voz ? ' y se leerán en voz alta' : '') + ' al momento, sin revisar ni filtrar.\n\nSe usan los ajustes guardados en 🎨 Opciones → 🔔 Super Chats y eventos (botón ⚙ al lado).\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
     aEnviar({ auto: e.target.checked }, true);
+    if (e.target.checked) { $('#aBox').classList.add('avisa'); clearTimeout(window.__avisoT); window.__avisoT = setTimeout(() => $('#aBox').classList.remove('avisa'), 8000); }
   };
   $('#aSkip').onclick = () => api('alertas-saltar').catch(() => {});
   $('#aVac').onclick = () => api('alertas-vaciar').catch(() => {});
-  $('#aCfg').onclick = () => $('#aBox').classList.toggle('set');
+  // ⚙ Ajustes abre 🎨 Opciones en la pestaña de Super Chats y eventos
+  $('#aCfg').onclick = $('#aCfg2').onclick = () => { abrirOpts(true); verZona('eventos'); };
   $('#aTest').onclick = () => api('test', { type: 'superchat' }).catch(() => {});
   document.querySelectorAll('[data-at]').forEach(x => x.onchange = () => aEnviar({ tipos: { [x.dataset.at]: x.checked } }, true));
   $('#aVoz').onchange = e => aEnviar({ voz: e.target.checked }, true);
@@ -658,52 +730,149 @@
   $('#aMax').onchange = e => aEnviar({ maxLetras: Number(e.target.value) }, true);
 
   // ---- Encuesta de YouTube (se ve sola en OBS; aquí se puede ocultar)
+  // la encuesta solo está en el panel mientras dura y 30 s después de terminar (como en OBS); luego se quita sola
+  let pollT = null;
   function showPoll(e){
+    clearTimeout(pollT);
+    if (e && !e.activa && e.fin) { const queda = 30000 - (Date.now() - e.fin); if (queda <= 0) e = null; else pollT = setTimeout(() => showPoll(null), queda); }
     document.body.classList.toggle('hayEnc', !!e);
     const box = $('#poll');
     if (!e) { box.innerHTML = ''; return; }
     const max = Math.max(...e.opciones.map(o => o.pct ?? 0));
-    box.innerHTML = `<div class="pq"></div>` + e.opciones.map(o =>
+    const lider = e.opciones.find(o => o.pct === max && max > 0);
+    box.innerHTML = `<div class="pl"><span class="pt">📊 <b></b>${lider ? ` · ${e.activa ? 'va ganando' : '🏆'} ${esc(lider.texto)} ${Math.round(max)} %` : ''}${e.activa ? '' : ' · terminada'}${e.prueba ? ' · prueba' : ''}</span>`
+      + `<button id="pollAb" title="Ver todas las opciones">${box.classList.contains('ab') ? '▴' : '▾'}</button><button id="pollTg" title="${e.oculta ? 'Mostrar en OBS' : 'Ocultar de OBS'}">${e.oculta ? '👁' : '🙈'}</button></div>`
+      + `<div class="pdet">` + e.opciones.map(o =>
       `<div class="po"><div class="pr"><span>${!e.activa && o.pct === max && max > 0 ? '🏆 ' : ''}${esc(o.texto)}</span><b>${o.pct == null ? '' : Math.round(o.pct) + ' %'}</b></div><div class="pb"><i style="width:${o.pct ?? 0}%"></i></div></div>`).join('')
-      + `<div class="pm"><span>${esc(e.votosTexto || '')}${e.activa ? ' · en curso' : ' · terminada'}${e.prueba ? ' · prueba' : ''}</span><button id="pollTg">${e.oculta ? '👁 Mostrar en OBS' : '🙈 Ocultar de OBS'}</button></div>`;
-    box.querySelector('.pq').textContent = e.pregunta;
+      + `<div class="pm"><span>${esc(e.votosTexto || '')}${e.activa ? ' · en curso' : ' · terminada'}</span></div></div>`;
+    box.querySelector('.pt b').textContent = e.pregunta;
     $('#pollTg').onclick = () => api('encuesta', { mostrar: !!e.oculta }).catch(() => {});
+    $('#pollAb').onclick = () => { box.classList.toggle('ab'); $('#pollAb').textContent = box.classList.contains('ab') ? '▴' : '▾'; };
   }
 
-  // ---- Opciones de OBS: tamaños y diseño del destacado y del chat
-  let ESTILO = null, DISENOS = [], optsT = null;
+  // ---- 🎨 Opciones de OBS: una pestaña por fuente (destacado, alertas, encuesta, chat)
+  //      Los controles se dibujan desde CTL. Los valores vienen del servidor (config.estilo).
+  let ESTILO = null, DISENOS = [], optsT = null, ZONA = 'destacado';
   const pct = v => Math.round(v * 100) + ' %';
-  function showOpts(e, lista){
+  const POS = [['top', '⬆ Arriba'], ['center', '↕ Centro'], ['bottom', '⬇ Abajo']];
+  const ALIGN = [['left', '◧ Izquierda · crece →'], ['center', '▣ Centro · crece ↔'], ['right', '◨ Derecha · ← crece']];
+  const DONA = [['si', '✨ Sí, con estrellitas'], ['quieto', 'Sí, sin animación'], ['no', 'No (como un mensaje)']];
+  const ENTRADA = [['arriba', '⬇ Desde arriba'], ['abajo', '⬆ Desde abajo'], ['izquierda', '➡ Desde la izquierda'], ['derecha', '⬅ Desde la derecha'], ['aparecer', '✨ Aparecer']];
+  const CTL = {
+    destacado: [['diseno', 'Diseño', 'sel'], ['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
+      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Ancho máximo (mensajes largos)', 'pct', 25, 95],
+      ['donacion', 'Super Chats, miembros y regalos', 'lst', DONA], ['foto', 'Tamaño de la foto', 'px', 80, 260]],
+    alertas: [['diseno', 'Diseño', 'sel', true], ['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
+      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Ancho máximo (mensajes largos)', 'pct', 25, 95],
+      ['donacion', 'Super Chats, miembros y regalos', 'lst', DONA], ['foto', 'Tamaño de la foto', 'px', 80, 260]],
+    encuesta: [['diseno', 'Diseño', 'sel', true], ['tam', 'Tamaño', 'rng', 60, 200],
+      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA]],
+    chat: [['diseno', 'Diseño', 'sel'], ['tam', 'Tamaño', 'rng', 60, 200],
+      ['flujo', 'Dirección del chat', 'seg', [['sube', '⬆ Los nuevos salen abajo y suben'], ['baja', '⬇ Los nuevos salen arriba y bajan']]],
+      ['lado', 'Lado', 'seg', [['left', '◧ Izquierda'], ['right', '◨ Derecha']]],
+      ['entrada', 'Animación de entrada', 'lst', [['abajo', '⬆ Desde abajo'], ['arriba', '⬇ Desde arriba'], ['lado', '↔ Desde su lado'], ['aparecer', '✨ Aparecer']]],
+      ['donacion', 'Donaciones con foto grande', 'lst', DONA]],
+  };
+  // dibujar los controles una vez
+  for (const [zona, lista] of Object.entries(CTL)) {
+    const box = document.querySelector(`[data-ctl="${zona}"]`);
+    box.innerHTML = lista.map(([k, nom, tipo, a, b]) =>
+      tipo === 'map' ? `<div class="maphint"><b>${nom}:</b> arrastra el punto en la vista previa (o haz clic donde quieras). Se ajusta solo a una de las 9 posiciones.</div>`
+      : tipo === 'lst' ? `<label>${nom} <select data-k="${k}">${a.map(([v, tx]) => `<option value="${v}">${tx}</option>`).join('')}</select></label>`
+      : tipo === 'sel' ? `<label>${nom} <select data-k="${k}"></select></label>`
+      : tipo === 'seg' ? `<div><div class="lab">${nom}</div><div class="seg" data-k="${k}">${a.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div></div>`
+      : `<label>${nom} <span><input type="range" data-k="${k}" data-t="${tipo}" min="${a}" max="${b}" step="${tipo === 'rng' ? 5 : tipo === 'px' ? 10 : 1}"><b data-v="${k}"></b></span></label>`).join('');
+    box.querySelectorAll('select').forEach(s => s.onchange = () => enviarOpts({ [zona]: { [s.dataset.k]: s.value } }));
+    box.querySelectorAll('.seg button').forEach(bt => bt.onclick = () => {
+      bt.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt));
+      enviarOpts({ [zona]: { [bt.parentNode.dataset.k]: bt.dataset.v } });
+    });
+    box.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => {
+      const crudo = r.dataset.t === 'pct' || r.dataset.t === 'px', v = crudo ? +r.value : r.value / 100;
+      box.querySelector(`b[data-v="${r.dataset.k}"]`).textContent = crudo ? v + (r.dataset.t === 'px' ? ' px' : ' %') : pct(v);
+      enviarOpts({ [zona]: { [r.dataset.k]: v } });
+    });
+  }
+  // ---- Posición arrastrando sobre la vista previa: 9 puntos (arriba/centro/abajo × izquierda/centro/derecha)
+  //      La pantalla se divide en tercios: se suelta en un tercio y se ajusta a ese punto (pos + align en el servidor).
+  const MX = { left: 14, center: 50, right: 86 }, MY = { top: 16, center: 50, bottom: 84 };
+  const NOMP = { top: 'Arriba', center: 'Centro', bottom: 'Abajo' }, NOMA = { left: 'izquierda', center: 'centro', right: 'derecha' };
+  function crearMapa(zona){
+    const prev = document.querySelector(`.oz[data-oz="${zona}"] .prev`);
+    if (!prev || prev.querySelector('.pmap')) return;
+    const m = document.createElement('div'); m.className = 'pmap'; m.title = 'Arrastra el punto o haz clic donde quieras';
+    m.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="33.3" y1="0" x2="33.3" y2="100"/><line x1="66.6" y1="0" x2="66.6" y2="100"/><line x1="0" y1="33.3" x2="100" y2="33.3"/><line x1="0" y1="66.6" x2="100" y2="66.6"/><line class="x" x1="0" y1="0" x2="100" y2="100"/><line class="x" x1="100" y1="0" x2="0" y2="100"/></svg>'
+      + Object.keys(MY).map(p => Object.keys(MX).map(a => `<i data-p="${p}" data-a="${a}" style="left:${MX[a]}%;top:${MY[p]}%"></i>`).join('')).join('')
+      + '<b class="mano">✥</b><span class="mtxt"></span>';
+    prev.appendChild(m);
+    const mano = m.querySelector('.mano');
+    const donde = e => { const r = m.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 100, y = (e.clientY - r.top) / r.height * 100;
+      return { x, y, a: x < 33.3 ? 'left' : x < 66.6 ? 'center' : 'right', p: y < 33.3 ? 'top' : y < 66.6 ? 'center' : 'bottom' }; };
+    const mover = e => { const c = donde(e); mano.style.left = Math.min(97, Math.max(3, c.x)) + '%'; mano.style.top = Math.min(95, Math.max(5, c.y)) + '%'; marcar(m, c.p, c.a); };
+    let arr = false;
+    m.onpointerdown = e => { arr = true; m.setPointerCapture(e.pointerId); m.classList.add('arr'); mover(e); };
+    m.onpointermove = e => { if (arr) mover(e); };
+    m.onpointerup = m.onpointercancel = e => {
+      if (!arr) return; arr = false; m.classList.remove('arr');
+      const c = donde(e); ponerMapa(zona, c.p, c.a); enviarOpts({ [zona]: { pos: c.p, align: c.a } });
+    };
+  }
+  function marcar(m, p, a){
+    m.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.dataset.p === p && i.dataset.a === a));
+    m.querySelector('.mtxt').textContent = p === 'center' && a === 'center' ? 'Centro exacto' : NOMP[p] + ' · ' + NOMA[a];
+  }
+  function ponerMapa(zona, p, a){
+    crearMapa(zona);
+    const m = document.querySelector(`.oz[data-oz="${zona}"] .pmap`);
+    if (!m || m.classList.contains('arr') || !MY[p] || !MX[a]) return;
+    const mano = m.querySelector('.mano'); mano.style.left = MX[a] + '%'; mano.style.top = MY[p] + '%'; marcar(m, p, a);
+  }  function showOpts(e, lista){
     if (lista) DISENOS = lista;
     if (e) ESTILO = e;
     if (!ESTILO) return;
-    const llenar = (sel, zona, val) => {
-      const el = $(sel);
-      el.innerHTML = DISENOS.filter(d => d.para === 'ambos' || d.para === zona).map((d, i) => `<option value="${esc(d.id)}">${i + 1} · ${esc(d.nombre)}</option>`).join('');
-      el.value = val;
-    };
-    llenar('#oDdis', 'destacado', ESTILO.destacado.diseno);
-    llenar('#oCdis', 'chat', ESTILO.chat.diseno);
-    const pon = (id, v) => { if (document.activeElement !== $(id)) $(id).value = Math.round(v * 100); $(id + 'V').textContent = pct(v); };
-    pon('#oDn', ESTILO.destacado.nombre); pon('#oDt', ESTILO.destacado.texto); pon('#oCt', ESTILO.chat.tam);
+    for (const [zona, ctl] of Object.entries(CTL)) {
+      const box = document.querySelector(`[data-ctl="${zona}"]`), val = ESTILO[zona] || {};
+      for (const [k, , tipo, a] of ctl) {
+        if (tipo === 'map') { ponerMapa(zona, val.pos, val.align); continue; }
+        if (tipo === 'lst') { const s = box.querySelector(`select[data-k="${k}"]`); if (document.activeElement !== s) s.value = val[k]; continue; }
+        if (tipo === 'sel') {
+          const s = box.querySelector(`select[data-k="${k}"]`), para = zona === 'chat' ? 'chat' : 'destacado';
+          s.innerHTML = (a ? '<option value="igual">Igual que el destacado</option>' : '') + DISENOS.filter(d => d.para === 'ambos' || d.para === para).map((d, i) => `<option value="${esc(d.id)}">${i + 1} · ${esc(d.nombre)}</option>`).join('');
+          s.value = val[k];
+        } else if (tipo === 'seg') box.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x => x.classList.toggle('on', x.dataset.v === val[k]));
+        else {
+          const r = box.querySelector(`input[data-k="${k}"]`), v = val[k];
+          const crudo = tipo === 'pct' || tipo === 'px';
+          if (document.activeElement !== r) r.value = crudo ? v : Math.round(v * 100);
+          box.querySelector(`b[data-v="${k}"]`).textContent = crudo ? v + (tipo === 'px' ? ' px' : ' %') : pct(v);
+        }
+      }
+    }
   }
   function enviarOpts(cambio){ clearTimeout(optsT); optsT = setTimeout(() => api('estilo', cambio).then(r => r && r.estilo && showOpts(r.estilo, r.disenos)).catch(e => alert(e.message)), 120); }
-  [['#oDn', 'destacado', 'nombre'], ['#oDt', 'destacado', 'texto'], ['#oCt', 'chat', 'tam']].forEach(([id, zona, k]) => {
-    $(id).oninput = () => { const v = $(id).value / 100; $(id + 'V').textContent = pct(v); enviarOpts({ [zona]: { [k]: v } }); };
-  });
-  $('#oDdis').onchange = () => enviarOpts({ destacado: { diseno: $('#oDdis').value } });
-  $('#oCdis').onchange = () => enviarOpts({ chat: { diseno: $('#oCdis').value } });
-  $('#optsReset').onclick = () => { if (confirm('¿Volver al aspecto de serie (diseño Clásico, nombre y monto al 120 %)?')) enviarOpts({ restablecer: true }); };
+  $('#optsReset').onclick = () => { if (confirm('¿Volver al aspecto de serie en TODAS las pestañas (diseño Clásico, nombre y monto al 120 %, posiciones de serie)?')) enviarOpts({ restablecer: true }); };
+  $('#optsResetZ').onclick = () => { if (ZONA === 'eventos') return alert('Esta pestaña no se restablece: cada ajuste se cambia aquí mismo.'); enviarOpts({ restablecer: ZONA }); };
+  // pestañas: solo se carga la vista previa de la pestaña abierta (no gasta nada lo que no se ve)
+  function verZona(z){
+    ZONA = z;
+    if (z === 'eventos' && ALS && !(ALS.voces || []).length) api('alertas-voces').then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {});
+    document.querySelectorAll('#opts .otabs button').forEach(b => b.classList.toggle('on', b.dataset.oz === z));
+    document.querySelectorAll('#opts .oz').forEach(s => {
+      const on = s.dataset.oz === z, f = s.querySelector('iframe');
+      s.classList.toggle('on', on);
+      if (!f) return;   // la pestaña de Super Chats y eventos no tiene vista previa
+      if (on && $('#opts').classList.contains('on')) { if (!f.getAttribute('src')) f.src = f.dataset.src; } else f.removeAttribute('src');
+    });
+  }
+  document.querySelectorAll('#opts .otabs button').forEach(b => b.onclick = () => verZona(b.dataset.oz));
   function abrirOpts(on){
     $('#opts').classList.toggle('on', on);
-    // las vistas previas solo se cargan con la ventana abierta (no gastan nada cerrada)
-    document.querySelectorAll('#opts iframe').forEach(f => { if (on) f.src = f.dataset.src; else f.removeAttribute('src'); });
+    if (on) verZona(ZONA); else document.querySelectorAll('#opts iframe').forEach(f => f.removeAttribute('src'));
   }
   $('#optsBtn').onclick = () => abrirOpts(true);
   $('#optsClose').onclick = $('#optsOk').onclick = () => abrirOpts(false);
   $('#opts').addEventListener('click', e => { if (e.target.id === 'opts') abrirOpts(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#opts').classList.contains('on')) { e.stopImmediatePropagation(); abrirOpts(false); } }, true);
-
   function showSalud(s){
     const el = $('#salud'); el.className = s && s.nivel !== 'ok' ? s.nivel : '';
     if (!s || s.nivel === 'ok') return;
@@ -727,21 +896,27 @@
   };
 
   // ---- enlaces para OBS
-  $('#u-chat').value = location.origin + '/chat.html';
-  $('#u-feat').value = location.origin + '/destacado.html';
-  $('#u-mus').value = location.origin + '/musica.html';
-  $('#u-enc').value = location.origin + '/encuesta.html';
-  $('#u-ale').value = location.origin + '/alertas.html';
+  // Cada fuente con SU dirección (chat.localhost, destacado.localhost…): OBS abre todas en un solo navegador que solo
+  // permite 6 conexiones a la vez a la misma dirección, y cada fuente deja una abierta. Con una dirección por fuente
+  // nunca se llena (si se llena, el diseño, la voz o la música se quedan esperando). Windows las manda a esta misma app.
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const enlace = (sub, p) => local ? `${location.protocol}//${sub}.localhost:${location.port || 80}${p}` : location.origin + p;
+  $('#u-chat').value = enlace('chat', '/chat.html');
+  $('#u-feat').value = enlace('destacado', '/destacado.html');
+  $('#u-mus').value = enlace('musica', '/musica.html');
+  $('#u-enc').value = enlace('encuesta', '/encuesta.html');
+  $('#u-ale').value = enlace('alertas', '/alertas.html');
   $('#u-pan').value = location.origin + '/';
   // ventanitas emergentes (Enlaces, Probar)
-  function closePops(){ document.querySelectorAll('.pop.on').forEach(p => p.classList.remove('on')); document.querySelectorAll('.zb.on').forEach(b => b.classList.remove('on')); }
+  function closePops(){ document.querySelectorAll('.pop.on').forEach(p => p.classList.remove('on')); document.querySelectorAll('.zb.on,.nt.on').forEach(b => b.classList.remove('on')); }
   document.querySelectorAll('[data-pop]').forEach(b => b.onclick = e => {
     e.stopPropagation();
     const p = document.getElementById(b.dataset.pop), open = p.classList.contains('on');
     closePops(); if (open) return;
     const r = b.getBoundingClientRect();
     p.style.top = (r.bottom / Z + 6) + 'px';
-    p.style.left = Math.max(8, Math.min(r.right / Z - 380, innerWidth / Z - 390)) + 'px';
+    const izq = r.left < innerWidth / 2 ? r.left / Z : r.right / Z - 380;
+    p.style.left = Math.max(8, Math.min(izq, innerWidth / Z - 390)) + 'px';
     p.classList.add('on'); b.classList.add('on');
   });
   document.querySelectorAll('.pop').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
@@ -753,10 +928,32 @@
   document.querySelectorAll('[data-test]').forEach(b => b.onclick = () => api('test', {type: b.dataset.test}).catch(()=>{}));
   $('#testEnc').onclick = () => api('encuesta-prueba').catch(()=>{});
 
+  // ---- Paneles: mostrar u ocultar la música (se recuerda en este navegador)
+  function aplicarPaneles(){ const m = localStorage.getItem('panelMusica') !== '0'; $('#panMus').checked = m; document.body.classList.toggle('sinmusica', !m && !document.body.classList.contains('solomusica')); }
+  $('#panMus').onchange = e => { localStorage.setItem('panelMusica', e.target.checked ? '1' : '0'); aplicarPaneles(); };
+  aplicarPaneles();
+
   // ---- estado de la conexión
+  // botones según el estado: conectado → Conectar apagado (se enciende como «Cambiar» si escribes otro enlace)
+  let ESTADO = 'idle', CONECTADO_A = '';
+  function botonesConexion(){
+    const go = $('#go'), stop = $('#stop'), v = $('#src').value.trim();
+    const activo = ['live', 'connecting', 'retrying'].includes(ESTADO);
+    const otro = activo && v && v !== CONECTADO_A;
+    go.disabled = activo && !otro;
+    go.textContent = ESTADO === 'connecting' ? 'Conectando…' : otro ? 'Cambiar' : activo ? '✓ Conectado' : 'Conectar';
+    go.title = otro ? 'Conectar a este otro directo' : activo ? 'Ya estás conectado. Para cambiar de directo, pega otro enlace.' : '';
+    stop.disabled = !activo;
+    stop.title = activo ? 'Dejar de leer el chat' : 'No estás conectado';
+  }
+  $('#src').addEventListener('input', botonesConexion);
   function setStatus(s){
     const pill = $('#st'), t = $('#stt');
+    ESTADO = (s && s.state) || 'idle';
+    if (ESTADO === 'live' || ESTADO === 'connecting') CONECTADO_A = $('#src').value.trim() || CONECTADO_A;
+    if (ESTADO === 'idle') CONECTADO_A = '';
     pill.className = 'pill';
+    setTimeout(botonesConexion);
     if (!s || s.state === 'idle') t.textContent = 'Sin conectar';
     else if (s.state === 'connecting') { pill.classList.add('wait'); t.textContent = 'Conectando…'; }
     else if (s.state === 'live') { pill.classList.add('live'); t.textContent = 'En directo · ' + (s.title || s.videoId); pill.title = (s.channel||'') + ' — ' + (s.title||''); }
@@ -926,6 +1123,7 @@
     if (m) { document.querySelectorAll(`.row[data-id="${CSS.escape(m.id)}"]`).forEach(r => r.classList.add('is-feat'));
              document.querySelectorAll(`.sc-item[data-id="${CSS.escape(m.id)}"]`).forEach(r => r.classList.add('done', 'on')); }
     const box = $('#featured');
+    box.classList.toggle('vivo', !!m); $('#featH').classList.toggle('vivo', !!m);
     if (!m) { box.innerHTML = '<div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div>'; return; }
     const tmp = rowFor(m); tmp.querySelector('.feat').remove(); tmp.style.padding = '0'; tmp.classList.remove('is-feat');
     box.innerHTML = ''; box.appendChild(tmp);
@@ -944,7 +1142,7 @@
     switch (d.t) {
       case 'music': renderMusic(d.s); break;
       case 'hello':
-        if (d.app) { $('#appVer').textContent = 'beta ' + d.app.version.replace(/-beta.*/, ''); $('#appVer').title = d.app.nombre + ' ' + d.app.version; }
+        if (d.app) { $('#appVer').textContent = /-/.test(d.app.version) ? 'beta ' + d.app.version.replace(/-beta.*/, '') : 'v' + d.app.version; $('#appVer').title = d.app.nombre + ' ' + d.app.version; }
         if (d.music) renderMusic(d.music);
         showSalud(d.salud); showUpd(d.update); showObs(d.obs); showOpts(d.estilo, d.disenos);
         setStatus(d.status);

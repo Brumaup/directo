@@ -39,24 +39,47 @@ const saveConfig = () => fs.writeFile(CONFIG, JSON.stringify(config, null, 2), (
 //   /* nombre: Minimal | para: destacado|chat|ambos */
 // "clasico" es el diseño de serie (no necesita archivo). Para añadir uno nuevo basta con
 // dejar su .css en esa carpeta: aparece solo en Opciones.
-const ESTILO_BASE = { destacado: { diseno: 'clasico', nombre: 1.2, texto: 1 }, chat: { diseno: 'clasico', tam: 1 } };
+// Cada fuente de OBS tiene lo suyo. Pantalla de referencia: 1920 × 1080.
+//   pos = arriba/centro/abajo · align = desde dónde crece la tarjeta (left = pegada a la izquierda y crece
+//   hacia la derecha; center = crece hacia los dos lados; right = crece hacia la izquierda)
+//   entrada = por dónde entra · ancho = ancho máximo en % de la pantalla
+//   alertas y encuesta pueden usar diseno 'igual' (= el del destacado)
+//   chat: flujo 'sube' (los nuevos salen abajo y empujan hacia arriba) o 'baja' (salen arriba); lado izquierda/derecha
+const ESTILO_BASE = {
+  destacado: { diseno: 'clasico', nombre: 1.2, texto: 1, pos: 'bottom', align: 'center', entrada: 'abajo', ancho: 58, donacion: 'si', foto: 150 },
+  alertas: { diseno: 'igual', nombre: 1.2, texto: 1, pos: 'top', align: 'center', entrada: 'aparecer', ancho: 58, donacion: 'si', foto: 150 },
+  encuesta: { diseno: 'igual', tam: 1, pos: 'top', align: 'right', entrada: 'arriba' },
+  chat: { diseno: 'clasico', tam: 1, flujo: 'sube', lado: 'left', entrada: 'abajo', donacion: 'si' },
+};
+const ZONAS = Object.keys(ESTILO_BASE);
 function estilo() {
-  const e = config.estilo || {};
-  return { destacado: { ...ESTILO_BASE.destacado, ...e.destacado }, chat: { ...ESTILO_BASE.chat, ...e.chat } };
+  const e = config.estilo || {}, r = {};
+  for (const z of ZONAS) r[z] = { ...ESTILO_BASE[z], ...(e[z] || {}) };
+  return r;
 }
-const LIMITES = { nombre: [0.6, 2.5], texto: [0.6, 2], tam: [0.6, 2] };
+const LIMITES = { nombre: [0.6, 2.5], texto: [0.6, 2], tam: [0.6, 2], ancho: [25, 95], foto: [80, 260] };
+const OPCIONES = {
+  pos: ['top', 'center', 'bottom'], align: ['left', 'center', 'right'],
+  entrada: ['arriba', 'abajo', 'izquierda', 'derecha', 'aparecer', 'lado'], flujo: ['sube', 'baja'], lado: ['left', 'right'],
+  donacion: ['si', 'quieto', 'no'],   // tarjeta de donación: con estrellitas / sin animación / como un mensaje normal
+};
 function cambiarEstilo(body) {
-  if (body.restablecer) { delete config.estilo; saveConfig(); return estilo(); }
+  if (body.restablecer) {
+    if (typeof body.restablecer === 'string' && ZONAS.includes(body.restablecer)) { const e = estilo(); e[body.restablecer] = { ...ESTILO_BASE[body.restablecer] }; config.estilo = e; }
+    else delete config.estilo;
+    saveConfig(); return estilo();
+  }
   const e = estilo(), lista = disenos();
-  for (const zona of ['destacado', 'chat']) {
+  for (const zona of ZONAS) {
     const c = body[zona]; if (!c || typeof c !== 'object') continue;
-    if (typeof c.diseno === 'string' && lista.some(d => d.id === c.diseno && (d.para === 'ambos' || d.para === zona))) e[zona].diseno = c.diseno;
+    const para = zona === 'chat' ? 'chat' : 'destacado';
+    if (typeof c.diseno === 'string' && ((c.diseno === 'igual' && zona !== 'destacado' && zona !== 'chat') || lista.some(d => d.id === c.diseno && (d.para === 'ambos' || d.para === para)))) e[zona].diseno = c.diseno;
     for (const k of Object.keys(LIMITES)) if (k in e[zona] && Number.isFinite(+c[k])) e[zona][k] = Math.min(LIMITES[k][1], Math.max(LIMITES[k][0], +c[k]));
+    for (const k of Object.keys(OPCIONES)) if (k in e[zona] && OPCIONES[k].includes(c[k])) e[zona][k] = c[k];
   }
   config.estilo = e; saveConfig();
   return e;
-}
-function disenos() {
+}function disenos() {
   const lista = [{ id: 'clasico', nombre: 'Clásico', para: 'ambos' }];
   try {
     for (const f of fs.readdirSync(path.join(PUBLIC, 'disenos')).filter(f => /^[\w-]+\.css$/.test(f)).sort()) {
@@ -449,6 +472,7 @@ const server = http.createServer(async (req, res) => {
         case '/api/test': addMessage(testMessage(body.type)); return json(res, 200, { ok: true });
         case '/api/encuesta': if (state.encuesta) { state.encuesta.oculta = !body.mostrar; avisarEncuesta(); } return json(res, 200, { ok: true, encuesta: state.encuesta });
         case '/api/alertas': return json(res, 200, { ok: true, alertas: alertas.cambiar(body) });
+        case '/api/alertas-voces': await alertas.cargarVoces(true); return json(res, 200, { ok: true, alertas: alertas.estado() });
         case '/api/alertas-saltar': return json(res, 200, { ok: true, alertas: alertas.saltar() });
         case '/api/alertas-vaciar': return json(res, 200, { ok: true, alertas: alertas.vaciar() });
         case '/api/encuesta-prueba': encuestaPrueba(); return json(res, 200, { ok: true });

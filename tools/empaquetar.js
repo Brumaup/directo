@@ -35,6 +35,7 @@ zip(stage, zAct);
 // Node portátil (el mismo que se usa aquí)
 fs.mkdirSync(path.join(stage, 'node'), { recursive: true });
 fs.copyFileSync(process.execPath, path.join(stage, 'node', 'node.exe'));
+fs.copyFileSync(path.join(__dirname, 'licencias', 'node-LICENSE.txt'), path.join(stage, 'node', 'LICENSE.txt'));   // aviso de licencia de Node.js (obligatorio al repartirlo)
 const zCom = path.join(DIST, `Directo-${v}-completo.zip`);
 zip(stage, zCom);
 fs.rmSync(path.join(DIST, 'tmp'), { recursive: true, force: true });
