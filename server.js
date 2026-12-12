@@ -5,6 +5,8 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { YouTubeChat, PASOS } = require('./youtube');
+const { TwitchChat } = require('./twitch');
+const { KickChat } = require('./kick');
 const { diagnosticar } = require('./tools/diagnostico');
 const actualizador = require('./tools/actualizar');
 
@@ -228,16 +230,17 @@ function guardarImportantes() {
   clearTimeout(guardarImpT);
   guardarImpT = setTimeout(() => fs.writeFile(IMPORTANTES_FILE, JSON.stringify(state.importantes), () => {}), 1000);
 }
-function nuevoDirecto(videoId) {   // otro directo: se empieza la lista de cero
+function nuevoDirecto(videoId) {   // otro directo de YouTube: su lista empieza de cero (lo de Twitch/Kick se queda)
   if (state.importantes.videoId === videoId) return;
-  state.importantes = { videoId, items: [] }; guardarImportantes();
-  broadcast({ t: 'importantes', items: [] }, 'panel');
+  state.importantes = { videoId, items: state.importantes.items.filter(m => m.plat && m.plat !== 'yt') }; guardarImportantes();
+  broadcast({ t: 'importantes', items: state.importantes.items }, 'panel');
 }
 
 // Busca un mensaje en el chat reciente y, si es viejo, entre los Super Chats/miembros/regalos guardados
 function buscarMensaje(id) { return state.history.find(x => x.id === id) || state.importantes.items.find(x => x.id === id); }
 
 function addMessage(m) {
+  if (!m.plat) m.plat = 'yt';   // de qué plataforma viene: yt, twitch, kick
   state.history.push(m);
   if (state.history.length > HISTORY) state.history.shift();
   if (esImportante(m) && !state.importantes.items.some(x => x.id === m.id)) {
@@ -306,14 +309,15 @@ function encuestaPrueba() {
   }, 1000);
 }
 
+function borrarMensaje(id) {   // YouTube/Twitch/Kick o un mod lo han borrado
+  state.history = state.history.filter(m => m.id !== id);
+  const n = state.importantes.items.length; state.importantes.items = state.importantes.items.filter(m => m.id !== id); if (state.importantes.items.length !== n) guardarImportantes();
+  if (state.featured?.id === id) { state.featured = null; broadcast({ t: 'unfeature' }); }
+  broadcast({ t: 'del', id });
+}
 const yt = new YouTubeChat({
   onPoll, onPollEnd,  onMessage: addMessage,
-  onDelete: id => {
-    state.history = state.history.filter(m => m.id !== id);
-    const n = state.importantes.items.length; state.importantes.items = state.importantes.items.filter(m => m.id !== id); if (state.importantes.items.length !== n) guardarImportantes();
-    if (state.featured?.id === id) { state.featured = null; broadcast({ t: 'unfeature' }); }
-    broadcast({ t: 'del', id });
-  },
+  onDelete: borrarMensaje,
   // Copia de los eventos especiales (Super Chats, miembros, regalos...) tal como llegan,
   // para revisar el formato real. Archivo: registro-eventos.jsonl
   onRaw: (kind, item) => fs.appendFile(path.join(__dirname, 'registro-eventos.jsonl'),
@@ -346,10 +350,45 @@ function updateHealth(h) {
   }
 }
 
+// ------------------------------------------------------------- otras plataformas (All Update)
+// Cada una con su lector en su archivo. Si una falla, las demás siguen. Estado en state.plat.
+state.plat = { twitch: { plat: 'twitch', state: 'idle' }, kick: { plat: 'kick', state: 'idle' } };
+config.plataformas = config.plataformas || {};
+function avisarPlat() { broadcast({ t: 'plat', p: state.plat, guardadas: config.plataformas }, 'panel'); }
+const tw = new TwitchChat({
+  onMessage: addMessage, onDelete: borrarMensaje, log: apuntarError,
+  onStatus: s => { state.plat.twitch = s; avisarPlat(); console.log('[twitch]', s.state, s.error || s.title || ''); },
+});
+const kk = new KickChat({
+  dir: __dirname, onMessage: addMessage, onDelete: borrarMensaje, log: apuntarError,
+  onRaw: (kind, item) => fs.appendFile(path.join(__dirname, 'registro-eventos.jsonl'), JSON.stringify({ at: new Date().toISOString(), kind, item }) + '\n', () => {}),
+  onStatus: s => { state.plat.kick = s; avisarPlat(); console.log('[kick]', s.state, s.error || s.metodo || ''); },
+});
+const LECTORES = { twitch: tw, kick: kk };
+// ¿de qué plataforma es lo que han pegado?
+function plataformaDe(input) {
+  const s = String(input || '').trim();
+  if (/twitch\.tv\//i.test(s)) return 'twitch';
+  if (/kick\.com\//i.test(s)) return 'kick';
+  return 'yt';
+}
+function conectarPlat(plat, input) {
+  const L = LECTORES[plat]; if (!L) throw new Error('Esa plataforma aún no está disponible');
+  L.start(input);
+  config.plataformas[plat] = { canal: L.canal, activo: true }; saveConfig(); avisarPlat();
+}
+function desconectarPlat(plat) {
+  const L = LECTORES[plat]; if (!L) return;
+  L.stop(); if (config.plataformas[plat]) { config.plataformas[plat].activo = false; saveConfig(); }
+  avisarPlat();
+}
+
 async function connect(input) {
-  state.history = [];
+  const plat = plataformaDe(input);
+  if (plat !== 'yt') return conectarPlat(plat, input);   // Twitch/Kick no tocan el chat de YouTube
+  state.history = state.history.filter(m => m.plat && m.plat !== 'yt');   // se va solo lo de YouTube
   if (state.encuesta) { state.encuesta = null; avisarEncuesta(); }
-  broadcast({ t: 'clear', importantes: state.importantes.items });   // los Super Chats del directo se conservan
+  broadcast({ t: 'clear', history: state.history, importantes: state.importantes.items });   // los Super Chats del directo se conservan
   try { await yt.start(input); config.lastInput = input; saveConfig(); }
   catch (e) {
     state.status = { state: 'error', error: e.message, pista: e.pista || '' }; broadcast({ t: 'status', s: state.status });
@@ -379,6 +418,34 @@ function testMessage(type) {
 // ------------------------------------------------------------------ HTTP
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
+// ---- imagen o vídeo de las alertas (🎨 Opciones → Alertas automáticas)
+const MEDIA_MIME = { '.gif': 'image/gif', '.png': 'image/png', '.apng': 'image/apng', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
+const MEDIA_MAX = 20 * 1024 * 1024;   // 20 MB: una alerta no necesita más (y un GIF enorme carga mucho a OBS)
+function subirMedia(req, res, url) {
+  const tipo = url.searchParams.get('tipo') || 'todos', nombre = String(url.searchParams.get('nombre') || '');
+  const ext = path.extname(nombre).toLowerCase();
+  if (!MEDIA_MIME[ext]) { req.resume(); return json(res, 400, { error: 'Formato no admitido. Usa GIF, PNG, WebP, JPG, MP4 o WebM.' }); }
+  if (Number(req.headers['content-length']) > MEDIA_MAX) { req.resume(); return json(res, 413, { error: 'El archivo pasa de 20 MB. Usa uno más ligero (un vídeo MP4/WebM pesa mucho menos que un GIF).' }); }
+  const archivo = `${tipo.replace(/[^a-z]/g, '')}-${Date.now()}${ext}`, destino = path.join(alertas.carpetaMedia, archivo), tmp = destino + '.parte';
+  const out = fs.createWriteStream(tmp); let total = 0, roto = false;
+  req.on('data', d => { total += d.length; if (total > MEDIA_MAX && !roto) { roto = true; req.unpipe(out); out.destroy(); fs.rm(tmp, () => {}); json(res, 413, { error: 'El archivo pasa de 20 MB.' }); req.destroy(); } });
+  req.pipe(out);
+  out.on('finish', () => {
+    if (roto) return;
+    try {
+      // que sea de verdad una imagen o un vídeo (mira los primeros bytes, no solo el nombre)
+      const b = Buffer.alloc(16), fd = fs.openSync(tmp, 'r'); fs.readSync(fd, b, 0, 16, 0); fs.closeSync(fd);
+      const h = b.toString('latin1'), hex = b.toString('hex');
+      const ok = h.startsWith('GIF8') || hex.startsWith('89504e47') || hex.startsWith('ffd8ff') || (h.startsWith('RIFF') && h.slice(8, 12) === 'WEBP') || h.slice(4, 8) === 'ftyp' || hex.startsWith('1a45dfa3');
+      if (!ok || !total) { fs.rm(tmp, () => {}); return json(res, 400, { error: 'Ese archivo no parece una imagen ni un vídeo.' }); }
+      fs.renameSync(tmp, destino);
+      const video = ext === '.mp4' || ext === '.webm';
+      json(res, 200, { ok: true, alertas: alertas.ponerMedia(tipo, archivo, nombre, video, url.searchParams.get('seg')) });
+    } catch (e) { fs.rm(tmp, () => {}); fs.rm(destino, () => {}); json(res, 400, { error: e.message }); }
+  });
+  out.on('error', e => { if (!roto) json(res, 500, { error: e.message }); });
+}
+
 function readBody(req) {
   return new Promise(ok => { let b = ''; req.on('data', d => { b += d; if (b.length > 1e5) req.destroy(); }); req.on('end', () => { try { ok(JSON.parse(b || '{}')); } catch { ok({}); } }); });
 }
@@ -397,7 +464,7 @@ const server = http.createServer(async (req, res) => {
     // "que": qué página de OBS es (chat, destacado, musica), para contar las conectadas
     const que = ['chat', 'destacado', 'musica', 'encuesta', 'alertas'].includes(url.searchParams.get('que')) ? url.searchParams.get('que') : '';
     const c = { res, role, que }; clients.add(c);
-    send(res, { t: 'hello', app: { nombre: APP.nombre, marca: APP.marca, version: APP.version }, status: state.status, featured: state.featured, encuesta: state.encuesta, alerta: alertas.actual(), alertas: role === 'panel' ? alertas.estado() : undefined, history: role === 'panel' ? state.history : [], importantes: role === 'panel' ? state.importantes.items : [], salud: state.salud, update: state.update, obs: contarObs(), estilo: estilo(), disenos: disenos(), lastInput: role === 'panel' ? config.lastInput : undefined, music: musicState() });
+    send(res, { t: 'hello', app: { nombre: APP.nombre, marca: APP.marca, version: APP.version }, status: state.status, featured: state.featured, encuesta: state.encuesta, alerta: alertas.actual(), alertas: role === 'panel' ? alertas.estado() : undefined, history: role === 'panel' ? state.history : [], importantes: role === 'panel' ? state.importantes.items : [], salud: state.salud, update: state.update, obs: contarObs(), estilo: estilo(), disenos: disenos(), lastInput: role === 'panel' ? config.lastInput : undefined, plat: state.plat, guardadas: role === 'panel' ? config.plataformas : undefined, music: musicState() });
     if (que) avisarObs();
     req.on('close', () => { clients.delete(c); if (que) avisarObs(); });
     return;
@@ -441,11 +508,22 @@ const server = http.createServer(async (req, res) => {
   if (p.startsWith('/api/')) {
     if (req.method !== 'POST') return json(res, 405, { error: 'POST' });
     if (PASSWORD && req.headers['x-key'] !== PASSWORD) return json(res, 401, { error: 'Contraseña incorrecta' });
+    // imagen o vídeo de las alertas: llega el archivo tal cual (no JSON). ?tipo=todos|superchat|member|gift&nombre=…&seg=…
+    if (p === '/api/alerta-media') return subirMedia(req, res, url);
     const body = await readBody(req);
     try {
       switch (p) {
         case '/api/connect': await connect(body.input); return json(res, 200, { ok: true, status: state.status });
-        case '/api/disconnect': yt.stop(); state.status = { state: 'idle' }; state.salud = { nivel: 'ok', texto: '' }; broadcast({ t: 'salud', s: state.salud }, 'panel'); broadcast({ t: 'status', s: state.status }); return json(res, 200, { ok: true });
+        case '/api/plat': {   // { plat: 'twitch'|'kick', accion: 'conectar'|'desconectar', canal }
+          if (body.accion === 'desconectar') desconectarPlat(body.plat);
+          else conectarPlat(body.plat, body.canal || (config.plataformas[body.plat] || {}).canal);
+          return json(res, 200, { ok: true, plat: state.plat, guardadas: config.plataformas });
+        }
+        case '/api/kick-reparar': return json(res, 200, { ok: true, detalle: await kk.reparar() });
+        case '/api/kick-informe': return json(res, 200, { ok: true, texto: kk.informe() });
+        case '/api/disconnect':
+          if (body.plat && body.plat !== 'yt') { desconectarPlat(body.plat); return json(res, 200, { ok: true }); }
+          yt.stop(); state.status = { state: 'idle' }; state.salud = { nivel: 'ok', texto: '' }; broadcast({ t: 'salud', s: state.salud }, 'panel'); broadcast({ t: 'status', s: state.status }); return json(res, 200, { ok: true });
         case '/api/feature': {
           const m = buscarMensaje(body.id) || body.m;
           if (!m) return json(res, 404, { error: 'Mensaje no encontrado' });
@@ -500,6 +578,20 @@ const server = http.createServer(async (req, res) => {
         res.writeHead(200, { 'content-type': type, 'accept-ranges': 'bytes', 'content-length': st.size });
         fs.createReadStream(file).pipe(res);
       }
+    });
+  }
+
+  // ---- imagen o vídeo de las alertas (carpeta alertas-media; con rangos para que el vídeo vaya fluido)
+  if (p.startsWith('/alerta-media/')) {
+    const f = path.join(alertas.carpetaMedia, path.basename(decodeURIComponent(p)));
+    const tipo = MEDIA_MIME[path.extname(f).toLowerCase()];
+    if (!tipo) { res.writeHead(404); return res.end(); }
+    return fs.stat(f, (err, st) => {
+      if (err) { res.writeHead(404); return res.end(); }
+      const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
+      const start = m && m[1] ? Number(m[1]) : 0, end = m && m[2] ? Math.min(Number(m[2]), st.size - 1) : st.size - 1;
+      res.writeHead(m ? 206 : 200, { 'content-type': tipo, 'accept-ranges': 'bytes', 'content-length': end - start + 1, 'cache-control': 'no-cache', ...(m ? { 'content-range': `bytes ${start}-${end}/${st.size}` } : {}) });
+      fs.createReadStream(f, { start, end }).pipe(res);
     });
   }
 

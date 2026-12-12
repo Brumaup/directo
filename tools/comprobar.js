@@ -29,7 +29,7 @@ const post = (p, b) => fetch(BASE + '/api/' + p, { method: 'POST', headers: { 'c
 
   // piezas del panel que usa el código (si falta alguna, un botón deja de funcionar)
   const ph = await (await fetch(BASE + '/panel.html')).text();
-  const faltanIds = ['aCfg2', 'aAviso', 'aEj', 'aSet', 'go', 'stop', 'src', 'optsBtn', 'popLinks', 'popPan', 'panMus', 'aAuto', 'aSkip', 'u-chat', 'u-feat', 'u-ale', 'u-enc', 'u-mus', 'u-pan', 'obsInfo'].filter(id => !ph.includes(`id="${id}"`));
+  const faltanIds = ['aCfg2', 'aAviso', 'aEj', 'aSet', 'go', 'stop', 'src', 'optsBtn', 'popLinks', 'popPan', 'panMus', 'aAuto', 'aSkip', 'u-chat', 'u-feat', 'u-ale', 'u-enc', 'u-mus', 'u-pan', 'obsInfo', 'paid', 'list', 'ocultos', 'popPlat', 'platChips', 'vista', 'plc-twitch', 'plc-kick', 'plb-twitch', 'plb-kick', 'pls-twitch', 'pls-kick', 'kRep', 'kInf'].filter(id => !ph.includes(`id="${id}"`));
   check('Panel: están todos sus botones y ventanitas', !faltanIds.length, 'faltan: ' + faltanIds.join(', '));
 
   // estado de la música

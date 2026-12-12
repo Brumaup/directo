@@ -55,7 +55,7 @@
   .chip{background:var(--c);color:var(--k);font-weight:800;padding:0 calc(9px*var(--s));border-radius:calc(7px*var(--s));text-shadow:none;flex:none;white-space:nowrap}
   .t{font-weight:600;font-size:calc(1em*var(--dt,1))}
   .tag{display:none}   /* etiqueta del tipo: oculta en el diseño Clásico */
-  .emote{height:1.2em;vertical-align:-.25em}
+  .emote,.emoji{height:1.6em;width:auto;max-width:5em;vertical-align:-.35em}   /* en pantalla, algo más grandes que en el panel */
   .stk{height:calc(140px*var(--s));display:block}
 
   /* ---------- TARJETA DE DONACIÓN (Super Chat, sticker, miembros, regalos) ----------
@@ -87,6 +87,20 @@
   .fx i::before{content:'✦'} .fx i:nth-child(3n)::before{content:'★'} .fx i:nth-child(4n)::before{content:'✧'}
   @keyframes chispa{12%,55%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--x)*1px*var(--s)),calc(-50% + var(--y)*1px*var(--s))) rotate(var(--r)) scale(1)}}
   .quieto .fx{display:none} .quieto .don .dav{animation:none}
+
+  /* ---------- ALERTA CON IMAGEN O VÍDEO (🎨 Opciones → Alertas automáticas) ----------
+     El archivo arriba, entero y con su forma (lo transparente no se ve), y debajo la tarjeta con nombre, monto y mensaje.
+     --mm = tamaño máximo del archivo en px (a 1920 × 1080). */
+  .malerta{display:flex;flex-direction:column;align-items:center;gap:calc(14px*var(--s));max-width:100%}
+  .a-left .malerta{align-items:flex-start} .a-right .malerta{align-items:flex-end}
+  .mwrap{position:relative;line-height:0;animation:in .45s cubic-bezier(.2,1.3,.4,1) both}
+  .med{display:block;max-width:calc(var(--mm,360)*1px*var(--s));max-height:calc(var(--mm,360)*1px*var(--s));width:auto;height:auto;object-fit:contain;
+    filter:drop-shadow(0 calc(6px*var(--s)) calc(18px*var(--s)) rgba(0,0,0,.45))}
+  video.med{width:calc(var(--mm,360)*1px*var(--s))}
+  .malerta .card.don{text-align:center} .a-left .malerta .card.don{text-align:left} .a-right .malerta .card.don{text-align:right}
+  .malerta .don .who{justify-content:center} .a-left .malerta .don .who{justify-content:flex-start} .a-right .malerta .don .who{justify-content:flex-end}
+  .malerta.out > *{animation:out .35s ease-in forwards}
+  .quieto .mwrap{animation:none}
 </style>
 <link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
 </head>
@@ -148,9 +162,17 @@
   const colorDe = n => { let h = 0; for (const ch of String(n || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return 'c' + (h % 5); };
   function etiqueta(m){
     const r = m.roles || [], meses = m.memberMonths ? ` // ${m.memberMonths} ${m.memberMonths === 1 ? 'MES' : 'MESES'}` : '';
+    const PT = { twitch: ' · TWITCH', kick: ' · KICK' }[m.plat] || '';
+    if (PT) {   // Twitch / Kick: sus propios nombres
+      if (m.type === 'superchat') return (m.plat === 'twitch' ? '★ BITS' : '★ KICKS') + PT;
+      if (m.type === 'member') return '★ NUEVA SUB' + PT;
+      if (m.type === 'milestone') return '★ SUB' + meses + PT;
+      if (m.type === 'gift') return '🎁 SUBS REGALADAS' + PT;
+      if (m.raid) return '🚀 RAID' + PT;
+    }
     if (m.type === 'superchat') return '★ SUPER CHAT';
     if (m.type === 'sticker') return '★ SUPER STICKER';
-    if (m.type === 'member') return '★ NUEVO MIEMBRO';
+    if (m.type === 'member') return m.grupo ? '★ ' + m.grupo + ' NUEVOS MIEMBROS' : '★ NUEVO MIEMBRO';
     if (m.type === 'milestone') return '★ MIEMBRO' + meses;
     if (m.type === 'gift' || m.type === 'regaloyt') return '🎁 REGALO';
     if (r.includes('owner')) return 'DIRECTO';
@@ -158,7 +180,7 @@
     if (r.includes('member')) return '★ MIEMBRO' + meses;
     return 'MENSAJE';
   }
-  function show(m){
+  function show(m, media){
     hide(true);
     const r = m.roles || [];
     const el = document.createElement('div');
@@ -172,13 +194,40 @@
       el.style.setProperty('--c', c); el.style.setProperty('--k', k);
       chip = `<span class="chip">${esc(m.label || '')}</span>`;
       text = m.type === 'sticker' ? (m.sticker ? `<img class="stk" src="${esc(m.sticker)}" alt="">` : 'Super Sticker') : body(m);
-    } else if (m.type === 'gift') { text = `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`; chip = `<span class="chip">🎁 ×${m.count || 1}</span>`; }
-    else if (m.type === 'member') text = '★ ¡nuevo miembro del canal!';
-    else if (m.type === 'regaloyt') text = `🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? `<br><img class="stk" src="${esc(m.sticker)}" alt="">` : ''}`;
+    } else if (m.type === 'gift' && m.plat && m.plat !== 'yt') { text = '🎁 ' + esc(m.title || ''); chip = `<span class="chip">🎁 ×${m.count || 1}</span>`; }
+    else if (m.type === 'gift') { text = `🎁 ha regalado ${m.count || 1} ${(m.count||1) > 1 ? 'membresías' : 'membresía'}`; chip = `<span class="chip">🎁 ×${m.count || 1}</span>`; }
+    else if (m.type === 'member' && m.plat && m.plat !== 'yt' && !m.grupo) text = '★ ' + esc(m.title || '¡nueva suscripción!');
+    else if (m.type === 'member') text = m.grupo ? '★ ¡' + m.grupo + ' nuevos miembros del canal!' : '★ ¡nuevo miembro del canal!';
+    else if (m.type === 'regaloyt') text = `${m.raid ? '🚀' : '🎁'} ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? `<br><img class="stk" src="${esc(m.sticker)}" alt="">` : ''}`;
     else if (m.type === 'milestone') { text = `★ ${esc(m.title || '')}${body(m) ? '<br>' + body(m) : ''}`; if (m.memberMonths) chip = `<span class="chip">★ ${m.memberMonths} ${m.memberMonths === 1 ? 'mes' : 'meses'}</span>`; }
     else text = body(m);
 
     const esDon = DON !== 'no' && TIPOS_DON.includes(m.type);
+    if (media && media.url) {
+      // con imagen o vídeo: la tarjeta va sin foto (el archivo ocupa su lugar), centrada debajo
+      if (COLOR_EV[m.type]) { el.style.setProperty('--c', COLOR_EV[m.type][0]); el.style.setProperty('--k', COLOR_EV[m.type][1]); }
+      el.classList.add('don', 'sinfoto');
+      el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="dbody"><div class="who"><span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div></div>`;
+      const w = document.createElement('div'); w.className = 'malerta';
+      document.documentElement.style.setProperty('--mm', Number(media.tam) || 360);
+      const mw = document.createElement('div'); mw.className = 'mwrap';
+      let med;
+      if (media.video) {
+        med = document.createElement('video'); med.className = 'med'; med.src = media.url;
+        med.autoplay = true; med.playsInline = true; med.muted = !media.sonido;
+        med.loop = !media.sonido && media.hasta !== 'video';            // en silencio y más corto que la alerta: se repite
+        med.volume = Math.max(0, Math.min(1, Number(media.volumen ?? .9)));
+        med.play().catch(() => { med.muted = true; med.play().catch(() => {}); });
+      } else { med = document.createElement('img'); med.className = 'med'; med.src = media.url; med.alt = ''; }
+      med.onerror = () => mw.remove();                                    // si el archivo falla, queda la tarjeta sola
+      mw.appendChild(med);
+      if (DON === 'si') { mw.insertAdjacentHTML('beforeend', chispas(12, 200)); setTimeout(() => { const fx = mw.querySelector('.fx'); if (fx) fx.remove(); }, 2400); }
+      w.appendChild(mw); w.appendChild(el);
+      w.dataset.id = m.id || '';
+      stage.appendChild(w); current = w;
+      if (AUTO > 0) timer = setTimeout(() => hide(), AUTO * 1000);
+      return;
+    }
     if (esDon) {
       if (COLOR_EV[m.type]) { el.style.setProperty('--c', COLOR_EV[m.type][0]); el.style.setProperty('--k', COLOR_EV[m.type][1]); }
       el.classList.add('don');
@@ -237,7 +286,9 @@
     callar();
     const vol = Math.max(0, Math.min(1, Number(a.volumen ?? .9)));
     if (a.sonido !== false) ding(vol);
-    if (a.audio) vozT = setTimeout(() => { voz = new Audio(a.audio); voz.volume = vol; voz.play().catch(() => {}); }, a.sonido !== false ? 700 : 0);
+    // con vídeo con sonido, la voz espera a que acabe el vídeo (vozTras, en segundos)
+    const espera = a.vozTras ? a.vozTras * 1000 + 300 : a.sonido !== false ? 700 : 0;
+    if (a.audio) vozT = setTimeout(() => { voz = new Audio(a.audio); voz.volume = vol; voz.play().catch(() => {}); }, espera);
   }
   function callar(){ clearTimeout(vozT); if (voz) { voz.pause(); voz = null; } }
 
@@ -248,7 +299,11 @@
       {type:'gift', name:'KevinTV', count:10},
       {type:'member', name:'Sofi.mp4'},
     ];
-    let i = 0; show(S[0]); setInterval(() => show(S[++i % S.length]), 5000);
+    // vista previa de las alertas: el panel le pasa la imagen o vídeo elegido (postMessage) para verlo aquí
+    let i = 0, DMEDIA = null;
+    const demo = () => show(S[i % S.length], ALERTAS && S[i % S.length].type !== 'chat' ? DMEDIA : null);
+    demo(); setInterval(() => { i++; demo(); }, 5000);
+    window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.t === 'mediaDemo') { DMEDIA = e.data.media; demo(); } });
   }
   if (location.protocol.startsWith('http')) {
     // la vista previa (demo) solo escucha las opciones y no cuenta como fuente de OBS
@@ -259,9 +314,10 @@
       if (d.t === 'estilo' || d.t === 'hello') aplicarEstilo(d.e || d.estilo);
       if (DEMO) return;
       if (ALERTAS) {
-        if (d.t === 'alerta') { show(d.a.m); current.classList.add('alerta'); sonar(d.a); }
+        const conVol = a => a.media ? { ...a.media, volumen: a.volumen } : null;
+        if (d.t === 'alerta') { show(d.a.m, conVol(d.a)); current.classList.add('alerta'); sonar(d.a); }
         else if (d.t === 'alertaFin') { callar(); hide(); }
-        else if (d.t === 'hello') { if (d.alerta) { if (!current || current.dataset.id !== d.alerta.id) { show(d.alerta.m); current.classList.add('alerta'); } } else hide(true); }
+        else if (d.t === 'hello') { if (d.alerta) { if (!current || current.dataset.id !== d.alerta.id) { show(d.alerta.m, conVol(d.alerta)); current.classList.add('alerta'); } } else hide(true); }
         return;
       }
       if (d.t === 'feature') show(d.m);

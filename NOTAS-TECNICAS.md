@@ -45,13 +45,16 @@
   - la caja negra de `server.js`.
 ## Cómo encaja todo
 ```
-YouTube ──(youtube.js)──> server.js ──(SSE /events)──> panel.html      (tú)
+YouTube ──(youtube.js)──┐
+Twitch  ──(twitch.js)───┼─> server.js ──(SSE /events)──> panel.html      (tú)
+Kick    ──(kick.js)─────┘     │  (todo mezclado; cada mensaje lleva m.plat = yt/twitch/kick)
                               │                    ├─> chat.html       (OBS, chat flotante)
                               │                    ├─> destacado.html  (OBS, mensaje en grande)
                               │                    ├─> alertas.html    (OBS = destacado.html en modo ALERTAS, con voz)
                               │                    ├─> encuesta.html   (OBS, encuesta de YouTube)
                               │                    └─> musica.html     (OBS, reproductor invisible)
                               ├── alertas.js ──> tools/voz.ps1 (voz de Windows, solo abierta con ⚡ Automático)
+│                  └── alertas-media/ (GIF/imagen/vídeo de las alertas; PRIVADA, nunca se publica)
                               └── config.json (perfiles de música, carpeta, último enlace)
 Botones físicos ──(GET /boton/...)──> server.js
 Panel ──(POST /api/...)──> server.js
@@ -60,12 +63,14 @@ Panel ──(POST /api/...)──> server.js
 | Archivo | Qué hace | Si lo tocas, revisa también |
 |---|---|---|
 | `youtube.js` | Lee el chat. **Sección 1 "AJUSTES DE YOUTUBE"**: lo único que suele cambiar YouTube. `analyze()` convierte cada mensaje al formato de la app. | Los 3 overlays y el panel si cambias el **formato de salida**. `tests/muestras`. |
+| `twitch.js` | Lee el chat de Twitch con el IRC oficial y anónimo (`justinfan`). Bits → superchat (`usd` ≈ bits/100), sub/resub/regalos → member/milestone/gift, raid → regaloyt con `raid: true`. Se reconecta solo. | Formato de salida = el de youtube.js. |
+| `kick.js` + `kick-receta.json` | Lee el chat de Kick como invitado: canal (kick.com/api/v2) → qué sistema usar (web.kick.com realtime) → credencial de invitado (caduca ~45 min, se renueva sola) → Centrifugo; si falla, la **reserva** de la receta (Centrifugo fijo y luego Pusher). **Todas las direcciones y nombres de eventos están en la receta** (solo datos). «Reparar Kick» descarga la receta de GitHub (`main/kick-receta.json`) y reconecta; «Copiar informe» da los pasos ✔/✘. Los eventos especiales nuevos se guardan en `registro-eventos.jsonl` (`kick-<Evento>`) para ajustarlos. | Si Kick cambia una dirección: editar `kick-receta.json`, subirla a GitHub, pulsar Reparar. |
 | `server.js` | Estado, eventos en vivo, API del panel, música (espacios, perfiles, carpeta), botones físicos, mensajes de prueba. | `panel.html` (usa las mismas acciones `/api/music`), `musica.html` (usa `out`). |
-| `public/panel.html` | Panel. Barra de arriba: marca + pestañas **🎨 Opciones · 🔗 Enlaces OBS · 🧩 Paneles** (a la derecha: contador OBS, letra, Apagar). Zona CHAT (azul) con Probar/Diagnóstico y caja de alertas `#aBox`; zona MÚSICA (ámbar, se puede ocultar: `body.sinmusica`). Conectar/Desconectar con `botonesConexion()`. | `comprobar.js` revisa que existan sus `id`. |
+| `public/panel.html` | Panel. Barra de arriba: marca + pestañas **Plataformas** (conectar YouTube/Twitch/Kick: `#src`/`#go`/`#stop` viven aquí) **· Opciones · Enlaces OBS · Paneles** (a la derecha: contador OBS, letra, Apagar). Zona CHAT (azul) con Probar/Diagnóstico y caja de alertas `#aBox`; zona MÚSICA (ámbar, se puede ocultar: `body.sinmusica`). Conectar/Desconectar con `botonesConexion()`. | `comprobar.js` revisa que existan sus `id`. |
 | `public/chat.html` | Chat flotante para OBS. Parámetros por URL en el LEEME. | — |
 | `public/destacado.html` | Mensaje destacado para OBS. Servida también como `/alertas.html` (modo ALERTAS: escucha `alerta`/`alertaFin`, «ding» con WebAudio y voz). | `public/disenos/*.css` (usan sus clases). |
 | `public/encuesta.html` | Encuesta de YouTube para OBS (opcional). Usa el diseño y `--dn`/`--dt` del destacado. | `state.encuesta` del servidor; clases `.card`/`.tag`/`.t`/`.c0-4` de los diseños. |
-| `alertas.js` | Alertas automáticas: cola, texto que se lee y voz. Abre `tools/voz.ps1` **solo** con Automático activado (o al pedir las voces) y lo cierra al desactivarlo, tras 10 min sin alertas o al minuto si solo se abrió Ajustes. Lista de voces guardada en `config.vocesWindows`. Ajustes en `config.alertas`. Audio temporal en `voz-tmp/`. | `server.js` (`addMessage` → `alertas.nuevoMensaje`), modo ALERTAS de `destacado.html`, caja `#aBox` del panel. |
+| `alertas.js` | Alertas automáticas: cola, texto que se lee y voz. Abre `tools/voz.ps1` **solo** con Automático activado (o al pedir las voces) y lo cierra al desactivarlo, tras 10 min sin alertas o al minuto si solo se abrió Ajustes. Lista de voces guardada en `config.vocesWindows`. Ajustes en `config.alertas`. Audio temporal en `voz-tmp/`. Imagen o vídeo por tipo en `config.alertas.media` (`mediaDe` elige el del tipo o el de «todos»); los archivos en `alertas-media/` los sube `server.js` → `subirMedia` (`/api/alerta-media`, antes de `readBody`) y se sirven en `/alerta-media/…`. | `server.js` (`addMessage` → `alertas.nuevoMensaje`), modo ALERTAS de `destacado.html`, caja `#aBox` del panel. |
 | `tools/voz.ps1` | Voz de Windows (WinRT OneCore: Pablo/Laura/Helena). Protocolo por líneas: `voces` y `decir<TAB>voz<TAB>base64<TAB>ruta`. | `alertas.js` |
 | `public/disenos/` | Un `.css` por diseño, con la cabecera `nombre:` y `para:`. Guía en su `LEEME.md`. | Las clases `.nm`/`.tag`/`.c0-4` de chat y destacado. |
 | `public/musica.html` | Reproductor invisible para OBS: 2 reproductores con fundido cruzado. Volumen = `out` (general × volumen del espacio), con curva v². | `server.js` → `musicState()` |

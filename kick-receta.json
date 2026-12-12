@@ -1,0 +1,49 @@
+{
+  "_nota": "Receta de Kick: SOLO datos (direcciones y nombres). Si Kick cambia algo, se edita aquí, se sube a GitHub y cada uno pulsa «Reparar Kick».",
+  "version": 1,
+  "canal": "https://kick.com/api/v2/channels/{canal}",
+  "conexion": "https://web.kick.com/api/v1/realtime/channels/{idCanal}/chat/connection",
+  "credencial": "https://web.kick.com/api/v1/realtime/auth/connection",
+  "salas": [
+    "chatrooms.{idSala}.v2",
+    "channel.{idCanal}"
+  ],
+  "reserva": [
+    {
+      "provider": "centrifugo",
+      "url": "wss://realtime.us-east-1.platform.kick.com/connection/websocket"
+    },
+    {
+      "provider": "pusher",
+      "appKey": "32cbd69e4b950bf97679",
+      "cluster": "us2"
+    }
+  ],
+  "eventos": {
+    "mensaje": [
+      "ChatMessageEvent"
+    ],
+    "borrado": [
+      "MessageDeletedEvent"
+    ],
+    "sub": [
+      "SubscriptionEvent",
+      "ChannelSubscriptionEvent"
+    ],
+    "regalo": [
+      "GiftedSubscriptionsEvent",
+      "LuckyUsersWhoGotGiftSubscriptionsEvent"
+    ],
+    "kicks": [
+      "KicksGifted",
+      "GiftedKicksEvent"
+    ],
+    "host": [
+      "StreamHostEvent",
+      "StreamHostedEvent"
+    ]
+  },
+  "kicksPorDolar": 100,
+  "urlEmote": "https://files.kick.com/emotes/{id}/fullsize",
+  "remota": "https://raw.githubusercontent.com/Brumaup/directo/main/kick-receta.json"
+}

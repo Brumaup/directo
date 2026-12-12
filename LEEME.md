@@ -21,7 +21,7 @@ Hace falta Node.js instalado (https://nodejs.org). Si algo falla al arrancar, mi
    - Chat: `http://localhost:3000/chat.html`, a 450 x 900.
    - Destacado: `http://localhost:3000/destacado.html`, a 1920 x 1080.
    - Encuesta (opcional): `http://localhost:3000/encuesta.html`, a 1920 x 1080. Sale sola cuando hay una encuesta en el chat de YouTube.
-   - Alertas automáticas (opcional): `http://localhost:3000/alertas.html`, a 1920 x 1080. Marca **«Controlar audio mediante OBS»** para oír la voz. Se activan con **⚡ Automático** en el panel.
+   - Alertas automáticas (opcional): `http://localhost:3000/alertas.html`, a 1920 x 1080. Marca **«Controlar audio mediante OBS»** para oír la voz. Se activan con **⚡ Automático** en el panel. Puedes ponerles tu propio **GIF, imagen o vídeo corto** en *Opciones → Alertas automáticas → Imagen o vídeo de la alerta* (uno para todas, o uno distinto para Super Chats, miembros y regalos; 20 MB como mucho).
 3. Panel dentro de OBS: ve a *Docks → Paneles de navegador personalizados*, ponle de nombre "Chat" y de URL `http://localhost:3000/`. Incluye también la barra de música.
 4. Arriba tienes las pestañas **🎨 Opciones** (aspecto en OBS), **🔗 Enlaces OBS** (los enlaces para copiar) y **🧩 Paneles** (mostrar u ocultar la música).
 5. En el panel, haz clic en cualquier mensaje para sacarlo en grande. Para quitarlo, usa **Quitar de pantalla** o pulsa `Esc`.

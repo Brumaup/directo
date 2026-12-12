@@ -48,7 +48,7 @@
 
   .n{font-weight:800;margin-right:calc(6px*var(--s))}
   .av{width:1.3em;height:1.3em;border-radius:50%;vertical-align:-.3em;margin-right:calc(6px*var(--s));object-fit:cover}
-  .emote{height:1.3em;vertical-align:-.3em}
+  .emote,.emoji{height:1.3em;width:auto;max-width:4em;vertical-align:-.3em}
   .t{font-weight:500}
 
   /* roles */
@@ -84,6 +84,9 @@
   .fx i::before{content:'✦'} .fx i:nth-child(3n)::before{content:'★'} .fx i:nth-child(4n)::before{content:'✧'}
   @keyframes chispa{12%,55%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--x)*1px*var(--s)),calc(-50% + var(--y)*1px*var(--s))) rotate(var(--r)) scale(1)}}
   body.quieto .fx{display:none}
+  .pf{display:none;width:1em;height:1em;vertical-align:-.12em;margin-right:.3em;background:center/contain no-repeat;flex:none}
+  body.multi .pf{display:inline-block}
+  .pf-yt{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='4' width='22' height='16' rx='5' fill='%23ff0033'/><path d='M10 8.5v7l6-3.5z' fill='white'/></svg>")} .pf-twitch{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 2 2.5 6v14H7v3h3l3-3h4l5-5V2z' fill='%239146ff'/><path d='M19.5 13.5 17 16h-4.5l-3 3v-3H6V4h13.5z' fill='white'/><path d='M11 7h2v5h-2zM15.5 7h2v5h-2z' fill='%239146ff'/></svg>")} .pf-kick{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%2353fc18'/><path d='M6 5h4v4h2V7h2V5h4v6h-2v2h2v6h-4v-2h-2v-2h-2v4H6z' fill='%23000'/></svg>")}
 </style>
 <link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
 </head>
@@ -161,7 +164,8 @@
     el.className = 'm ' + colorDe(m.name) + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
     const av = cfg.avatar && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
     const icon = r.includes('owner') ? '<span class="ic">👑</span>' : r.includes('mod') ? '<span class="ic">🔧</span>' : r.includes('member') ? '<span class="ic">★</span>' : '';
-    const name = `${av}<span class="nm">${icon}<span class="n">${esc(corto(m.name))}</span></span>`;   // .nm = bloque del nombre (los diseños lo usan como etiqueta)
+    if (m.plat && m.plat !== 'yt') document.body.classList.add('multi');
+    const name = `${av}<span class="nm"><i class="pf pf-${m.plat || 'yt'}"></i>${icon}<span class="n">${esc(corto(m.name))}</span></span>`;   // .nm = bloque del nombre (los diseños lo usan como etiqueta)
     let life = cfg.fade;
 
     if (isPaid(m)) {

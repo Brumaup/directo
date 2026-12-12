@@ -9,8 +9,99 @@ Estado:
 
 ---
 
-## Pendiente de publicar (irá en la 0.1.3) 🟡
-- (nada todavía)
+## 0.1.3 (12-12) · «All Update» + alertas con imagen o vídeo ✅ publicado
+
+### 12-12 · Alertas automáticas con GIF, imagen o vídeo  [063]
+- **Qué se hizo:** en **Opciones → Alertas automáticas**, apartado «Imagen o vídeo de la alerta». Se elige un archivo para **Todas las alertas** y, si se quiere, uno propio para **Super Chats y stickers**, **Miembros y aniversarios** y **Regalos** (si un tipo no tiene, usa el de «Todas»; sin ninguno, la alerta sale como antes).
+  - Sale **el archivo arriba, entero y con su forma** (lo transparente no se ve: un PNG/WebP/WebM/GIF redondo sale redondo) y **debajo la tarjeta** con nombre, monto y mensaje, con el diseño elegido y las estrellitas.
+  - Formatos: GIF, PNG, WebP, JPG, MP4, WebM. **Máximo 20 MB.** Aviso si un GIF pasa de 5 MB (un vídeo pesa mucho menos).
+  - **Tamaño** (120–800 px), **duración** («los segundos de En pantalla» o «lo que dure el vídeo», máx. 30 s) y **sonido del vídeo** (si está marcado, la voz espera a que acabe el vídeo; si no, el vídeo va en silencio y en bucle).
+  - La vista previa de Opciones enseña el archivo (el de Super Chats, o el de Todas).
+- **Dónde:** `alertas.js` (`media`, `mediaDe`, `ponerMedia`, duración y `vozTras`), `server.js` (`subirMedia`: `/api/alerta-media`; `/alerta-media/…` con rangos), `destacado.html` (modo alertas: `.malerta`, `.mwrap`, `.med`), `panel.html` (`#aMed`, `pintarMedia`, `medDemo`).
+- **Seguridad:** el servidor mira los primeros bytes (no solo el nombre) y rechaza lo que no sea imagen o vídeo; solo sirve archivos de su carpeta. Los archivos se guardan en **`alertas-media/`**, que es **privada**: el empaquetador se niega a incluirla y está en `.gitignore`.
+- **No tocar:** el orden en `server.js` (la subida va **antes** de `readBody`, porque no es JSON) y `PROHIBIDO` en `tools/empaquetar.js`.
+- **Probado (copia aparte):** PNG redondo, GIF redondo, WebM transparente y MP4 con sonido. Cada tipo usa el suyo y, si no, el de Todas; «lo que dure el vídeo» → 4 s; con sonido del vídeo, la voz entra a los 4 s y la alerta dura 9 s. Rechazados: un texto con nombre `.gif`, un `.exe`, uno de 21 MB y un intento de leer `config.json`. Subida desde el panel con medida del vídeo. Comprobación 31/31, pruebas 12/12.
+- Además: `.gitignore` tenía dos líneas pegadas (`dist/importantes.json`); corregido.
+
+### 12-12 · All Update, parte 1: chat de Twitch junto al de YouTube  [048]
+- **Qué se hizo:** lector nuevo `twitch.js` (chat oficial y público de Twitch, anónimo, sin cuenta ni claves). Todo sale **mezclado** en un solo chat y una sola columna de Super Chats y eventos, con un **icono de plataforma** (solo aparece cuando usas más de una).
+  - Bits → Super Chat («500 bits», color según la cantidad) · sub → miembro · resub → aniversario · subs regaladas → regalo · raid → evento 🚀.
+  - En la barra de arriba: pegas un enlace de **twitch.tv** y sale como etiqueta «Twitch · canal ●  ✕» junto al estado de YouTube (la barra no crece). Clic en la etiqueta = ver solo ese chat; ✕ = desconectar.
+  - Pestaña nueva **Plataformas** (arriba): YouTube, Twitch y Kick con su canal guardado, estado y Conectar/Desconectar, y «Conectar todas».
+  - OBS: destacado y alertas dicen «★ BITS · TWITCH», «★ NUEVA SUB · TWITCH», «🚀 RAID · TWITCH»; el chat flotante muestra el icono. La voz: «Paula donó 500 bits en Twitch».
+  - Automático y modo ráfaga: los bits cuentan como dólares aproximados (100 bits ≈ 1 US$) solo para ordenar y para el mínimo.
+  - Arreglo de paso: al recargar el panel ya conectado, el botón decía «Cambiar» en vez de «✓ Conectado».
+- **No tocar:** cada plataforma tiene su lector en su archivo; si una falla, las demás siguen. Conectar un enlace de Twitch/Kick **no** borra el chat de YouTube (`connect()` en server.js lo separa). `m.plat` = yt / twitch / kick (si falta, es yt).
+- **Probado (copia aparte):** Kai Cenat (Twitch) + La Mansión VIP (YouTube) a la vez: 313 + 122 mensajes en 30 s, sin mezclar ni perder; retraso de Twitch ~0,02 s. Filtro por plataforma, pestaña Plataformas, bits destacados con tarjeta de donación. Comprobación 27/27, lector 12/12.
+
+### 12-12 · Botones de Twitch y Kick como los de YouTube · arrastrar sin seleccionar texto  [060]
+- **Botones:** Twitch y Kick tienen ya **Conectar** y **Desconectar** por separado, como YouTube. El primero pasa por «Conectando…» y «✓ Conectado» (apagado); si escribes otro canal se enciende como «Cambiar». Reconoce el mismo canal aunque pegues el enlace del chat emergente.
+- **Arrastre en Opciones:** al pulsar el punto, el navegador empezaba a **seleccionar el texto y las imágenes** de la vista previa. Brave abría su menú («Buscar, Copiar…») y en el siguiente intento arrastraba la selección en vez del punto. Ahora `pointerdown` hace `preventDefault`, la vista previa no se puede seleccionar y, mientras arrastras, nada se selecciona (`body.arrastrando`). Lo mismo en el separador entre chat y música.
+- **Seguía pasando [061]:** el panel se abre en **Edge**, y la vista previa es otra página incrustada (iframe) cuyo texto aún se podía seleccionar (salía el menú de Edge). Ahora el iframe tiene `pointer-events:none` (solo se mira; el ratón va al punto), se le inyecta `user-select:none` al cargar (`sinSeleccion`), y el mapa también bloquea `mousedown`, `dblclick` y el menú contextual. Probado: triple clic sobre el texto y arrastre en diagonal → nada seleccionado ni en el panel ni dentro de la vista previa.
+- **No tocar:** el `e.preventDefault()` de `m.onpointerdown` (mapa de posición) y de `split` (separador), y el `pointer-events:none` de `#opts .prev iframe`.
+- **Probado (copia aparte):** Kick conectado → «✓ Conectado» apagado y Desconectar activo; otro canal → «Cambiar»; enlace del chat emergente del mismo canal → «✓ Conectado»; Desconectar funciona. Dos arrastres reales seguidos con el ratón en Destacado (se guardó abajo-derecha) y en Alertas: sin texto seleccionado. Comprobación 27/27; ahora vigila también los botones nuevos.
+
+### 12-12 · Emotes de Twitch y Kick enormes  [059]
+- **Qué pasaba:** `twitch.js` y `kick.js` marcaban sus emotes con la clase `emoji`, pero el panel y OBS solo encogen `emote` (la de YouTube). Salían a su tamaño real: los de Kick, enormes.
+- **Qué se hizo:** los dos lectores usan ya `emote`, y las páginas encogen también `emoji` (los mensajes que ya habían llegado). **Panel y chat flotante:** al alto de la letra. **Destacado y alertas:** 1,6 veces la letra, para que se vean bien en pantalla. Twitch pide el emote al doble de resolución para que no se vea borroso.
+- **No tocar:** todo emote de cualquier lector lleva `class="emote"`.
+- **Probado (copia aparte):** Kick + Twitch: en el panel todos a 21 px (eran de 28 a 70 px); un mensaje de Kick destacado, emote de 54 px con letra de 34 px.
+
+### 12-12 · La columna de Super Chats y eventos también sigue la plataforma elegida  [057]
+- **Qué se hizo:** al pulsar una plataforma, la columna muestra solo sus Super Chats, miembros y regalos. Arriba sale un aviso «Solo YouTube · 18 de otras plataformas ocultos · ver todas»; al pulsarlo se vuelve a «Todas».
+- **No tocar:** es **solo lo que se ve en el panel** (CSS con `#paid[data-solo]` y `data-plat` en cada tarjeta). No se borra nada, y **Automático y OBS siguen sacando las donaciones de todas las plataformas**.
+- Al escribirlo se perdió por error la línea `<div id="paid">` y la comprobación no lo vio. Arreglado, y **`comprobar.js` vigila ahora también** `paid`, `list`, `ocultos`, `popPlat`, `platChips`, `vista`, los campos de Twitch/Kick y los botones de Kick.
+- **Probado (copia aparte):** YouTube + Twitch + Kick: con YouTube o Kick se ocultan los 18 eventos de Twitch y sale el aviso; con Twitch se ven los suyos; el aviso vuelve a Todas. Comprobación 27/27.
+
+### 12-12 · Ver el chat de una sola plataforma o el combinado  [054]
+- **Qué se hizo:** debajo de «Chat», una etiqueta por plataforma conectada (YouTube incluida, con el **nombre del canal**) y, si hay más de una, **«Todas»**.
+  - **Clic en una** = solo el chat de esa: queda marcada en azul, las demás se apagan, y la línea de debajo dice «**Viendo solo Kick** · canal · En directo · título del directo» con un botón **Ver todas**.
+  - **Otro clic en la misma, «Todas» o «Ver todas»** = chat combinado (línea morada «**Chat combinado** · canal + canal + canal»).
+  - **Super Chats y eventos siempre combinados**, mires lo que mires.
+  - Título del directo en las tres: YouTube; Kick y Twitch lo vuelven a mirar cada 3 min. En Twitch se pregunta como su web (consulta pública `gql.twitch.tv`, sin cuenta) [055]; si falla, solo no sale el título.
+  - Si se desconecta la plataforma que estabas mirando, vuelve sola al combinado.
+- **No tocar:** `#st`/`#stt` siguen existiendo (ocultos) porque guardan el estado de YouTube; `soloPlat` solo filtra la lista del chat, nunca la columna de eventos.
+- **Probado (copia aparte):** YouTube + Twitch + Kick: cada clic deja solo esa plataforma en el chat y la columna de eventos sigue con todas; «Todas» y el segundo clic vuelven al combinado. Comprobación 27/27.
+
+### 12-12 · Conectar todo desde «Plataformas»  [052]
+- **Qué se hizo:** el enlace de YouTube (`#src`, Conectar, Desconectar) pasó de la cabecera del chat a la pestaña **Plataformas**, junto a Twitch y Kick. **Plataformas** es ahora la primera pestaña de arriba. La cabecera del chat queda en una línea: estado de cada plataforma + botón «Plataformas».
+  - Cada plataforma conectada muestra debajo **«Canal: …»** (YouTube, el nombre del canal; Twitch/Kick, el canal).
+  - Quitado «(centrifugo)» del estado de Kick: es el nombre técnico del sistema de Kick y no le sirve al usuario (sigue en «Copiar informe»).
+  - Los enlaces de chat emergente valen tal cual (kick.com/popout/canal/chat, twitch.tv/popout/canal/chat, y el del panel de creador de Twitch, arreglado en [050]).
+  - Arreglada una regla de estilo rota de la ventana Plataformas (botón «Conectar todas»).
+- **No tocar:** los `id` `src`, `go`, `stop`, `st`, `stt` siguen existiendo (ahora dentro de `#popPlat`); `comprobar.js` los revisa.
+- **Probado (copia aparte):** YouTube + Kick (con enlace emergente); comprobación 27/27.
+
+### 12-12 · All Update, parte 2: chat de Kick, con receta y «Reparar Kick»  [049]
+- **Qué se hizo:** lector nuevo `kick.js`. Lee como **invitado**, igual que kick.com: pregunta a Kick qué sistema usar (hoy **Centrifugo**; la vía antigua, Pusher, ya no funciona), pide la credencial de invitado (caduca ~45 min y **se renueva sola**) y escucha la sala de chat.
+  - Kicks → Super Chat («100 Kicks», 100 Kicks ≈ 1 US$) · sub → miembro/aniversario · subs regaladas → regalo · host → raid 🚀. Emotes de Kick con imagen.
+  - **Receta** `kick-receta.json`: todas las direcciones y nombres de eventos, **solo datos**. Si Kick no contesta qué sistema usar, se prueba la **reserva** de la receta.
+  - Pestaña Plataformas: **Reparar Kick** (descarga la receta de GitHub y reconecta) y **Copiar informe** (pasos ✔/✘ para mandar si algo falla).
+- **No tocar:** las direcciones de Kick se cambian en `kick-receta.json`, no en el código. La receta de GitHub está en `main/kick-receta.json` (se sube al publicar).
+- **Probado (copia aparte):** YouTube + Twitch + Kick a la vez: 121 + 410 + 122 mensajes en 30 s. Kick: retraso ~0,5 s, emotes bien; con la dirección de «qué sistema usar» rota, conecta igual por la reserva; canal inexistente → «no existe el canal». Reparar e informe funcionan. Comprobación 27/27, lector 12/12.
+- **Falta ver en directo real:** el formato exacto de subs, regalos y Kicks de Kick (aún no llegó ninguno en las pruebas). El primero que llegue queda apuntado en `registro-eventos.jsonl` para ajustarlo.
+
+### 12-12 · Modo ráfaga y mínimo para que salga un Super Chat  [046]
+- **Pedido:** con chats rápidos el Automático se atasca; poner las mejoras como una **opción** en Opciones → Super Chats y eventos.
+- **Antes se midió** (21 min de «LA MANSIÓN VIP», ~160 msg/min): **0 mensajes perdidos** frente al chat oficial, retraso mediano 2,3 s. Los mensajes llegan en tandas de ~1 s (a veces 16 juntos): por eso el chat «va a saltos». Hubo 21 eventos (1/min), así que ahí la cola no se atascó; el atasco es con avalanchas (cada alerta ≥ 8 s, en orden de llegada).
+- **Se hizo:**
+  - `alertas.js`: opción `rafaga` (por defecto apagada). Con ella: prioridad a Super Chats/Stickers (más importe antes); si hay ≥ 3 esperando (`RAFAGA_DESDE`), cada alerta dura 4 s (`RAFAGA_SEG`) y miembros/regalos salen sin voz; miembros nuevos seguidos se juntan en una alerta (`m.grupo`, nombre «Ana, Luis… y N más»); miembros/regalos con más de 2 min esperando (`CADUCA`) se descartan. Los Super Chats nunca se descartan.
+  - `alertas.js`: opción `minMostrar`: Super Chats/Stickers por debajo de ese importe no salen como alerta (siguen en la columna del panel).
+  - `panel.html`: en Opciones → Super Chats y eventos, casilla **Modo ráfaga** con su explicación (`#aRaf`) y «Super Chats: que salgan solo desde» (`#aMinV`).
+  - `destacado.html` (alertas): «★ 5 NUEVOS MIEMBROS» cuando es un grupo.
+- **No tocar:** los Super Chats no deben caducar ni perder la voz en ráfaga.
+- **Probado (copia aparte):** 19 eventos de golpe → 9 alertas (antes 19), el SC de 50 € primero, 11 miembros juntos; en OBS sale «5 nuevos miembros»; la opción se guarda; 27/27 y 12/12.
+- **Idea pendiente (no hecha):** soltar cada tanda de mensajes poco a poco (~1 s) para que el chat no vaya a saltos.
+
+### 12-12 · Panel más limpio  [044]
+- **Pedido:** filtros del chat y buscador en una sola línea, sin emojis; el número de cada filtro solo al elegirlo; quitar la barra de música de abajo; quitar emojis de los botones (menos Diagnóstico, y los títulos 💬 Chat y 🎵 Música).
+- **Se hizo** (`public/panel.html`):
+  - Filtros «Todo · Super Chats · Miembros · Mods · Preguntas» más pequeños y sin emojis; el número (`.n`) solo se ve en el filtro activo (`.tab.on .n`).
+  - Buscador en la misma línea (`#q` flexible, 90–260 px). Si la columna del chat es muy estrecha, el buscador baja a otra línea en vez de cortarse.
+  - **Barra de música de abajo (`#mbar`) oculta siempre.** El HTML sigue ahí (el código la usa), solo con `display:none`. En ventanas estrechas (panel acoplado en OBS) la música se abre con el botón **🎵 Música** (`#zMus`) de la cabecera del chat.
+  - Sin emojis: Opciones, Enlaces OBS, Paneles, Apagar, Probar, pestañas de Opciones, aviso de versión, ventana de enlaces, botones de prueba, textos de Automático.
+- **No tocar:** no volver a mostrar `#mbar`; si una ventana estrecha necesita la música, es `#zMus`.
+- **Probado (copia aparte):** a 1920 px los filtros y el buscador quedan en 1 línea; el número sale solo en el filtro elegido; en ventana estrecha (700 px) el botón Música abre la música; sin errores; comprobación bien.
 
 ## 0.1.2 (12-12) ✅ publicado
 

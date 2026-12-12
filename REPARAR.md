@@ -46,6 +46,13 @@ Tu música, tus perfiles y tus ajustes **no se tocan** al volver atrás.
 4. Prueba con **⚙ Ajustes → ▶ Probar con un Super Chat**.
 5. La primera alerta después de un rato sin ninguna puede tardar 1–2 segundos más: la voz se vuelve a abrir (se cierra sola para no gastar memoria).
 
+## 🟡 Mi GIF o vídeo no sale en la alerta (o sale con fondo)
+1. En *Opciones → Alertas automáticas → Imagen o vídeo de la alerta* mira que el tipo tenga archivo (o que lo tenga «Todas las alertas»).
+2. **Sale con fondo negro o blanco:** el archivo no tiene transparencia. Los **MP4 y JPG siempre llevan fondo**; para que se vea con su forma usa PNG, WebP, GIF o **WebM con transparencia**.
+3. **No se oye el vídeo:** marca «Sonido del vídeo» y, en OBS, «Controlar audio mediante OBS» en la fuente de Alertas.
+4. **Va a tirones u OBS se pone lento:** casi siempre es un **GIF muy pesado**. Conviértelo a MP4 o WebM (pesa mucho menos) o bájale el tamaño.
+5. Si sale la tarjeta sin el archivo, el archivo no se pudo abrir: vuelve a elegirlo.
+
 ## 🟡 Me sale el panel entero encima de la cámara
 Pusiste en una fuente el enlace del **panel** (`localhost:3000/`, sin `.html`). Cámbialo en las propiedades de la fuente por el que toca (🔗 Enlaces OBS, apartado «Fuentes que ve el público»). El panel solo va en *Paneles → Paneles de navegador personalizados*.
 
@@ -75,6 +82,12 @@ Arriba, **🧩 Paneles** → marca **🎵 Música**.
 ## Lo que sí puedes tocar sin miedo
 - La carpeta **`musica/`**: añade o quita canciones cuando quieras.
 - Los archivos **`registro-...`** y **`diagnostico.txt`**: se pueden borrar. La app los vuelve a crear.
+
+## El chat de Kick (o de Twitch) dejó de llegar
+1. Arriba, **Plataformas**. Mira el estado de Kick o Twitch.
+2. **Kick:** pulsa **Reparar Kick**. Descarga la «receta» más reciente desde GitHub y vuelve a conectar. Si sigue sin ir, pulsa **Copiar informe** y mándalo: dice en qué paso falla.
+3. **Twitch:** pulsa Desconectar y Conectar. Si dice «no existe», revisa el nombre del canal.
+4. YouTube no se ve afectado: cada plataforma va por separado.
 
 ## Para pedirle un arreglo a Claude
 Dile tres cosas:

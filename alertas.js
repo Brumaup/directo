@@ -15,8 +15,24 @@ const BASE = {
   minLeer: 0,         // importe mínimo para LEER un Super Chat (se muestra igual aunque no llegue)
   maxLetras: 200,     // lo que se lee del mensaje, como mucho
   leer: { nombre: true, monto: true, mensaje: true },   // qué dice la voz (🎨 Opciones → Super Chats y eventos)
+  minMostrar: 0,      // importe mínimo para que un Super Chat / Sticker SALGA como alerta (0 = todos)
+  // MODO RÁFAGA (casilla en Opciones): para chats muy rápidos, que la cola no se atasque.
+  //  - prioridad: primero los Super Chats/Stickers (el de más importe antes), luego lo demás;
+  //  - si hay 3 o más esperando: cada alerta dura RAFAGA_SEG y miembros/regalos salen sin voz (solo «ding»);
+  //  - miembros nuevos seguidos se juntan en una sola alerta («5 nuevos miembros: Ana, Luis…»);
+  //  - miembros y regalos que llevan más de CADUCA esperando se descartan. Los Super Chats NUNCA.
+  rafaga: false,
+  // IMAGEN O VÍDEO DE LA ALERTA (🎨 Opciones → Alertas automáticas). Archivos en la carpeta «alertas-media».
+  //  media: { todos | superchat | member | gift : { archivo, nombre, video, seg } }  (el del tipo manda; si no hay, «todos»)
+  //  mediaHasta: 'duracion' (los segundos de «En pantalla») | 'video' (lo que dure el vídeo, máx. 30 s)
+  //  mediaSonido: sonido del vídeo (y la voz después) o vídeo en silencio con la voz encima
+  media: {}, mediaHasta: 'duracion', mediaSonido: false, mediaTam: 360,
 };
+const MEDIA_TIPOS = ['todos', 'superchat', 'member', 'gift'];
+const MEDIA_DE = { superchat: 'superchat', sticker: 'superchat', member: 'member', milestone: 'member', gift: 'gift', regaloyt: 'gift' };
+const VIDEO_MAX = 30;
 const COLA_MAX = 200;
+const RAFAGA_SEG = 4, RAFAGA_DESDE = 3, CADUCA = 2 * 60 * 1000;
 
 module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log = () => {} }) {
   const carpetaVoz = path.join(dir, 'voz-tmp');
@@ -25,8 +41,16 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
 
   const cfg = () => {
     const c = config.alertas || {};
-    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) }, leer: { ...BASE.leer, ...(c.leer || {}) } };
+    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) }, leer: { ...BASE.leer, ...(c.leer || {}) }, media: { ...(c.media || {}) } };
   };
+  const carpetaMedia = path.join(dir, 'alertas-media');
+  fs.mkdirSync(carpetaMedia, { recursive: true });
+  // qué imagen o vídeo le toca a este mensaje (el de su tipo; si no hay, el de «todos»)
+  function mediaDe(m, c) {
+    const x = c.media[MEDIA_DE[m.type]] || c.media.todos;
+    if (!x || !x.archivo || !fs.existsSync(path.join(carpetaMedia, x.archivo))) return null;
+    return { url: '/alerta-media/' + encodeURIComponent(x.archivo), video: !!x.video, seg: Math.min(VIDEO_MAX, Number(x.seg) || 0), tam: c.mediaTam };
+  }
   let cola = [], actual = null, timer = null, siguienteT = null, voces = Array.isArray(config.vocesWindows) ? config.vocesWindows : [];
 
   // ---------------------------------------------------------------- voz de Windows
@@ -93,6 +117,8 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     if (/,\d{1,2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); else s = s.replace(/,/g, '');
     return parseFloat(s) || 0;
   }
+  // importe comparable: bits/Kicks traen «usd» aproximado; YouTube, el número de la etiqueta
+  const valor = m => (m && m.usd != null) ? m.usd : numero(m && m.label);
   function corta(t, n) { const a = Array.from(String(t || '').trim()); return a.length > n ? a.slice(0, n).join('') + '…' : a.join(''); }
   // lo que dice la voz, según «leer»: nombre, monto y/o mensaje (si no queda nada, no habla)
   function frase(m, c) {
@@ -103,15 +129,17 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     const meses = m.memberMonths ? `${m.memberMonths} ${m.memberMonths === 1 ? 'mes' : 'meses'}` : '';
     const regalo = `${m.count || 1} ${(m.count || 1) > 1 ? 'membresías' : 'membresía'}`;
     switch (m.type) {
-      case 'superchat': return junta(n && imp ? `${n} donó ${imp}` : n ? `Super Chat de ${n}` : imp ? `Donación de ${imp}` : '', txt);
+      case 'superchat': return junta((n && imp ? `${n} donó ${imp}` : n ? `Super Chat de ${n}` : imp ? `Donación de ${imp}` : '') + (EN[m.plat] && (n || imp) ? ' ' + EN[m.plat] : ''), txt);
       case 'sticker': return n && imp ? `${n} envió un Super Sticker de ${imp}` : n ? `${n} envió un Super Sticker` : imp ? `Super Sticker de ${imp}` : '';
-      case 'member': return n ? `${n} se ha hecho miembro del canal` : (L.monto || L.mensaje ? 'Nuevo miembro del canal' : '');
+      case 'member': if (m.grupo) return `${m.grupo} nuevos miembros del canal`;
+        return n ? `${n} se ha hecho miembro del canal` : (L.monto || L.mensaje ? 'Nuevo miembro del canal' : '');
       case 'milestone': return junta(n ? `${n} lleva ${meses} como miembro` : (L.monto ? `${meses} como miembro` : ''), txt);
       case 'gift': return n ? `${n} ha regalado ${regalo}` : (L.monto || L.mensaje ? `Han regalado ${regalo}` : '');
       case 'regaloyt': return n ? `${n} ${m.title || 'ha enviado un regalo'}` : (L.monto || L.mensaje ? (m.title || 'Nuevo regalo') : '');
       default: return '';
     }
   }
+  const EN = { twitch: 'en Twitch', kick: 'en Kick' };
   const pagado = m => m.type === 'superchat' || m.type === 'sticker';
 
   // ---------------------------------------------------------------- cola
@@ -120,19 +148,47 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
   }
   function avisar() { broadcast({ t: 'alertas', s: estado() }, 'panel'); }
 
+  // modo ráfaga: elige cuál sale ahora (y junta los miembros nuevos)
+  function elegir(c) {
+    if (!c.rafaga) return cola.shift();
+    const ahora = Date.now();
+    cola = cola.filter(m => pagado(m) || ahora - (m._lleg || ahora) <= CADUCA);   // caducan miembros/regalos viejos
+    if (!cola.length) return null;
+    let i = -1, mejor = -1;
+    cola.forEach((m, k) => { if (pagado(m)) { const v = valor(m); if (v > mejor) { mejor = v; i = k; } } });
+    if (i < 0) i = 0;
+    const m = cola.splice(i, 1)[0];
+    if (m.type !== 'member') return m;
+    const otros = cola.filter(x => x.type === 'member');
+    if (!otros.length) return m;
+    cola = cola.filter(x => x.type !== 'member');
+    const todos = [m, ...otros], nombres = todos.map(x => String(x.name || '').replace(/^@/, ''));
+    const lista = nombres.length > 4 ? nombres.slice(0, 4).join(', ') + ` y ${nombres.length - 4} más` : nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1];
+    return { ...m, id: m.id + '-g' + todos.length, name: lista, grupo: todos.length };
+  }
+
   async function siguiente() {
     if (actual || !cola.length) return;
-    const m = cola.shift(), c = cfg(), yo = actual = { m };
+    const c = cfg(), rapido = c.rafaga && cola.length >= RAFAGA_DESDE;
+    const m = elegir(c); if (!m) return;
+    const yo = actual = { m };
     let audio = null;
-    if (c.voz && (!pagado(m) || numero(m.label) >= c.minLeer)) {
+    if (c.voz && !(rapido && !pagado(m)) && (!pagado(m) || valor(m) >= c.minLeer)) {
       const t = frase(m, c);
       if (t) audio = await generarVoz(t);
       if (actual !== yo) return;   // la saltaron mientras se generaba la voz
     }
-    yo.a = { id: m.id, m, audio: audio && audio.url, volumen: c.volumen, sonido: c.sonido };
+    // imagen o vídeo: con «lo que dure el vídeo» manda su duración; con sonido del vídeo, la voz espera a que acabe
+    // (en modo ráfaga con cola, el vídeo va en silencio y dura lo de la ráfaga)
+    const med = mediaDe(m, c);
+    if (med) { med.sonido = med.video && c.mediaSonido && !rapido; med.hasta = c.mediaHasta; }
+    const vozTras = med && med.sonido && med.seg ? med.seg : 0;
+    yo.a = { id: m.id, m, audio: audio && audio.url, volumen: c.volumen, sonido: c.sonido && !(med && med.sonido), media: med, vozTras };
     broadcast({ t: 'alerta', a: yo.a });
     avisar();
-    const seg = Math.max(c.duracion, audio ? audio.segundos + 2 : 0);   // +2 s: el «ding» y un respiro
+    let base = rapido ? Math.min(c.duracion, RAFAGA_SEG) : c.duracion;
+    if (med && med.video && med.seg && !rapido && (c.mediaHasta === 'video' || med.sonido)) base = c.mediaHasta === 'video' ? med.seg : Math.max(base, med.seg);
+    const seg = Math.max(base, vozTras + (audio ? audio.segundos + 2 : 0));   // +2 s: el «ding» y un respiro
     timer = setTimeout(fin, seg * 1000);
   }
   function fin() {
@@ -148,21 +204,30 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     nuevoMensaje(m) {
       const c = cfg();
       if (!c.auto || !c.tipos[m.type]) return;
+      if (pagado(m) && c.minMostrar > 0 && valor(m) < c.minMostrar) return;   // por debajo del mínimo: no sale
       if (cola.length >= COLA_MAX) cola.shift();
-      cola.push(m); avisar(); siguiente();
+      cola.push({ ...m, _lleg: Date.now() }); avisar(); siguiente();
     },
     cambiar(body) {
       const c = cfg(), n = { ...c };
       if (typeof body.auto === 'boolean') n.auto = body.auto;
       if (body.leer) for (const k of Object.keys(BASE.leer)) if (typeof body.leer[k] === 'boolean') n.leer = { ...n.leer, [k]: body.leer[k] };
       if (body.tipos) for (const k of Object.keys(BASE.tipos)) if (typeof body.tipos[k] === 'boolean') n.tipos = { ...n.tipos, [k]: body.tipos[k] };
-      for (const k of ['voz', 'sonido']) if (typeof body[k] === 'boolean') n[k] = body[k];
+      for (const k of ['voz', 'sonido', 'rafaga']) if (typeof body[k] === 'boolean') n[k] = body[k];
+      if (body.minMostrar != null && !isNaN(body.minMostrar)) n.minMostrar = Math.min(100000, Math.max(0, Number(body.minMostrar)));
       if (typeof body.vozNombre === 'string') n.vozNombre = body.vozNombre.slice(0, 100);
       const lim = (v, a, b) => Math.min(b, Math.max(a, Number(v)));
       if (body.volumen != null && !isNaN(body.volumen)) n.volumen = lim(body.volumen, 0, 1);
       if (body.duracion != null && !isNaN(body.duracion)) n.duracion = lim(body.duracion, 3, 30);
       if (body.minLeer != null && !isNaN(body.minLeer)) n.minLeer = lim(body.minLeer, 0, 100000);
       if (body.maxLetras != null && !isNaN(body.maxLetras)) n.maxLetras = lim(body.maxLetras, 20, 500);
+      if (['duracion', 'video'].includes(body.mediaHasta)) n.mediaHasta = body.mediaHasta;
+      if (typeof body.mediaSonido === 'boolean') n.mediaSonido = body.mediaSonido;
+      if (body.mediaTam != null && !isNaN(body.mediaTam)) n.mediaTam = lim(body.mediaTam, 120, 800);
+      if (MEDIA_TIPOS.includes(body.mediaQuitar) && n.media[body.mediaQuitar]) {   // quitar el archivo de un tipo
+        const viejo = n.media[body.mediaQuitar].archivo; n.media = { ...n.media }; delete n.media[body.mediaQuitar];
+        if (viejo) fs.rm(path.join(carpetaMedia, path.basename(viejo)), () => {});
+      }
       config.alertas = n; saveConfig();
       if (!n.auto) { cola = []; fin(); }       // al apagar: se vacía la cola y se quita la que haya
       if (n.auto && n.voz && !c.auto) cargarVoces(true).catch(() => {});   // al activar: se abre la voz ya, para que la 1.ª alerta no espere
@@ -175,6 +240,15 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     estado, actual: () => actual && actual.a,
     frase: (m, c) => frase(m, c || cfg()),   // para las pruebas: lo que diría la voz
     cargarVoces, vozAbierta: () => !!ps, cerrarVoz,
-    carpetaVoz,
+    carpetaVoz, carpetaMedia,
+    // guarda el archivo subido desde Opciones (ya copiado a la carpeta) para un tipo, y borra el anterior
+    ponerMedia(tipo, archivo, nombre, video, seg) {
+      if (!MEDIA_TIPOS.includes(tipo)) throw new Error('Tipo no válido');
+      const c = cfg(), viejo = c.media[tipo] && c.media[tipo].archivo;
+      config.alertas = { ...(config.alertas || {}), media: { ...c.media, [tipo]: { archivo, nombre: String(nombre || archivo).slice(0, 120), video: !!video, seg: Math.min(VIDEO_MAX, Math.max(0, Number(seg) || 0)) } } };
+      saveConfig();
+      if (viejo && viejo !== archivo) fs.rm(path.join(carpetaMedia, path.basename(viejo)), () => {});
+      avisar(); return estado();
+    },
   };
 };

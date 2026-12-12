@@ -79,8 +79,11 @@
   #opts section{border-top:1px solid var(--line);padding:12px 0}
   #opts h4{font-size:13px;margin-bottom:8px}
   #opts .orow{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
-  #opts .prev{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line);flex:none;background:#000}
-  #opts .prev iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0}
+  #opts .prev{position:relative;overflow:hidden;border-radius:8px;border:1px solid var(--line);flex:none;background:#000;user-select:none;-webkit-user-select:none}
+  /* que al arrastrar no se seleccione texto ni se «arrastren» imágenes (salía el menú de Brave y el punto no se movía) */
+  #opts .prev *,#split{user-select:none;-webkit-user-select:none;-webkit-user-drag:none}
+  body.arrastrando,body.arrastrando *{user-select:none !important;-webkit-user-select:none !important}
+  #opts .prev iframe{border:0;position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none}   /* solo se mira: el ratón va al punto de encima (si no, Edge seleccionaba su texto y salía su menú) */
   #opts .pd{width:480px;height:270px} #opts .pd iframe{width:1920px;height:1080px;transform:scale(.25)}
   #opts .pc{width:180px;height:270px} #opts .pc iframe{width:450px;height:675px;transform:scale(.4)}
   #opts .ctl{flex:1;min-width:220px;display:flex;flex-direction:column;gap:12px}
@@ -119,6 +122,14 @@
   #opts #aSet label{flex-direction:row;align-items:center;gap:5px;color:var(--text,#e6e9f0);font-size:13px}
   #opts #aSet .r{padding:8px 0;border-bottom:1px solid var(--line)} #opts #aSet .r:last-child{border:0}
   #opts #aSet input[type=number]{width:70px} #opts #aSet input[type=range]{flex:0 1 200px}
+  /* imagen o vídeo de las alertas */
+  #aMed{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;display:flex;flex-direction:column;gap:7px}
+  #aMed .mut{color:var(--muted);font-size:12px;line-height:1.4} #aMed .mh b{display:block;margin-bottom:2px}
+  #aMed .mr{display:grid;grid-template-columns:170px 1fr auto auto;gap:8px;align-items:center}
+  #aMed .mn{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} #aMed .mn.on{color:var(--text)}
+  #aMed .mo{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center} #aMed .mo input[type=range]{width:120px}
+  #aMed label{display:inline-flex;gap:4px;align-items:center} #aMed .mQ[disabled]{opacity:.4}
+  #aMMsg.err{color:#ff8a8a;font-style:normal} #aMMsg.ok{color:#7ddc8f;font-style:normal}
   #diag{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
   #diag.on{display:flex}
   #diag .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;width:min(620px,92vw);max-height:86vh;overflow:auto;padding:18px}
@@ -138,20 +149,50 @@
 
   header{display:flex;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel);flex-wrap:wrap}
   #src{flex:1;min-width:220px}
+  /* All Update: icono de plataforma (solo se ve si usas más de una) y etiquetas junto a Conectar */
+  .pf{display:none;width:1.05em;height:1.05em;vertical-align:-.17em;margin-right:4px;background:center/contain no-repeat;flex:none}
+  body.multi .pf{display:inline-block}
+  .pf-yt{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect x='1' y='4' width='22' height='16' rx='5' fill='%23ff0033'/><path d='M10 8.5v7l6-3.5z' fill='white'/></svg>")} .pf-twitch{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M4 2 2.5 6v14H7v3h3l3-3h4l5-5V2z' fill='%239146ff'/><path d='M19.5 13.5 17 16h-4.5l-3 3v-3H6V4h13.5z' fill='white'/><path d='M11 7h2v5h-2zM15.5 7h2v5h-2z' fill='%239146ff'/></svg>")} .pf-kick{background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%2353fc18'/><path d='M6 5h4v4h2V7h2V5h4v6h-2v2h2v6h-4v-2h-2v-2h-2v4H6z' fill='%23000'/></svg>")}
+  #platChips{display:inline-flex;gap:6px;flex-wrap:wrap} #platChips:empty{display:none}
+  .pchip{display:inline-flex;align-items:center;gap:5px;padding:4px 6px 4px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;color:var(--text);cursor:pointer}
+  .pchip .pf{display:inline-block;margin:0} .pchip .dot{margin-left:2px}
+  .pchip.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)} .pchip.wait .dot{background:var(--warn)} .pchip.err .dot{background:var(--bad)} .pchip.err{color:#ff8a84}
+  .pchip.solo{border-color:var(--chat);background:color-mix(in srgb,var(--chat) 30%,var(--panel2));box-shadow:0 0 0 1px var(--chat);font-weight:700}
+  .pchip.apag{opacity:.42} .pchip.apag:hover{opacity:.8}
+  .pchip.todas{padding:4px 10px;font-weight:700;color:var(--muted)} .pchip.todas.solo{color:var(--text)}
+  #st{display:none !important}
+  #vista{display:flex;align-items:center;gap:8px;padding:6px 14px;font-size:12.5px;border-bottom:1px solid var(--line);color:var(--muted);min-height:30px;white-space:nowrap;overflow:hidden}
+  #vista .vt{overflow:hidden;text-overflow:ellipsis} #vista b{color:var(--text)} #vista .pf{display:inline-block;margin:0}
+  #vista.solo{background:color-mix(in srgb,var(--chat) 22%,var(--panel));color:var(--text);border-bottom-color:var(--chat)}
+  #vista.comb{background:color-mix(in srgb,#a855f7 14%,var(--panel));color:var(--text)}
+  #vista button{margin-left:auto;padding:2px 10px;font-size:12px;flex:none}
+  .pchip button{padding:0 6px;border:0;background:transparent;color:var(--muted);font-size:12px} .pchip button:hover{color:var(--text)}
+  #popPlat{width:540px}
+  #popPlat .plr{display:grid;grid-template-columns:96px 1fr auto;gap:8px;align-items:center;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.035)}
+  #popPlat .plr b{display:flex;align-items:center;gap:6px} #popPlat .plr .pf{display:inline-block;margin:0}
+  #popPlat .plr input{min-width:0;padding:5px 8px}
+  #popPlat .plst{grid-column:2/4;font-size:12px;color:var(--muted)} #popPlat .plst.live{color:var(--ok)} #popPlat .plst.err{color:#ff8a84}
+  #popPlat .plx{grid-column:1/4;display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:12px} #popPlat .plx button{padding:3px 9px;font-size:12px}
+  #popPlat .pie{display:flex;gap:8px;justify-content:flex-end}
+  #popPlat .plr .btns{display:flex;gap:6px} #popPlat .plr .btns button{white-space:nowrap}
+  #popPlat .plst small{display:block;color:var(--muted);font-weight:400}
+  .nt.plat{color:var(--text);font-weight:700}
+  #chatZone header{padding:7px 14px;gap:8px} #chatZone header .conbtn{margin-left:auto;padding:4px 12px;font-size:12.5px}
   .pill{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-size:12.5px;max-width:420px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
   .pill.live .dot{background:var(--ok);box-shadow:0 0 8px var(--ok)} .pill.live{color:var(--text)}
-  .pill.wait .dot{background:var(--warn)} .pill.err .dot{background:var(--bad)} .pill.err{color:#ff8a84}
+  .pill.wait .dot{background:var(--warn)} .pill.err .dot{background:var(--bad)} .pill.err{color:#ff8a84} .pill.solo{border-color:var(--chat)} #st{cursor:pointer}
 
   main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 290px;min-height:0}
 
   /* ---- lista del chat ---- */
   .col{display:flex;flex-direction:column;min-height:0}
-  .tools{display:flex;gap:6px;padding:9px 14px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
-  .tab{padding:6px 11px;border-radius:999px;font-size:13px;background:transparent}
+  .tools{display:flex;gap:4px;padding:7px 10px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap;row-gap:6px}   /* una línea; si la columna es muy estrecha, el buscador baja */
+  .tab{padding:4px 8px;border-radius:999px;font-size:12px;background:transparent;white-space:nowrap;flex:none}
   .tab.on{background:var(--accent);border-color:var(--accent);color:#0b0d12}
-  .tab .n{opacity:.7;font-weight:500;margin-left:3px}
-  #q{margin-left:auto;width:200px;padding:6px 10px}
+  .tab .n{display:none;opacity:.75;font-weight:600;margin-left:4px}
+  .tab.on .n{display:inline}   /* el número solo se ve en el filtro elegido */
+  #q{margin-left:auto;flex:1 1 100px;min-width:90px;max-width:260px;width:auto;padding:4px 9px;font-size:12px}
   #list{flex:1;overflow-y:auto;padding:6px 0;position:relative}
   #paused{position:sticky;bottom:8px;margin:0 auto;width:max-content;display:none;background:var(--accent);color:#0b0d12;font-weight:700;padding:7px 14px;border-radius:999px;box-shadow:0 6px 20px rgba(0,0,0,.4);cursor:pointer;z-index:2}
   .row{display:flex;gap:10px;padding:7px 14px;align-items:flex-start;border-left:3px solid transparent;position:relative}
@@ -162,7 +203,7 @@
   .row .tag{font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;margin-right:4px;vertical-align:1px}
   .t-owner{background:#ffd54a;color:#2b2200}.t-mod{background:#5e84f1;color:#fff}.t-member{background:rgba(124,156,255,.18);color:var(--accent)}
   .row .tx{word-wrap:break-word}
-  .row .tx .emote,.sc-item .emote{height:1.3em;vertical-align:-.3em}
+  .row .tx .emote,.sc-item .emote,.row .tx .emoji,.sc-item .emoji{height:1.3em;width:auto;max-width:4em;vertical-align:-.3em}
   .row .tm{color:var(--muted);font-size:11px;flex:none;padding-top:2px}
   .row .feat{opacity:0;flex:none;padding:4px 10px;font-size:12px}
   .row:hover .feat{opacity:1}
@@ -201,7 +242,7 @@
   .aAtajo{padding:0 6px;font-size:12px;line-height:1.5;text-transform:none;letter-spacing:0} .aAtajo:hover{background:#ffb300;border-color:#ffb300;color:#1c1300}
   #aSet .r{margin:0 0 10px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center} #aSet label{display:inline-flex;gap:4px;align-items:center} #aSet .mut{color:var(--muted);font-size:12px;font-style:italic}
   #aSet .r{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap} #aSet label{display:inline-flex;align-items:center;gap:4px}
-  #aSet input[type=number]{width:64px} #aSet select{max-width:170px} #aSet input[type=range]{width:110px}
+  #aSet .raf .mut{flex-basis:100%;font-style:normal;line-height:1.4} #aSet input[type=number]{width:64px} #aSet select{max-width:170px} #aSet input[type=range]{width:110px}
   /* encuesta en una sola línea; las barras solo al desplegar (▾) */
   #poll{display:none;margin:8px 12px 0;padding:6px 8px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px} body.hayEnc #poll{display:block}
   #poll .pl{display:flex;align-items:center;gap:6px} #poll .pt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)} #poll .pt b{color:var(--text,#e6e9f0)}
@@ -210,6 +251,9 @@
   #poll .pb{height:6px;border-radius:3px;background:rgba(255,255,255,.08);margin-top:3px;overflow:hidden} #poll .pb i{display:block;height:100%;background:var(--accent,#7c9cff);border-radius:inherit;transition:width .5s}
   #poll .pm{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--muted);font-size:12px} #poll .pm span{flex:1}
   #poll .pm button{padding:4px 10px;font-size:12px}  #paid{flex:1;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
+  #paid[data-solo="yt"] .sc-item:not([data-plat="yt"]),#paid[data-solo="twitch"] .sc-item:not([data-plat="twitch"]),#paid[data-solo="kick"] .sc-item:not([data-plat="kick"]){display:none}
+  #ocultos{display:none;margin:0 12px 8px;padding:5px 10px;border-radius:8px;font-size:12px;background:color-mix(in srgb,var(--chat) 22%,var(--panel2));border:1px solid var(--chat);color:var(--text);cursor:pointer;text-align:left}
+  #ocultos.on{display:block} #ocultos:hover{filter:brightness(1.15)}
   .sc-item{border-radius:10px;overflow:hidden;background:var(--tier);color:var(--ink);cursor:pointer;flex:none}
   .sc-item .h{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:rgba(0,0,0,.15);font-weight:700;font-size:13px}
   .sc-item .m{padding:7px 10px;font-size:13px}
@@ -218,6 +262,8 @@
   .ztools{margin-left:auto;display:flex;gap:6px;letter-spacing:0;text-transform:none}
   .zb{padding:3px 10px;font-size:12px;font-weight:600;background:transparent;color:var(--muted);border-color:var(--line)}
   .zb:hover,.zb.on{color:var(--text);border-color:var(--chat)}
+  #zMus{display:none;border-color:var(--music);color:var(--music)}
+  body.compact:not(.sinmusica) #zMus{display:inline-block}   /* ventana estrecha: la música se abre desde aquí */
   .pop{position:fixed;z-index:45;width:380px;max-width:92vw;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--chat);border-radius:12px;padding:12px 14px 14px;box-shadow:0 14px 40px rgba(0,0,0,.55);display:none;flex-direction:column;gap:7px}
   .pop.on{display:flex}
   .pop h4{display:flex;align-items:center;font-size:14px}
@@ -287,7 +333,7 @@
   @keyframes pulse{50%{transform:scale(.6)}}
 
   /* ---- barra compacta (cuando no cabe la columna de música, p. ej. dentro de OBS) ---- */
-  #mbar{display:flex;align-items:center;gap:6px;padding:7px 10px;border-top:3px solid var(--music);background:var(--panel)}
+  #mbar{display:none !important;align-items:center;gap:6px;padding:7px 10px;border-top:3px solid var(--music);background:var(--panel)}
   #mbar .chips{display:flex;gap:6px;overflow-x:auto;flex:1;min-width:0;scrollbar-width:thin}
   .chip{--c:#7c9cff;flex:none;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px}
   .chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--c)}
@@ -333,83 +379,106 @@
 <nav>
   <span class="brand"><span class="mk">ඕ</span> Directo <span class="ver" id="appVer">beta</span></span>
   <span class="navt">
-    <button class="nt" id="optsBtn" title="Aspecto del chat, del destacado y de las alertas en OBS">🎨 Opciones</button>
-    <button class="nt" data-pop="popLinks" title="Enlaces para añadir en OBS">🔗 Enlaces OBS</button>
-    <button class="nt" data-pop="popPan" title="Mostrar u ocultar partes del panel">🧩 Paneles</button>
+    <button class="nt plat" data-pop="popPlat" title="Conecta el chat de YouTube, Twitch y Kick">Plataformas</button>
+    <button class="nt" id="optsBtn" title="Aspecto del chat, del destacado y de las alertas en OBS">Opciones</button>
+    <button class="nt" data-pop="popLinks" title="Enlaces para añadir en OBS">Enlaces OBS</button>
+    <button class="nt" data-pop="popPan" title="Mostrar u ocultar partes del panel">Paneles</button>
   </span>
   <span class="sp"></span>
   <span id="obsInfo" title="Fuentes de OBS conectadas ahora mismo. Si una escena no muestra algo y aquí falta, en OBS: clic derecho en la fuente → Actualizar."></span>
   <span class="zoom" title="Tamaño de la letra">Letra <button id="zMinus">A−</button><span id="zVal">115%</span><button id="zPlus">A+</button></span>
-  <button class="off" id="powerOff" title="Apagar la app (chat y música)">⏻ Apagar</button>
+  <button class="off" id="powerOff" title="Apagar la app (chat y música)">Apagar</button>
 </nav>
-<div id="upd"><b>⬆ Nueva versión <span id="updV"></span></b><span id="updN"></span><button id="updVer" class="lnkbtn">Ver cambios</button><button id="updGo" class="primary">Actualizar ahora</button><button id="updX" title="Recordármelo luego">✕</button></div>
+<div id="upd"><b>Nueva versión <span id="updV"></span></b><span id="updN"></span><button id="updVer" class="lnkbtn">Ver cambios</button><button id="updGo" class="primary">Actualizar ahora</button><button id="updX" title="Recordármelo luego">✕</button></div>
 <div id="salud"><b id="saludT"></b><span id="saludX"></span><button id="saludBtn">🩺 Diagnóstico</button></div>
 <div class="pop" id="popLinks">
-  <h4>🔗 Enlaces para OBS <button class="pclose">✕</button></h4>
+  <h4>Enlaces para OBS <button class="pclose">✕</button></h4>
   <div class="lsec">
-    <div class="lst">📺 Fuentes que ve el público</div>
+    <div class="lst">Fuentes que ve el público</div>
     <p class="hint">En OBS: <b>＋ → Navegador</b>, pega el enlace y pon el tamaño indicado.</p>
     <div class="lit"><b>Chat</b> <span class="tg">450 × 900</span><div class="hint">Los mensajes del chat pasando.</div>
       <div class="lnk"><input id="u-chat" readonly><button data-copy="u-chat">Copiar</button></div></div>
     <div class="lit"><b>Destacado</b> <span class="tg">1920 × 1080</span><div class="hint">El mensaje que tú sacas en grande con un clic.</div>
       <div class="lnk"><input id="u-feat" readonly><button data-copy="u-feat">Copiar</button></div></div>
-    <div class="lit"><b>Alertas</b> <span class="tg">1920 × 1080</span> <span class="tg au">🔊 audio OBS</span><div class="hint">Super Chats y eventos automáticos con voz (casilla ⚡ Automático).</div>
+    <div class="lit"><b>Alertas</b> <span class="tg">1920 × 1080</span> <span class="tg au">audio OBS</span><div class="hint">Super Chats y eventos automáticos con voz (casilla Automático).</div>
       <div class="lnk"><input id="u-ale" readonly><button data-copy="u-ale">Copiar</button></div></div>
     <div class="lit"><b>Encuesta</b> <span class="tg">1920 × 1080</span> <span class="tg op">opcional</span><div class="hint">Sale sola cuando hay una encuesta en el chat.</div>
       <div class="lnk"><input id="u-enc" readonly><button data-copy="u-enc">Copiar</button></div></div>
   </div>
   <div class="lsec">
-    <div class="lst">🎵 Solo sonido (no se ve)</div>
-    <div class="lit"><b>Música</b> <span class="tg au">🔊 audio OBS</span><div class="hint">También como fuente de navegador, pero es invisible: solo suena.</div>
+    <div class="lst">Solo sonido (no se ve)</div>
+    <div class="lit"><b>Música</b> <span class="tg au">audio OBS</span><div class="hint">También como fuente de navegador, pero es invisible: solo suena.</div>
       <div class="lnk"><input id="u-mus" readonly><button data-copy="u-mus">Copiar</button></div></div>
   </div>
   <div class="lsec yo">
-    <div class="lst">🎛 Solo para ti · NO es una fuente</div>
+    <div class="lst">Solo para ti · NO es una fuente</div>
     <div class="lit"><b>Este panel</b><div class="hint">No lo pongas en una escena: se vería en directo. Si lo quieres dentro de OBS: <b>Paneles → Paneles de navegador personalizados</b>.</div>
       <div class="lnk"><input id="u-pan" readonly><button data-copy="u-pan">Copiar</button></div></div>
   </div>
-  <p class="hint">En las fuentes con 🔊 marca <b>«Controlar audio mediante OBS»</b>, o no se oirán en el directo.</p>
+  <p class="hint">En las fuentes con «audio OBS» marca <b>«Controlar audio mediante OBS»</b>, o no se oirán en el directo.</p>
+</div>
+<div class="pop" id="popPlat">
+  <h4>Plataformas <button class="pclose">✕</button></h4>
+  <p class="hint">Pega el enlace de cada plataforma que uses (vale el enlace del directo, el del canal o el del chat emergente). Todo sale junto en el panel, en OBS y en Automático. Se guardan para la próxima vez.</p>
+  <div class="plr"><b><i class="pf pf-yt"></i>YouTube</b><input id="src" placeholder="Enlace del directo o @tucanal"><span class="btns"><button class="primary" id="go">Conectar</button><button class="danger" id="stop">Desconectar</button></span><span class="plst" id="plst-yt"></span></div>
+  <div class="plr"><b><i class="pf pf-twitch"></i>Twitch</b><input id="plc-twitch" placeholder="twitch.tv/tucanal"><span class="btns"><button class="primary" id="plb-twitch">Conectar</button><button class="danger" id="pls-twitch">Desconectar</button></span><span class="plst" id="plst-twitch"></span></div>
+  <div class="plr"><b><i class="pf pf-kick"></i>Kick</b><input id="plc-kick" placeholder="kick.com/tucanal"><span class="btns"><button class="primary" id="plb-kick">Conectar</button><button class="danger" id="pls-kick">Desconectar</button></span><span class="plst" id="plst-kick"></span><span class="plx"><button id="kRep" title="Descarga la receta de Kick más reciente y vuelve a conectar. Úsalo si Kick deja de funcionar.">Reparar Kick</button> <button id="kInf" title="Copia un informe de lo que ha pasado al conectar, para mandárselo a quien mantiene la app">Copiar informe</button> <span id="kMsg" class="mut"></span></span></div>
+  <div class="pie"><button id="plTodas" class="primary" title="Conecta YouTube, Twitch y Kick con los enlaces de arriba">Conectar todas</button></div>
 </div>
 <div class="pop" id="popPan">
-  <h4>🧩 Paneles <button class="pclose">✕</button></h4>
+  <h4>Paneles <button class="pclose">✕</button></h4>
   <p class="hint">Elige qué partes quieres ver en el panel. El chat siempre está.</p>
   <label class="prow"><input type="checkbox" id="panMus" checked><span><b>🎵 Música</b><small>Música de fondo para el directo. Si no la usas, ocúltala y el chat ocupa todo.</small></span></label>
-  <div class="prow soon"><span>➕</span><span><b>Más paneles</b><small>Próximamente.</small></span></div>
+  <div class="prow soon"><span></span><span><b>Más paneles</b><small>Próximamente.</small></span></div>
 </div>
 <div class="pop" id="popTest">
-  <h4>🧪 Probar sin directo <button class="pclose">✕</button></h4>
+  <h4>Probar sin directo <button class="pclose">✕</button></h4>
   <p class="hint">Cada clic manda un mensaje de prueba al panel y a OBS.</p>
   <div class="test">
-    <button data-test="chat">💬 Mensaje</button><button data-test="superchat">💰 Super Chat</button>
-    <button data-test="member">⭐ Miembro</button><button data-test="gift">🎁 Regalo membresías</button><button data-test="regaloyt">⭐ Regalo (Jewels)</button><button data-test="mod">🛡️ Mod</button><button id="testEnc">📊 Encuesta (20 s)</button>
+    <button data-test="chat">Mensaje</button><button data-test="superchat">Super Chat</button>
+    <button data-test="member">Miembro</button><button data-test="gift">Regalo membresías</button><button data-test="regaloyt">Regalo (Jewels)</button><button data-test="mod">Mod</button><button id="testEnc">Encuesta (20 s)</button>
   </div>
 </div>
 <div id="opts"><div class="box">
-  <div class="oh"><h3>🎨 Opciones de OBS</h3><button id="optsClose" title="Cerrar (Esc)">✕</button></div>
+  <div class="oh"><h3>Opciones de OBS</h3><button id="optsClose" title="Cerrar (Esc)">✕</button></div>
   <p class="sub">Los cambios se ven <b>al momento</b> en OBS, sin tocar enlaces ni recargar. Pensado para una pantalla de <b>1920 × 1080</b>.</p>
   <div class="otabs">
-    <button data-oz="destacado" class="on">⭐ Destacado</button>
-    <button data-oz="alertas">⚡ Alertas automáticas</button>
-    <button data-oz="encuesta">📊 Encuesta</button>
-    <button data-oz="chat">💬 Chat flotante</button>
-    <button data-oz="eventos">🔔 Super Chats y eventos</button>
+    <button data-oz="destacado" class="on">Destacado</button>
+    <button data-oz="alertas">Alertas automáticas</button>
+    <button data-oz="encuesta">Encuesta</button>
+    <button data-oz="chat">Chat flotante</button>
+    <button data-oz="eventos">Super Chats y eventos</button>
   </div>
   <section class="oz on" data-oz="destacado"><p class="ozh">El mensaje que sacas tú en grande con un clic.</p>
     <div class="orow"><div class="prev pd"><iframe data-src="/destacado.html?demo=1&bg=1" title="Vista previa del destacado"></iframe></div><div class="ctl" data-ctl="destacado"></div></div></section>
-  <section class="oz" data-oz="alertas"><p class="ozh">Los Super Chats y eventos que salen solos con voz (casilla ⚡ Automático).</p>
-    <div class="orow"><div class="prev pd"><iframe data-src="/alertas.html?demo=1&bg=1" title="Vista previa de las alertas"></iframe></div><div class="ctl" data-ctl="alertas"></div></div></section>
+  <section class="oz" data-oz="alertas"><p class="ozh">Los Super Chats y eventos que salen solos con voz (casilla Automático).</p>
+    <div class="orow"><div class="prev pd"><iframe data-src="/alertas.html?demo=1&bg=1" title="Vista previa de las alertas"></iframe></div><div class="ctl" data-ctl="alertas"></div></div>
+    <div id="aMed">
+      <div class="mh"><b>Imagen o vídeo de la alerta</b> <span class="mut">Sale encima del nombre y el monto. GIF, PNG, WebP, JPG, MP4 o WebM, de 20 MB como mucho. Con fondo transparente (PNG, WebP, WebM o GIF) se ve con su propia forma, por ejemplo redonda; MP4 y JPG siempre llevan fondo.</span></div>
+      <div class="mr" data-mt="todos"><b>Todas las alertas</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
+      <div class="mr" data-mt="superchat"><b>Super Chats y stickers</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
+      <div class="mr" data-mt="member"><b>Miembros y aniversarios</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
+      <div class="mr" data-mt="gift"><b>Regalos</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
+      <div class="mo">Tamaño <input type="range" id="aMTam" min="120" max="800" step="10"> <span id="aMTamV"></span>
+        · Dura <select id="aMHasta"><option value="duracion">los segundos de «En pantalla»</option><option value="video">lo que dure el vídeo (máx. 30 s)</option></select>
+        <label title="Sin marcar: el vídeo va en silencio y la voz suena encima"><input type="checkbox" id="aMSon"> Sonido del vídeo (la voz va después)</label></div>
+      <div class="mut" id="aMMsg">Si un tipo no tiene archivo, usa el de «Todas las alertas». Sin ninguno, la alerta sale como siempre (con la foto de la persona).</div>
+      <input type="file" id="aMFile" accept=".gif,.png,.apng,.webp,.jpg,.jpeg,.mp4,.webm" hidden>
+    </div></section>
   <section class="oz" data-oz="encuesta"><p class="ozh">La encuesta que aparece sola cuando hay una en el chat.</p>
     <div class="orow"><div class="prev pd"><iframe data-src="/encuesta.html?demo=1&bg=1" title="Vista previa de la encuesta"></iframe></div><div class="ctl" data-ctl="encuesta"></div></div></section>
   <section class="oz" data-oz="chat"><p class="ozh">Los mensajes del chat pasando (fuente de 450 × 900).</p>
     <div class="orow"><div class="prev pc"><iframe data-src="/chat.html?demo=1&bg=1" title="Vista previa del chat"></iframe></div><div class="ctl" data-ctl="chat"></div></div></section>
-  <section class="oz" data-oz="eventos"><p class="ozh">Cómo funciona <b>⚡ Automático</b>. Todo se queda guardado: al activarlo, ya sale así. El aspecto en pantalla se cambia en la pestaña «⚡ Alertas automáticas».</p>
+  <section class="oz" data-oz="eventos"><p class="ozh">Cómo funciona <b>Automático</b>. Todo se queda guardado: al activarlo, ya sale así. El aspecto en pantalla se cambia en la pestaña «Alertas automáticas».</p>
           <div id="aSet">
             <div class="r">Qué sale: <label><input type="checkbox" data-at="superchat">Super Chats</label><label><input type="checkbox" data-at="sticker">Stickers</label><label><input type="checkbox" data-at="member">Miembros nuevos</label><label><input type="checkbox" data-at="milestone">Aniversarios</label><label><input type="checkbox" data-at="gift">Regalos de membresías</label><label><input type="checkbox" data-at="regaloyt">Regalos (Jewels)</label></div>
             <div class="r"><b>Qué lee la voz:</b> <label><input type="checkbox" data-al="nombre">El nombre</label><label><input type="checkbox" data-al="monto">El monto</label><label><input type="checkbox" data-al="mensaje">El mensaje</label> <span class="mut" id="aEj"></span></div>
-            <div class="r"><label><input type="checkbox" id="aVoz"> 🔊 Leer en voz alta</label> <select id="aVozN" title="Voz de Windows"></select> <label><input type="checkbox" id="aSon"> «ding»</label></div>
+            <div class="r"><label><input type="checkbox" id="aVoz"> Leer en voz alta</label> <select id="aVozN" title="Voz de Windows"></select> <label><input type="checkbox" id="aSon"> «ding»</label></div>
             <div class="r">Volumen <input type="range" id="aVol" min="0" max="100"> En pantalla <input type="number" id="aDur" min="3" max="30"> s</div>
             <div class="r">Leer Super Chats desde <input type="number" id="aMin" min="0" step="1"> (importe; 0 = todos) · leer como mucho <input type="number" id="aMax" min="20" max="500" step="10"> letras</div>
-            <div class="r"><button id="aTest">▶ Probar con un Super Chat</button><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
+            <div class="r">Super Chats: que salgan solo desde <input type="number" id="aMinV" min="0" step="1"> (importe; 0 = todos)</div>
+            <div class="r raf"><label><input type="checkbox" id="aRaf"> <b>Modo ráfaga</b></label> <span class="mut">Actívalo si tu chat va muy rápido y las alertas se acumulan. Primero salen los Super Chats (los de más dinero antes); si hay 3 o más esperando, cada alerta dura menos y los miembros y regalos salen sin voz; varios miembros nuevos seguidos salen juntos en una sola alerta; y los miembros o regalos que llevan más de 2 minutos esperando se descartan. Los Super Chats nunca se descartan.</span></div>
+            <div class="r"><button id="aTest">Probar con un Super Chat</button><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
           </div>
   </section>
   <div class="ofoot"><button id="optsResetZ" title="Solo la pestaña que estás viendo">Restablecer esta pestaña</button><button id="optsReset" title="Volver a los valores de serie">Restablecer todo</button><button id="optsOk" class="primary">Listo</button></div>
@@ -420,25 +489,26 @@
   <div id="chatZone">
     <div class="zl">💬 Chat
       <span class="ztools">
-        <button class="zb" data-pop="popTest">🧪 Probar</button>
+        <button class="zb" data-pop="popTest">Probar</button>
+        <button class="zb" id="zMus" title="Abrir la música">🎵 Música</button>
         <button class="zb" id="diagBtn">🩺 Diagnóstico</button>
       </span>
     </div>
     <header>
-      <input id="src" placeholder="Pega el enlace del directo o el @ de tu canal (ej. @tucanal)">
-      <button class="primary" id="go">Conectar</button>
-      <button class="danger" id="stop">Desconectar</button>
-      <span class="pill" id="st"><span class="dot"></span><span id="stt">Sin conectar</span></span>
+      <span class="pill" id="st"><span class="dot"></span><i class="pf pf-yt"></i><span id="stt">Sin conectar</span></span>
+      <span id="platChips"></span>
+      <button class="conbtn" data-pop="popPlat" title="Conectar o cambiar YouTube, Twitch y Kick">Plataformas</button>
     </header>
+    <div id="vista"></div>
     <main>
       <section class="col">
         <div class="tools">
           <button class="tab on" data-f="all">Todo<span class="n" id="n-all"></span></button>
-          <button class="tab" data-f="paid">💰 Super Chats<span class="n" id="n-paid"></span></button>
-          <button class="tab" data-f="members">⭐ Miembros<span class="n" id="n-members"></span></button>
-          <button class="tab" data-f="mods">🛡️ Mods</button>
-          <button class="tab" data-f="q">❓ Preguntas<span class="n" id="n-q"></span></button>
-          <input id="q" placeholder="Buscar nombre o texto…">
+          <button class="tab" data-f="paid">Super Chats<span class="n" id="n-paid"></span></button>
+          <button class="tab" data-f="members">Miembros<span class="n" id="n-members"></span></button>
+          <button class="tab" data-f="mods">Mods</button>
+          <button class="tab" data-f="q">Preguntas<span class="n" id="n-q"></span></button>
+          <input id="q" placeholder="Buscar nombre o texto…" title="Buscar en el chat por nombre o texto">
         </div>
         <div id="list"><div id="paused">⏸ Pausado — <span id="pn">0</span> nuevos · clic para seguir</div></div>
       </section>
@@ -446,11 +516,12 @@
         <h2 id="featH">En pantalla ahora <span class="vivoTag">● EN VIVO</span></h2>
         <div id="featured"><div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div></div>
        <div id="poll"></div>
-        <h2>Super Chats y eventos <span class="aDer"><label class="autoSw" title="Sacar en OBS cada Super Chat y evento al momento.&#10;Antes de activarlo, configúralo (voz, qué lee, qué sale…) con ⚙ o en 🎨 Opciones → 🔔 Super Chats y eventos."><input type="checkbox" id="aAuto"> Automático</label><button id="aCfg2" class="aAtajo" title="Configurar el automático: voz, qué lee, qué sale, «ding»…&#10;(🎨 Opciones → 🔔 Super Chats y eventos)">⚙</button></span></h2>
+        <h2>Super Chats y eventos <span class="aDer"><label class="autoSw" title="Sacar en OBS cada Super Chat y evento al momento.&#10;Antes de activarlo, configúralo (voz, qué lee, qué sale…) con ⚙ o en Opciones → Super Chats y eventos."><input type="checkbox" id="aAuto"> Automático</label><button id="aCfg2" class="aAtajo" title="Configurar el automático: voz, qué lee, qué sale, «ding»…&#10;(Opciones → Super Chats y eventos)">⚙</button></span></h2>
         <div id="aBox">
           <div class="aw" id="aAviso"></div>
           <div class="ast"><span id="aSt">Esperando…</span><button id="aSkip" title="Cortar la alerta que está sonando">⏭</button><button id="aCfg" title="Ajustes del automático">⚙</button></div>
-</div>        <div id="paid"></div>
+</div>        <button id="ocultos" title="Volver a ver los de todas las plataformas"></button>
+        <div id="paid"></div>
       </aside>
     </main>
     <div id="mbar">
@@ -529,6 +600,7 @@
   const mz = document.getElementById('musicZone'), split = document.getElementById('split');
   const savedW = localStorage.getItem('musicW'); if (savedW) mz.style.setProperty('--mw', savedW + 'px');
   split.addEventListener('pointerdown', e => {
+    if (e.button) return; e.preventDefault(); getSelection().removeAllRanges();   // sin seleccionar texto al arrastrar
     split.setPointerCapture(e.pointerId); split.classList.add('drag');
     const move = ev => { const r = mz.getBoundingClientRect(); const w = Math.round((r.right - ev.clientX) / Z); mz.style.setProperty('--mw', w + 'px'); localStorage.setItem('musicW', w); };
     const up = () => { split.classList.remove('drag'); split.removeEventListener('pointermove', move); split.removeEventListener('pointerup', up); };
@@ -629,7 +701,7 @@
   $('#mFade').oninput = e => $('#mFadeN').textContent = e.target.value + ' s';
   $('#mFade').onchange = e => { mapi({ action: 'fade', fade: +e.target.value }); e.target.blur(); };
   $('#chips').onclick = e => { const c = e.target.closest('.chip'); if (!c) return; const i = +c.dataset.i; if (MU.playing && MU.slot === i) mapi({ action: 'stop' }); else mapi({ action: 'play', slot: i }); };
-  $('#bOpen').onclick = () => document.body.classList.add('mopen');
+  $('#bOpen').onclick = $('#zMus').onclick = () => document.body.classList.add('mopen');
   $('#mClose').onclick = () => document.body.classList.remove('mopen');
   $('#trackList').onclick = e => { const d = e.target.closest('[data-t]'); if (d) mapi({ action: 'play', track: d.dataset.t }); };
   $('#mTracks').onclick = () => { const o = document.body.classList.toggle('tracks'); $('#mTracks').textContent = o ? 'Todas ▴' : 'Todas ▾'; };
@@ -689,8 +761,9 @@
     $('#aBox').title = (c.voz ? 'Automático con voz' : 'Automático sin voz') + ': TODOS los Super Chats y eventos salen en OBS al momento, sin revisar ni filtrar. ⏭ corta el que suena.';
     $('#aAviso').innerHTML = `⚠ <b>Automático activado${c.voz ? ' con voz' : ' sin voz'}:</b> TODOS los Super Chats y eventos salen en OBS${c.voz ? ' y se leen en voz alta' : ''} al momento, <b>sin revisar ni filtrar</b>. Usa ⏭ para cortar uno.`;
     ejemploLectura(c);
-    const act = s.actual ? `🔔 Sonando: ${esc(s.actual.name)}${s.actual.label ? ' (' + esc(s.actual.label) + ')' : ''}` : 'Esperando Super Chats y eventos…';
+    const act = s.actual ? `Sonando: ${esc(s.actual.name)}${s.actual.label ? ' (' + esc(s.actual.label) + ')' : ''}` : 'Esperando Super Chats y eventos…';
     $('#aSt').innerHTML = act + (s.cola ? ` · <b>${s.cola}</b> en cola` : '');
+    pintarMedia(c);
     if (document.activeElement && $('#aSet').contains(document.activeElement)) return;   // no pisar lo que se está tocando
     document.querySelectorAll('[data-at]').forEach(x => x.checked = !!c.tipos[x.dataset.at]);
     document.querySelectorAll('[data-al]').forEach(x => x.checked = !!(c.leer || {})[x.dataset.al]);
@@ -699,7 +772,54 @@
     if (sel.options.length !== vs.length + 1) sel.innerHTML = '<option value="">Voz de Windows (automática)</option>' + vs.map(v => `<option>${esc(v)}</option>`).join('');
     sel.value = c.vozNombre || '';
     $('#aVol').value = Math.round(c.volumen * 100); $('#aDur').value = c.duracion; $('#aMin').value = c.minLeer; $('#aMax').value = c.maxLetras;
+    $('#aMinV').value = c.minMostrar || 0; $('#aRaf').checked = !!c.rafaga;
   }
+  // ---- imagen o vídeo de las alertas (Opciones → Alertas automáticas)
+  function pintarMedia(c){
+    const md = c.media || {};
+    document.querySelectorAll('#aMed .mr').forEach(r => {
+      const x = md[r.dataset.mt], n = r.querySelector('.mn');
+      n.textContent = x ? (x.video ? '🎬 ' : '🖼 ') + x.nombre + (x.video && x.seg ? ` · ${Math.round(x.seg)} s` : '') : (r.dataset.mt === 'todos' ? 'Ninguno' : 'El de «Todas»');
+      n.classList.toggle('on', !!x); n.title = x ? x.nombre : '';
+      r.querySelector('.mQ').disabled = !x;
+    });
+    medDemo(c);
+    if (document.activeElement && $('#aMed').contains(document.activeElement)) return;
+    $('#aMTam').value = c.mediaTam || 360; $('#aMTamV').textContent = (c.mediaTam || 360) + ' px';
+    $('#aMHasta').value = c.mediaHasta || 'duracion'; $('#aMSon').checked = !!c.mediaSonido;
+  }
+  // la vista previa de «Alertas automáticas» enseña el archivo (el de Super Chats, o el de «Todas»)
+  function medDemo(c){
+    c = c || (ALS && ALS.cfg); if (!c) return;
+    const f = document.querySelector('iframe[data-src^="/alertas.html"]'); if (!f || !f.contentWindow || !f.getAttribute('src')) return;
+    const x = (c.media || {}).superchat || (c.media || {}).todos;
+    const media = x ? { url: '/alerta-media/' + encodeURIComponent(x.archivo), video: !!x.video, tam: c.mediaTam || 360, hasta: 'duracion', sonido: false } : null;
+    try { f.contentWindow.postMessage({ t: 'mediaDemo', media }, location.origin); } catch {}
+  }
+  const aMMsg = (t, cls) => { const m = $('#aMMsg'); m.textContent = t; m.className = 'mut ' + (cls || ''); };
+  // duración de un vídeo antes de subirlo (para «lo que dure el vídeo» y para que la voz espere)
+  const durVideo = f => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata';
+    v.onloadedmetadata = () => { ok(isFinite(v.duration) ? v.duration : 0); URL.revokeObjectURL(u); }; v.onerror = () => { ok(0); URL.revokeObjectURL(u); }; v.src = u; });
+  let mTipo = 'todos';
+  document.querySelectorAll('#aMed .mE').forEach(b => b.onclick = () => { mTipo = b.closest('.mr').dataset.mt; $('#aMFile').value = ''; $('#aMFile').click(); });
+  document.querySelectorAll('#aMed .mQ').forEach(b => b.onclick = () => aEnviar({ mediaQuitar: b.closest('.mr').dataset.mt }, true));
+  $('#aMFile').onchange = async () => {
+    const f = $('#aMFile').files[0]; if (!f) return;
+    if (f.size > 20 * 1024 * 1024) return aMMsg(`«${f.name}» pesa ${(f.size / 1048576).toFixed(1)} MB: el máximo son 20 MB. Un vídeo MP4 o WebM pesa mucho menos que un GIF.`, 'err');
+    const video = /\.(mp4|webm)$/i.test(f.name), seg = video ? await durVideo(f) : 0;
+    aMMsg('Subiendo ' + f.name + '…');
+    try {
+      const r = await fetch(`/api/alerta-media?tipo=${mTipo}&nombre=${encodeURIComponent(f.name)}&seg=${seg.toFixed(2)}`, { method: 'POST', headers: { 'x-key': KEY }, body: f });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo subir');
+      showAlertas(j.alertas);
+      const pesado = /\.gif$/i.test(f.name) && f.size > 5 * 1024 * 1024;
+      aMMsg(pesado ? `Listo, pero este GIF pesa ${(f.size / 1048576).toFixed(1)} MB y hará trabajar más a OBS. Un MP4 o WebM se vería igual y cargaría menos.`
+        : video && seg > 30 ? `Listo. El vídeo dura ${Math.round(seg)} s; en la alerta se corta a los 30 s.` : 'Listo. Pulsa «Probar» en «Super Chats y eventos» para verlo en OBS.', pesado ? 'err' : 'ok');
+    } catch (e) { aMMsg(e.message, 'err'); }
+  };
+  $('#aMTam').oninput = e => { $('#aMTamV').textContent = e.target.value + ' px'; aEnviar({ mediaTam: Number(e.target.value) }); };
+  $('#aMHasta').onchange = e => aEnviar({ mediaHasta: e.target.value }, true);
+  $('#aMSon').onchange = e => aEnviar({ mediaSonido: e.target.checked }, true);
   const aEnviar = (cambio, ya) => { clearTimeout(aT); aT = setTimeout(() => api('alertas', cambio).then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {}), ya ? 0 : 250); };
   // ejemplo de lo que diría la voz con lo elegido (mismas reglas que alertas.js)
   function ejemploLectura(c){
@@ -711,7 +831,7 @@
   document.querySelectorAll('[data-al]').forEach(x => x.onchange = () => aEnviar({ leer: { [x.dataset.al]: x.checked } }, true));
   $('#aAuto').onchange = e => {
     const voz = !ALS || ALS.cfg.voz;
-    if (e.target.checked && !confirm('¿Activar las alertas automáticas' + (voz ? ' CON VOZ' : ' SIN VOZ') + '?\n\nTODOS los Super Chats y eventos saldrán en OBS' + (voz ? ' y se leerán en voz alta' : '') + ' al momento, sin revisar ni filtrar.\n\nSe usan los ajustes guardados en 🎨 Opciones → 🔔 Super Chats y eventos (botón ⚙ al lado).\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
+    if (e.target.checked && !confirm('¿Activar las alertas automáticas' + (voz ? ' CON VOZ' : ' SIN VOZ') + '?\n\nTODOS los Super Chats y eventos saldrán en OBS' + (voz ? ' y se leerán en voz alta' : '') + ' al momento, sin revisar ni filtrar.\n\nSe usan los ajustes guardados en Opciones → Super Chats y eventos (botón ⚙ al lado).\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
     aEnviar({ auto: e.target.checked }, true);
     if (e.target.checked) { $('#aBox').classList.add('avisa'); clearTimeout(window.__avisoT); window.__avisoT = setTimeout(() => $('#aBox').classList.remove('avisa'), 8000); }
   };
@@ -728,6 +848,8 @@
   $('#aDur').onchange = e => aEnviar({ duracion: Number(e.target.value) }, true);
   $('#aMin').onchange = e => aEnviar({ minLeer: Number(e.target.value) }, true);
   $('#aMax').onchange = e => aEnviar({ maxLetras: Number(e.target.value) }, true);
+  $('#aMinV').onchange = e => aEnviar({ minMostrar: Number(e.target.value) }, true);
+  $('#aRaf').onchange = e => aEnviar({ rafaga: e.target.checked }, true);
 
   // ---- Encuesta de YouTube (se ve sola en OBS; aquí se puede ocultar)
   // la encuesta solo está en el panel mientras dura y 30 s después de terminar (como en OBS); luego se quita sola
@@ -756,8 +878,8 @@
   const pct = v => Math.round(v * 100) + ' %';
   const POS = [['top', '⬆ Arriba'], ['center', '↕ Centro'], ['bottom', '⬇ Abajo']];
   const ALIGN = [['left', '◧ Izquierda · crece →'], ['center', '▣ Centro · crece ↔'], ['right', '◨ Derecha · ← crece']];
-  const DONA = [['si', '✨ Sí, con estrellitas'], ['quieto', 'Sí, sin animación'], ['no', 'No (como un mensaje)']];
-  const ENTRADA = [['arriba', '⬇ Desde arriba'], ['abajo', '⬆ Desde abajo'], ['izquierda', '➡ Desde la izquierda'], ['derecha', '⬅ Desde la derecha'], ['aparecer', '✨ Aparecer']];
+  const DONA = [['si', 'Sí, con estrellitas'], ['quieto', 'Sí, sin animación'], ['no', 'No (como un mensaje)']];
+  const ENTRADA = [['arriba', '⬇ Desde arriba'], ['abajo', '⬆ Desde abajo'], ['izquierda', '➡ Desde la izquierda'], ['derecha', '⬅ Desde la derecha'], ['aparecer', 'Aparecer']];
   const CTL = {
     destacado: [['diseno', 'Diseño', 'sel'], ['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
       ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Ancho máximo (mensajes largos)', 'pct', 25, 95],
@@ -770,7 +892,7 @@
     chat: [['diseno', 'Diseño', 'sel'], ['tam', 'Tamaño', 'rng', 60, 200],
       ['flujo', 'Dirección del chat', 'seg', [['sube', '⬆ Los nuevos salen abajo y suben'], ['baja', '⬇ Los nuevos salen arriba y bajan']]],
       ['lado', 'Lado', 'seg', [['left', '◧ Izquierda'], ['right', '◨ Derecha']]],
-      ['entrada', 'Animación de entrada', 'lst', [['abajo', '⬆ Desde abajo'], ['arriba', '⬇ Desde arriba'], ['lado', '↔ Desde su lado'], ['aparecer', '✨ Aparecer']]],
+      ['entrada', 'Animación de entrada', 'lst', [['abajo', '⬆ Desde abajo'], ['arriba', '⬇ Desde arriba'], ['lado', '↔ Desde su lado'], ['aparecer', 'Aparecer']]],
       ['donacion', 'Donaciones con foto grande', 'lst', DONA]],
   };
   // dibujar los controles una vez
@@ -797,6 +919,11 @@
   //      La pantalla se divide en tercios: se suelta en un tercio y se ajusta a ese punto (pos + align en el servidor).
   const MX = { left: 14, center: 50, right: 86 }, MY = { top: 16, center: 50, bottom: 84 };
   const NOMP = { top: 'Arriba', center: 'Centro', bottom: 'Abajo' }, NOMA = { left: 'izquierda', center: 'centro', right: 'derecha' };
+  // la vista previa no se puede seleccionar por dentro (misma app, así que se le puede poner el estilo)
+  function sinSeleccion(f){
+    try { const d = f.contentDocument, s = d.createElement('style');
+      s.textContent = '*{user-select:none!important;-webkit-user-select:none!important;-webkit-user-drag:none!important}'; d.head.appendChild(s); } catch {}
+  }
   function crearMapa(zona){
     const prev = document.querySelector(`.oz[data-oz="${zona}"] .prev`);
     if (!prev || prev.querySelector('.pmap')) return;
@@ -810,10 +937,13 @@
       return { x, y, a: x < 33.3 ? 'left' : x < 66.6 ? 'center' : 'right', p: y < 33.3 ? 'top' : y < 66.6 ? 'center' : 'bottom' }; };
     const mover = e => { const c = donde(e); mano.style.left = Math.min(97, Math.max(3, c.x)) + '%'; mano.style.top = Math.min(95, Math.max(5, c.y)) + '%'; marcar(m, c.p, c.a); };
     let arr = false;
-    m.onpointerdown = e => { arr = true; m.setPointerCapture(e.pointerId); m.classList.add('arr'); mover(e); };
+    // preventDefault: que el navegador no empiece a seleccionar texto ni a arrastrar imágenes de la vista previa
+    m.onpointerdown = e => { if (e.button) return; e.preventDefault(); getSelection().removeAllRanges(); document.body.classList.add('arrastrando');
+      arr = true; m.setPointerCapture(e.pointerId); m.classList.add('arr'); mover(e); };
     m.onpointermove = e => { if (arr) mover(e); };
+    m.ondragstart = m.onselectstart = m.oncontextmenu = m.onmousedown = m.ondblclick = e => e.preventDefault();
     m.onpointerup = m.onpointercancel = e => {
-      if (!arr) return; arr = false; m.classList.remove('arr');
+      if (!arr) return; arr = false; m.classList.remove('arr'); document.body.classList.remove('arrastrando');
       const c = donde(e); ponerMapa(zona, c.p, c.a); enviarOpts({ [zona]: { pos: c.p, align: c.a } });
     };
   }
@@ -861,7 +991,7 @@
       const on = s.dataset.oz === z, f = s.querySelector('iframe');
       s.classList.toggle('on', on);
       if (!f) return;   // la pestaña de Super Chats y eventos no tiene vista previa
-      if (on && $('#opts').classList.contains('on')) { if (!f.getAttribute('src')) f.src = f.dataset.src; } else f.removeAttribute('src');
+      if (on && $('#opts').classList.contains('on')) { if (!f.getAttribute('src')) { f.src = f.dataset.src; f.onload = () => { sinSeleccion(f); medDemo(); }; } } else f.removeAttribute('src');
     });
   }
   document.querySelectorAll('#opts .otabs button').forEach(b => b.onclick = () => verZona(b.dataset.oz));
@@ -960,17 +1090,108 @@
     else if (s.state === 'retrying') { pill.classList.add('wait'); t.textContent = 'Reconectando… (' + (s.error||'') + ')'; }
     else if (s.state === 'ended') { pill.classList.add('err'); t.textContent = 'El directo terminó'; }
     else if (s.state === 'error') { pill.classList.add('err'); t.textContent = s.error; }
+    YT_CANAL = (s && s.channel) || (ESTADO === 'idle' ? '' : YT_CANAL);
+    YT_TITULO = (s && s.title) || (ESTADO === 'idle' ? '' : YT_TITULO);
+    setTimeout(() => showPlat());
   }
+  const platDe = v => /twitch\.tv\//i.test(v) ? 'twitch' : /kick\.com\//i.test(v) ? 'kick' : 'yt';
   $('#go').onclick = async () => {
     const v = $('#src').value.trim(); if (!v) return $('#src').focus();
+    const pl = platDe(v);
+    if (pl !== 'yt') {   // Twitch/Kick: se añade como etiqueta y la barra vuelve a lo de YouTube
+      try { await api('plat', { plat: pl, canal: v }); $('#src').value = CONECTADO_A; botonesConexion(); } catch (e) { alert(e.message); }
+      return;
+    }
     setStatus({state:'connecting'});
     try { await api('connect', {input: v}); } catch (e) { setStatus({state:'error', error:e.message}); }
   };
   $('#src').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
   $('#stop').onclick = () => api('disconnect').catch(()=>{});
 
+
+  // ---- All Update: Twitch y Kick (etiquetas junto a Conectar y pestaña Plataformas)
+  let PLAT = {}, GUARD = {}, YT_CANAL = '', YT_TITULO = '';
+  const TXT_EST = s => !s || s.state === 'idle' ? 'Sin conectar' : s.state === 'live' ? 'Conectado' : s.state === 'connecting' ? (s.error ? 'Reconectando… ' + s.error : 'Conectando…') : 'Error: ' + (s.error || '');
+  const CLS_EST = s => !s ? '' : s.state === 'live' ? 'live' : s.state === 'connecting' ? 'wait' : s.state === 'error' ? 'err' : '';
+  function showPlat(p, g){
+    if (p) PLAT = p; if (g) GUARD = g;
+    // YouTube entra en la misma lista que Twitch y Kick
+    const yt = ESTADO === 'idle' ? null : { plat: 'yt', state: ESTADO === 'retrying' ? 'connecting' : ESTADO === 'ended' ? 'error' : ESTADO, canal: YT_CANAL, nombre: YT_CANAL, title: YT_TITULO, error: ESTADO === 'ended' ? 'El directo terminó' : $('#stt').textContent };
+    const activas = [...(yt ? [['yt', yt]] : []), ...Object.entries(PLAT).filter(([, s]) => s && s.state !== 'idle')];
+    if (soloPlat && !activas.some(([k]) => k === soloPlat)) { soloPlat = ''; setTimeout(redraw); }   // se desconectó la que mirabas
+    if (activas.some(([k]) => k !== 'yt')) document.body.classList.add('multi');
+    const chip = ([k, s]) => `<span class="pchip ${CLS_EST(s)}${soloPlat === k ? ' solo' : soloPlat ? ' apag' : ''}" data-pl="${k}" title="${esc(NOMBRE_PLAT[k] + ': ' + TXT_EST(s) + (s.title ? ' · ' + s.title : ''))}&#10;Clic: ver solo el chat de ${NOMBRE_PLAT[k]} (otro clic: volver al combinado)"><i class="pf pf-${k}"></i>${esc(s.nombre || s.canal || NOMBRE_PLAT[k])}<span class="dot"></span>${k === 'yt' ? '' : `<button data-x="${k}" title="Desconectar ${NOMBRE_PLAT[k]}">✕</button>`}</span>`;
+    $('#platChips').innerHTML = (activas.length > 1 ? `<span class="pchip todas${soloPlat ? '' : ' solo'}" data-pl="" title="Ver el chat de todas las plataformas juntas">Todas</span>` : '') + activas.map(chip).join('');
+    // línea de debajo: qué chat estás viendo
+    const v = $('#vista'), dir = s => s.state === 'live' ? (s.enVivo === false ? 'Conectado (sin directo ahora)' : 'En directo') : TXT_EST(s);
+    const det = ([k, s]) => `<i class="pf pf-${k}"></i> <b>${esc(s.nombre || s.canal || NOMBRE_PLAT[k])}</b> · ${esc(dir(s))}${s.title ? ' · ' + esc(s.title) : ''}`;
+    const sel = activas.find(([k]) => k === soloPlat);
+    if (!activas.length) { v.className = ''; v.innerHTML = '<span class="vt">Sin conectar · pulsa <b>Plataformas</b> para conectar YouTube, Twitch o Kick</span>'; }
+    else if (sel) { v.className = 'solo'; v.innerHTML = `<span class="vt">Viendo <b>solo ${NOMBRE_PLAT[soloPlat]}</b> · ${det(sel)}</span><button data-todas title="Volver al chat combinado">Ver todas</button>`; }
+    else if (activas.length > 1) { v.className = 'comb'; v.innerHTML = `<span class="vt"><b>Chat combinado</b> · ${activas.map(([k, s]) => `<i class="pf pf-${k}"></i> ${esc(s.nombre || s.canal || NOMBRE_PLAT[k])}`).join(' + ')} · pulsa una para ver solo esa</span>`; }
+    else { v.className = ''; v.innerHTML = `<span class="vt">${det(activas[0])}</span>`; }
+    for (const k of ['twitch', 'kick']) {
+      const s = PLAT[k], inp = $('#plc-' + k), b = $('#plb-' + k), st = $('#plst-' + k);
+      if (!inp) continue;
+      if (document.activeElement !== inp && !inp.value && GUARD[k] && GUARD[k].canal) inp.value = GUARD[k].canal;
+      const act = s && s.state !== 'idle';
+      botonesPlat(k);
+      st.innerHTML = s ? esc(TXT_EST(s)) + (act && s.canal ? '<small>Canal: ' + esc(s.canal) + '</small>' : '') : 'Próximamente'; st.className = 'plst ' + CLS_EST(s);
+      if (!s) { inp.disabled = b.disabled = $('#pls-' + k).disabled = true; }
+    }
+    $('#plst-yt').innerHTML = esc($('#stt').textContent) + (YT_CANAL && ['live', 'connecting', 'retrying'].includes(ESTADO) ? '<small>Canal: ' + esc(YT_CANAL) + '</small>' : '');
+    $('#plst-yt').className = 'plst ' + (ESTADO === 'live' ? 'live' : ESTADO === 'error' ? 'err' : '');
+  }
+  $('#platChips').onclick = e => {
+    const x = e.target.closest('[data-x]'); if (x) { e.stopPropagation(); if (soloPlat === x.dataset.x) soloPlat = ''; api('plat', { plat: x.dataset.x, accion: 'desconectar' }).catch(() => {}); redraw(); return; }
+    const c = e.target.closest('.pchip'); if (!c) return;
+    soloPlat = !c.dataset.pl || soloPlat === c.dataset.pl ? '' : c.dataset.pl;   // clic: solo esa; otro clic o «Todas»: combinado
+    showPlat(); redraw();
+  };
+  $('#vista').onclick = e => { if (e.target.closest('[data-todas]')) { soloPlat = ''; showPlat(); redraw(); } };
+  // Twitch y Kick: los mismos botones que YouTube (Conectar → Conectando… → ✓ Conectado, o «Cambiar» si escribes otro canal; Desconectar)
+  const CANAL_DE = {
+    twitch: v => (v.match(/twitch\.tv\/(?:.*?\/)?u\/([a-z0-9_]{3,25})/i) || v.match(/twitch\.tv\/(?:popout\/|embed\/)?([a-z0-9_]{3,25})/i) || v.match(/^@?([a-z0-9_]{3,25})$/i) || [])[1],
+    kick: v => (v.match(/kick\.com\/(?:popout\/)?([a-z0-9_-]{2,40})/i) || v.match(/^@?([a-z0-9_-]{2,40})$/i) || [])[1] };
+  function botonesPlat(k){
+    const s = PLAT[k], go = $('#plb-' + k), stop = $('#pls-' + k); if (!go || !s) return;
+    const activo = s.state !== 'idle' && s.state !== 'error';
+    const v = (CANAL_DE[k]($('#plc-' + k).value.trim()) || '').toLowerCase();
+    const otro = activo && v && v !== String(s.canal || '').toLowerCase();
+    go.disabled = activo && !otro;
+    go.textContent = s.state === 'connecting' && !otro ? 'Conectando…' : otro ? 'Cambiar' : activo ? '✓ Conectado' : 'Conectar';
+    go.title = otro ? 'Conectar a este otro canal' : activo ? 'Ya estás conectado. Para cambiar de canal, escribe otro.' : '';
+    stop.disabled = !activo;
+    stop.title = activo ? 'Dejar de leer este chat' : 'No estás conectado';
+  }
+  for (const k of ['twitch', 'kick']) {
+    const b = $('#plb-' + k); if (!b) continue;
+    b.onclick = () => api('plat', { plat: k, canal: $('#plc-' + k).value.trim() }).catch(e => alert(e.message));
+    $('#pls-' + k).onclick = () => api('plat', { plat: k, accion: 'desconectar' }).catch(e => alert(e.message));
+    $('#plc-' + k).addEventListener('keydown', e => { if (e.key === 'Enter' && !b.disabled) b.click(); });
+    $('#plc-' + k).addEventListener('input', () => botonesPlat(k));
+  }
+  $('#kRep').onclick = async () => { $('#kMsg').textContent = 'Reparando…'; try { const r = await api('kick-reparar'); $('#kMsg').textContent = r.detalle; } catch (e) { $('#kMsg').textContent = e.message; } };
+  $('#kInf').onclick = async () => { try { const r = await api('kick-informe'); await navigator.clipboard.writeText(r.texto); $('#kMsg').textContent = 'Informe copiado. Pégalo en un mensaje.'; } catch (e) { $('#kMsg').textContent = 'No se pudo copiar: ' + e.message; } };
+  $('#plTodas').onclick = async () => {
+    if ($('#src').value.trim() && !['live', 'connecting'].includes(ESTADO)) $('#go').click();
+    for (const k of ['twitch', 'kick']) {
+      const canal = $('#plc-' + k).value.trim() || (GUARD[k] && GUARD[k].canal);
+      if (canal && PLAT[k] && PLAT[k].state === 'idle') await api('plat', { plat: k, canal }).catch(() => {});
+    }
+  };
+  // ---- la columna de Super Chats y eventos sigue la plataforma elegida (solo en el panel: Automático y OBS siempre con todas)
+  function contarOcultos(){
+    const b = $('#ocultos');
+    paidBox.dataset.solo = soloPlat || '';
+    if (!soloPlat) { b.classList.remove('on'); return; }
+    const n = [...paidBox.children].filter(x => x.dataset.plat !== soloPlat).length;
+    b.textContent = `Solo ${NOMBRE_PLAT[soloPlat]}` + (n ? ` · ${n} de otras plataformas ocultos · ver todas` : ' · ver todas');
+    b.classList.add('on');
+  }
+  $('#ocultos').onclick = () => { soloPlat = ''; showPlat(); redraw(); };
   // ---- filtros
-  let filter = 'all', query = '';
+  let filter = 'all', query = '', soloPlat = '';
   const isPaid = m => m.type === 'superchat' || m.type === 'sticker';
   const isEvent = m => ['member','gift','milestone','giftreceived','regaloyt'].includes(m.type);
   const isQ = m => m.type === 'chat' && /\?/.test(m.text || m.html || '');
@@ -979,6 +1200,7 @@
     if (filter === 'members' && !(isEvent(m) || (m.roles||[]).includes('member'))) return false;
     if (filter === 'mods' && !(m.roles||[]).some(r => r === 'mod' || r === 'owner')) return false;
     if (filter === 'q' && !isQ(m)) return false;
+    if (soloPlat && (m.plat || 'yt') !== soloPlat) return false;
     if (query && !((m.name + ' ' + (m.text || m.html || '')).toLowerCase().includes(query))) return false;
     return true;
   };
@@ -996,6 +1218,9 @@
     : `<div class="${cls}" style="background:hsl(${hue(m.name)} 55% 45%)">${esc(String(m.name||'?').charAt(0).toUpperCase())}</div>`;
   const time = ts => new Date(ts).toLocaleTimeString('es', {hour:'2-digit', minute:'2-digit'});
   const content = m => m.html != null ? m.html : esc(m.text);
+  const NOMBRE_PLAT = { yt: 'YouTube', twitch: 'Twitch', kick: 'Kick' };
+  const pfIcon = m => `<i class="pf pf-${m.plat || 'yt'}" title="${NOMBRE_PLAT[m.plat || 'yt']}"></i>`;
+  function vistoPlat(m){ if (m.plat && m.plat !== 'yt' && !document.body.classList.contains('multi')) document.body.classList.add('multi'); }
 
   function rowFor(m){
     const el = document.createElement('div');
@@ -1010,13 +1235,13 @@
       const [bg, ink] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))];
       el.classList.add('paid'); el.style.setProperty('--tier', bg); el.style.setProperty('--ink', ink);
       body = `<span class="amt">${esc(m.label||'')}</span>` + (m.type === 'sticker' ? '<i>Super Sticker</i>' : content(m));
-    } else if (m.type === 'gift') { el.classList.add('event'); body = `🎁 ha regalado <b>${m.count||1}</b> membresías`; }
-    else if (m.type === 'member') { el.classList.add('event'); body = '⭐ Nuevo miembro'; }
+    } else if (m.type === 'gift') { el.classList.add('event'); body = m.plat && m.plat !== 'yt' ? '🎁 ' + esc(m.title || '') : `🎁 ha regalado <b>${m.count||1}</b> membresías`; }
+    else if (m.type === 'member') { el.classList.add('event'); body = m.plat && m.plat !== 'yt' ? '⭐ ' + esc(m.title || 'Nueva suscripción') : '⭐ Nuevo miembro'; }
     else if (m.type === 'milestone') { el.classList.add('event'); body = `⭐ ${esc(m.title||'')} ${content(m)}`; }
-    else if (m.type === 'giftreceived') { el.classList.add('event'); body = '🎁 recibió una membresía de regalo'; }
-    else if (m.type === 'regaloyt') { el.classList.add('event'); body = `🎁 ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? ` <img class="emote gift" src="${esc(m.sticker)}" alt="">` : ''}`; }
+    else if (m.type === 'giftreceived') { el.classList.add('event'); body = m.html ? '🎁 ' + m.html : '🎁 recibió una membresía de regalo'; }
+    else if (m.type === 'regaloyt') { el.classList.add('event'); body = `${m.raid ? '🚀' : '🎁'} ${esc(m.title || 'ha enviado un regalo')}${m.sticker ? ` <img class="emote gift" src="${esc(m.sticker)}" alt="">` : ''}`; }
     else body = content(m);
-    el.innerHTML = `${avatarHTML(m, 'av')}<div class="b">${tags}<span class="nm">${esc(m.name)}</span><span class="tx">${body}</span></div><span class="tm">${time(m.ts)}</span><button class="feat">Destacar</button>`;
+    el.innerHTML = `${avatarHTML(m, 'av')}<div class="b">${pfIcon(m)}${tags}<span class="nm">${esc(m.name)}</span><span class="tx">${body}</span></div><span class="tm">${time(m.ts)}</span><button class="feat">Destacar</button>`;
     if (m.id === featuredId) el.classList.add('is-feat');
     el.addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.style.visibility = 'hidden'; }, true);
     return el;
@@ -1038,6 +1263,7 @@
     else { pending++; $('#pn').textContent = pending; paused.style.display = 'block'; }
   }
   function redraw(){
+    contarOcultos();
     porPintar = [];   // lo pendiente ya entra en el redibujado completo
     [...list.querySelectorAll('.row')].forEach(r => r.remove());
     const sel = all.filter(match).slice(-MAX_ROWS);
@@ -1078,15 +1304,15 @@
   function addPaid(m){
     if (!(isPaid(m) || ['gift','member','milestone','regaloyt'].includes(m.type))) return;
     const el = document.createElement('div');
-    el.className = 'sc-item'; el.dataset.id = m.id;
+    el.className = 'sc-item'; el.dataset.id = m.id; el.dataset.plat = m.plat || 'yt';
     if (isPaid(m)) { const [bg, ink] = TIERS[Math.max(0, Math.min(6, m.tier ?? 0))]; el.style.setProperty('--tier', bg); el.style.setProperty('--ink', ink); }
     else el.classList.add('event');
-    const what = isPaid(m) ? esc(m.label) : m.type === 'gift' ? `🎁 ${m.count||1}` : m.type === 'regaloyt' ? (m.sticker ? `<img class="emote" style="height:1.6em" src="${esc(m.sticker)}" alt="">` : '🎁') : '⭐';
-    const msg = isPaid(m) ? (m.type === 'sticker' ? '<i>Super Sticker</i>' : content(m)) : m.type === 'gift' ? 'Regaló membresías' : m.type === 'regaloyt' ? esc(m.title) : m.type === 'milestone' ? esc(m.title) : 'Nuevo miembro';
-    el.innerHTML = `<div class="h"><span>${esc(m.name)}</span><span>${what}</span></div>${msg ? `<div class="m">${msg}</div>` : ''}`;
+    const what = isPaid(m) ? esc(m.label) : m.type === 'gift' ? `🎁 ${m.count||1}` : m.raid ? '🚀' : m.type === 'regaloyt' ? (m.sticker ? `<img class="emote" style="height:1.6em" src="${esc(m.sticker)}" alt="">` : '🎁') : '⭐';
+    const msg = isPaid(m) ? (m.type === 'sticker' ? '<i>Super Sticker</i>' : content(m)) : m.type === 'gift' ? (m.plat && m.plat !== 'yt' ? esc(m.title || '') : 'Regaló membresías') : m.type === 'regaloyt' ? esc(m.title) : m.type === 'milestone' ? esc(m.title) : (m.plat && m.plat !== 'yt' ? esc(m.title || 'Nueva suscripción') : 'Nuevo miembro');
+    el.innerHTML = `<div class="h"><span>${pfIcon(m)}${esc(m.name)}</span><span>${what}</span></div>${msg ? `<div class="m">${msg}</div>` : ''}`;
     el.title = 'Clic para destacar · otro clic para quitarlo';
     el.onclick = () => feature(m.id);
-    paidBox.prepend(el);
+    paidBox.prepend(el); if (soloPlat) contarOcultos();
     while (paidBox.children.length > 1000) paidBox.lastElementChild.remove();
   }
   // Rehace todo desde lo que manda el servidor: el chat reciente + TODOS los Super Chats,
@@ -1096,7 +1322,7 @@
     const visto = new Set(), lista = [];
     for (const m of [...(importantes || []), ...(history || [])]) if (!visto.has(m.id)) { visto.add(m.id); lista.push(m); }
     lista.sort((a, b) => (a.ts || 0) - (b.ts || 0));
-    lista.forEach(m => { all.push(m); count(m); addPaid(m); });
+    lista.forEach(m => { all.push(m); count(m); addPaid(m); vistoPlat(m); });
     porPintar = []; redraw(); pintarContadores();
   }
   // recorta el chat normal viejo, pero nunca los Super Chats/miembros/regalos
@@ -1106,7 +1332,7 @@
     for (let i = 0; i < all.length && quitar > 0; ) { if (all[i].type === 'chat') { all.splice(i, 1); quitar--; } else i++; }
   }
   function onMsg(m){
-    all.push(m); recortar();
+    all.push(m); recortar(); vistoPlat(m);
     count(m); addPaid(m);
     if (match(m)) porPintar.push(m);
     if (!tanda) tanda = setTimeout(pintarTanda, 100);
@@ -1147,7 +1373,8 @@
         showSalud(d.salud); showUpd(d.update); showObs(d.obs); showOpts(d.estilo, d.disenos);
         setStatus(d.status);
         if (d.lastInput && !$('#src').value) $('#src').value = d.lastInput;
-        cargar(d.history, d.importantes); showFeatured(d.featured); showPoll(d.encuesta); showAlertas(d.alertas);
+        if (['live', 'connecting', 'retrying'].includes(ESTADO) && !CONECTADO_A) { CONECTADO_A = $('#src').value.trim(); botonesConexion(); }   // al recargar el panel ya conectado: «✓ Conectado», no «Cambiar»
+        showPlat(d.plat, d.guardadas); cargar(d.history, d.importantes); showFeatured(d.featured); showPoll(d.encuesta); showAlertas(d.alertas);
         break;
       case 'msg': onMsg(d.m); break;
       case 'status': setStatus(d.status || d.s); break;
@@ -1156,7 +1383,8 @@
       case 'obs': showObs(d.n); break;
       case 'estilo': showOpts(d.e); break;
       case 'actualizando': $('#upd').classList.add('on', 'busy'); $('#updN').textContent = 'Instalando la versión ' + d.version + '… la app se reiniciará sola.'; break;
-      case 'clear': cargar([], d.importantes); break;
+      case 'clear': cargar(d.history || [], d.importantes); break;
+      case 'plat': showPlat(d.p, d.guardadas); break;
       case 'importantes': cargar(all.filter(m => m.type === 'chat'), d.items); break;
       case 'del': {
         const i = all.findIndex(m => m.id === d.id); if (i >= 0) all.splice(i, 1);

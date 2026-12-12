@@ -2,7 +2,7 @@
 //   dist/Directo-<versión>-completo.zip       → para instalar por primera vez (incluye Node, no hay que instalar nada)
 //   dist/Directo-<versión>-actualizacion.zip  → solo el programa; lo usa el botón "Actualizar ahora"
 // Uso: node tools/empaquetar.js
-// Nunca incluye datos personales: ni config.json, ni música, ni registros, ni copias.
+// Nunca incluye datos personales: ni config.json, ni música, ni registros, ni copias, ni las imágenes/vídeos de las alertas.
 'use strict';
 const fs = require('fs');
 const path = require('path');
@@ -10,9 +10,9 @@ const { execFileSync } = require('child_process');
 
 const APP = path.join(__dirname, '..');
 const DIST = path.join(APP, 'dist');
-const ARCHIVOS = ['server.js', 'youtube.js', 'alertas.js', 'app.json', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Instalar.bat',
+const ARCHIVOS = ['server.js', 'youtube.js', 'twitch.js', 'kick.js', 'kick-receta.json', 'alertas.js', 'app.json', 'public', 'tools', 'tests', 'Abrir.vbs', 'Iniciar.bat', 'Instalar.bat',
   'Diagnostico.bat', 'Versiones.bat', 'LEEME.md', 'NOTAS-TECNICAS.md', 'README.md', 'LICENSE', 'CAMBIOS.md', 'REPARAR.md', 'icono.ico', 'musica/LEEME.txt'];
-const PROHIBIDO = /config\.json$|importantes\.json$|registro-|diagnostico\.txt$|muestras-nuevas|versiones[\\/]|\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i;
+const PROHIBIDO = /config\.json$|importantes\.json$|registro-|diagnostico\.txt$|muestras-nuevas|versiones[\\/]|alertas-media[\\/]|voz-tmp[\\/]|\.(mp3|ogg|wav|m4a|aac|flac|opus)$/i;
 
 const info = JSON.parse(fs.readFileSync(path.join(APP, 'app.json'), 'utf8'));
 const v = info.version;

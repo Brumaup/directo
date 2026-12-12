@@ -1,15 +1,17 @@
 # Datos de cada persona: NUNCA se suben
 config.json
+importantes.json
 musica/*
 !musica/LEEME.txt
+alertas-media/
+voz-tmp/
 versiones/
 registro-eventos.jsonl
+registro-eventos.jsonl.old
 registro-servidor.txt
+registro-errores.txt
 diagnostico.txt
 muestras-nuevas/
 # Node portátil y paquetes generados (van en Releases, no en el código)
 node/
-dist/importantes.json
-registro-errores.txt
-registro-eventos.jsonl.old
-voz-tmp/
+dist/
