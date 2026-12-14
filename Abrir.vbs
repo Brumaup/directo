@@ -37,7 +37,34 @@ If Not Funciona() Then
     If Funciona() Then Exit For
   Next
   If Not Funciona() Then
-    MsgBox "La app no ha podido arrancar. Revisa el archivo registro-servidor.txt en la carpeta de la app.", vbExclamation, titulo
+    ' ¿Fue el puerto? (server.js escribe «PUERTO_OCUPADO EACCES|EADDRINUSE» en registro-servidor.txt) [077]
+    Dim reg, txt, quien, r
+    reg = dir & "\registro-servidor.txt" : txt = ""
+    WScript.Sleep 500
+    If fso.FileExists(reg) Then
+      On Error Resume Next
+      txt = fso.OpenTextFile(reg, 1).ReadAll
+      On Error GoTo 0
+    End If
+    If InStr(txt, "PUERTO_OCUPADO EACCES") > 0 Then
+      r = MsgBox("Windows tiene reservado el puerto 3000 que usa Directo." & vbCrLf & _
+        "Pasa a veces tras una actualización de Windows (lo reserva Hyper-V, WSL o Docker)." & vbCrLf & vbCrLf & _
+        "¿Lo arreglo ahora? Windows te pedirá permiso de administrador; reinicia un servicio de red de Windows (unos segundos)." & vbCrLf & _
+        "Después vuelve a abrir Directo.", vbExclamation + vbYesNo, titulo)
+      If r = vbYes Then CreateObject("Shell.Application").ShellExecute "cmd.exe", "/c net stop winnat & net start winnat & timeout /t 3", "", "runas", 1
+    ElseIf InStr(txt, "PUERTO_OCUPADO EADDRINUSE") > 0 Then
+      quien = ""
+      On Error Resume Next
+      Dim ex
+      Set ex = sh.Exec("powershell -NoProfile -WindowStyle Hidden -Command ""(Get-Process -Id (Get-NetTCPConnection -LocalPort 3000 -State Listen).OwningProcess).ProcessName""")
+      quien = Trim(Replace(ex.StdOut.ReadAll, vbCrLf, " "))
+      On Error GoTo 0
+      If quien <> "" Then quien = ": " & quien
+      MsgBox "Otro programa está usando el puerto 3000 que necesita Directo" & quien & "." & vbCrLf & vbCrLf & _
+        "Ciérralo (o quítalo del inicio de Windows) y vuelve a abrir Directo.", vbExclamation, titulo
+    Else
+      MsgBox "La app no ha podido arrancar. Revisa el archivo registro-servidor.txt en la carpeta de la app.", vbExclamation, titulo
+    End If
     WScript.Quit
   End If
 End If

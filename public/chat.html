@@ -92,6 +92,7 @@
 </head>
 <body>
 <div id="chat"></div>
+<script src="/palabras-prohibidas.js"></script>
 <script>
 (function(){
   // ---- se actualiza sola: al reconectar con la app (p. ej. tras actualizarla y reiniciarla) compara esta
@@ -131,7 +132,10 @@
   // nombres larguísimos: se cortan a 30 caracteres con «…» (cuenta bien los emojis)
   const corto = (s, n = 30) => { const a = Array.from(String(s ?? '')); return a.length > n ? a.slice(0, n - 1).join('') + '…' : a.join(''); };
   const TIERS = [['#1e88e5','#fff'],['#00b8d4','#04262c'],['#00bfa5','#02241f'],['#ffb300','#2b1d00'],['#f57c00','#fff'],['#e91e63','#fff'],['#e62117','#fff']];
-  const body = m => m.html != null ? m.html : esc(m.text);
+  // filtro de palabras prohibidas (Opciones → Chat flotante): tapa con ••• solo aquí, en OBS [077]
+  let FILTRO = false, PALABRAS = '';
+  const filtrar = h => FILTRO && window.FiltroPalabras ? window.FiltroPalabras.filtrarHtml(h, PALABRAS) : h;
+  const body = m => filtrar(m.html != null ? m.html : esc(m.text));
   const isPaid = m => m.type === 'superchat' || m.type === 'sticker';
   const isMemberish = m => (m.roles||[]).includes('member') || ['member','gift','milestone','regaloyt'].includes(m.type);
 
@@ -237,7 +241,9 @@
     if (c.diseno && c.diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(c.diseno) + '.css?v=' + (window.__carga || (window.__carga = Date.now())); else link.removeAttribute('href');   // ?v=: OBS no usa una copia vieja del diseño
     document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (c.diseno || 'clasico');
     colocar(c.lado, c.flujo, c.entrada);
-    DON = c.donacion || 'si'; document.body.classList.toggle('quieto', DON === 'quieto');
+    // donaciones siempre con foto grande; solo se elige si hay efectos ('si') o no ('quieto'); un 'no' antiguo cuenta como 'si' [070]
+    DON = c.donacion === 'quieto' ? 'quieto' : 'si'; document.body.classList.toggle('quieto', DON === 'quieto');
+    FILTRO = c.filtro === 'si'; PALABRAS = c.palabras || '';
   }
   const DEMO = P.get('demo') === '1';
 

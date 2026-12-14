@@ -9,8 +9,94 @@ Estado:
 
 ---
 
-## 0.1.3 (12-12) · «All Update» + alertas con imagen o vídeo ✅ publicado
+## 0.1.4 (14-12) · Alertas personalizadas, colores de donación, filtro de palabras y aviso de puerto ✅ publicado
 
+### 12-12 · Alertas con GIF o vídeo: sin caja · vista previa solo de alertas  [064]
+- **Qué pasaba:** (1) en *Opciones → Alertas automáticas* la vista previa iba alternando con un **mensaje de chat**, que nunca sale como alerta. (2) Con GIF o vídeo, debajo seguía saliendo la **tarjeta del diseño** (caja, cartel, marco…), y quedaba recargado.
+- **Qué se hizo:** (1) la vista previa de alertas solo enseña alertas (Super Chats, miembro, regalo, aniversario), y siempre con tu archivo. (2) Cuando la alerta lleva GIF/imagen/vídeo, debajo va **solo el nombre, el monto y el mensaje, sin caja**, en blanco con sombra sobre el directo, y **las estrellitas salen del nombre**. Sin archivo, la alerta sigue igual que antes, con su diseño.
+- **Dónde:** `destacado.html`: clase `limpia` en la tarjeta (en `show`, rama con `media.url`) y un `<style>` justo **después** del `<link id="diseno">`, con `!important`, para ganar a los 8 diseños. Muestras `S` distintas si `ALERTAS`.
+- **No tocar:** ese `<style>` tiene que ir después del diseño; si se mueve arriba, los diseños vuelven a pintar la caja.
+- **Probado (copia aparte):** Clásico, Neón, Cómic, Cartel y Psicodelia sin fondo, sin borde, sin etiqueta y con 14 estrellitas. Comprobación bien.
+
+### 12-12 · Chat flotante del diseño Cómic, en puntillismo  [065]
+- **Qué pasaba:** el chat de Cómic eran globos de colores chillones con borde negro grueso; se confundía con Neón y cansaba la vista.
+- **Qué se hizo:** papel crema con una **trama de puntos del color de cada persona** que se desvanece hacia la izquierda (como una viñeta impresa), nombre en ese color apagado (verde azulado, terracota u ocre), tinta fina y sombra suave. Fotos redondas.
+- **Dónde:** solo la parte «chat» de `public/disenos/5-comic.css` (`.m`, `--pc`, `--pd`). El destacado, la encuesta y la tarjeta de donación de Cómic no cambian.
+- **Carga:** dos degradados por mensaje, sin imágenes: igual o menos que antes.
+
+### 12-12 · Alertas automáticas: siempre en Clásico y sin «Tamaño de la foto»  [066]
+- **Qué se hizo:** como las alertas ya tienen su estilo propio (GIF/vídeo + texto sin caja), en *Opciones → Alertas automáticas* se quitaron **Diseño** y **Tamaño de la foto**. «Super Chats, miembros y regalos» pasa a llamarse **Estrellitas** (con o sin). Las alertas sin archivo salen en Clásico con la foto a su tamaño de serie.
+- **Dónde:** `panel.html` (`CTL.alertas`) y `destacado.html` (`aplicarEstilo`: con `ALERTAS` fuerza `clasico` y no aplica `foto`). El destacado normal conserva sus 8 diseños y su tamaño de foto.
+- **No tocar:** el ajuste guardado `alertas.diseno` sigue en `config.json` pero ya no se usa.
+
+### 13-12 · Destacado: la tarjeta del color de la donación, color propio para miembros y personitas saltando  [068]
+- **Qué pasaba:** al destacar un Super Chat, la tarjeta tenía el mismo fondo que un mensaje normal; solo el monto llevaba el color del nivel. Miembros y regalos tampoco se distinguían.
+- **Qué se hizo:**
+  - **Donaciones** (Super Chat, sticker, regalo de YouTube): **toda la tarjeta del color de su nivel** (azul, cian, verde, amarillo, naranja, rosa, rojo) en los 8 diseños, cada uno a su manera: Neón con la franja negra, Cartel con rayos más oscuros y más claros, Psicodelia con las rayas del marco, Vintage con papel teñido, etc. El monto va al revés (fondo claro) para que se lea.
+  - **Miembros, aniversarios y regalos de membresías:** un color propio por diseño que no usa ni el chat ni ningún nivel: Clásico verde, Neón fucsia, Tropical violeta, Bauhaus negro, Cómic morado, Cartel verde botella, Psicodelia lima, Vintage ciruela.
+  - **Personitas saltando** (🙋 🙌 🕺 💃 👏…) encima de la tarjeta cuando alguien se hace miembro o regala membresías, en vez de las estrellitas. También en las alertas automáticas. Se quitan con «Sin estrellitas».
+  - **Tropical:** las manchas de detrás ahora son **flores** de cinco pétalos.
+  - El **mensaje normal** destacado no cambia.
+- **Dónde:** `destacado.html` (clases `pago` / `miem` en `show`, `personitas()`, CSS de Clásico y `.px`; el monto invertido en el `<style>` tras el diseño) y el bloque final «color según lo que es [068]» de cada `public/disenos/*.css` (`--mc`/`--mk` = color de miembro).
+- **No tocar:** `COLOR_EV` ya solo tiene `regaloyt`: si se vuelven a poner ahí los miembros, taparían el color de miembro de cada diseño.
+- **Probado (copia aparte):** los 8 diseños con Super Chat de dos niveles, miembro y regalo, y un mensaje normal sin cambios. Comprobación bien.
+
+### 13-12 · «Efectos al aparecer»: un interruptor en vez de la lista confusa  [069]
+- **Qué pasaba:** «Super Chats, miembros y regalos: Sí, con estrellitas / Sí, sin animación / No (como un mensaje)» mezclaba dos preguntas, y ya no solo salen estrellitas (también personitas).
+- **Qué se hizo:** en *Opciones → Destacado* y *Alertas automáticas*, un cuadro **«Efectos al aparecer»** con interruptor **Sí/No** (Sí de serie). Al ponerlo en No sale un aviso: *«Quitaste los efectos: las estrellitas y las personitas ya no saldrán al aparecer. La tarjeta especial con el color de la donación se queda.»*
+  - La **tarjeta especial** (color de la donación, color de miembro) ya **no se puede quitar** en el destacado ni en las alertas: es lo que diferencia el destacado. Un «No (como un mensaje)» guardado de antes cuenta como Sí.
+  - El chat flotante conserva su lista («Donaciones con foto grande»).
+- **Dónde:** `panel.html` (tipo de control `efx`, `ponerEfx`, estilos `.efx`/`.sw`/`.efxAviso`), `destacado.html` (`aplicarEstilo`: `donacion` solo 'si' o 'quieto'). El valor guardado sigue siendo `donacion`.
+- **Probado (copia aparte):** al pulsar, el interruptor pasa a No, sale el aviso, se guarda `quieto` y la vista previa deja de mostrar efectos. Comprobación bien.
+
+### 13-12 · Aviso de efectos más corto · chat flotante con el mismo interruptor  [070]
+- El aviso al quitar los efectos queda solo en: *«Quitaste los efectos: las estrellitas y las personitas ya no saldrán al aparecer.»* (en el chat: *«…las estrellitas ya no saldrán al aparecer.»*, porque ahí no hay personitas).
+- **Chat flotante:** la lista «Donaciones con foto grande: Sí, con estrellitas / Sí, sin animación / No» pasa a ser el interruptor **«Efectos al aparecer»**. Las donaciones y los miembros salen **siempre con foto grande**; un «No» guardado de antes cuenta como Sí (`chat.html`).
+- **Probado (copia aparte):** el interruptor del chat guarda `quieto`, enseña el aviso y la vista previa deja de mostrar estrellitas; ya no queda la lista vieja. Comprobación bien.
+
+### 13-12 · Alertas automáticas en una sola pestaña, con interruptores Sí/No  [072]  (copia de antes: [071])
+- **Qué pasaba:** lo de Automático estaba partido en dos pestañas («Alertas automáticas» = cómo se ve, «Super Chats y eventos» = cómo funciona), los tipos salían dos veces (casillas de «qué sale» + filas de imagen) y todo eran casillas.
+- **Qué se hizo:** una sola pestaña **Alertas automáticas** (Opciones ya tiene 4 pestañas), ordenada como StreamElements/Streamlabs:
+  1. **En pantalla** (junto a la vista previa): tamaños, posición, entrada, ancho, Efectos al aparecer y *Segundos en pantalla*. Arriba, **▶ Probar**.
+  2. **Qué alertas salen:** una fila por grupo con interruptor — *Super Chats y stickers*, *Miembros y aniversarios*, *Regalos* (membresías + regalos de YouTube) — y su imagen o vídeo; **›** despliega *Elegir/Quitar* (y en Super Chats, *Salen desde*). Arriba, *Imagen de serie* (antes «Todas las alertas»). Debajo: tamaño de la imagen, duración y sonido del vídeo.
+  3. **Leer en voz alta** (interruptor): si está en No se pliega todo; si está en Sí, *Qué lee* con botones Nombre · Monto · Mensaje, voz, volumen y «ding».
+  4. **Avanzado** (plegado): modo ráfaga, leer desde cierto importe, máximo de letras, vaciar cola.
+- **Interruptores:** `<label class="tsw"><input type="checkbox">…<i></i></label>`: el checkbox de siempre (mismos `id`/`data-*`), solo se ve como pastilla Sí/No. Un interruptor de grupo usa `data-atg="superchat,sticker"` y guarda los dos tipos. El de Efectos (`.sw`) tiene ahora la bolita a la derecha en Sí, como los demás.
+- El ⚙ junto a «Automático» abre esta pestaña. «Restablecer esta pestaña» solo devuelve el aspecto; tipos, voz e imágenes se quedan.
+- **No tocar:** `#aSet`, `#aMed .mr[data-mt]` (con `.mn`, `.mE`, `.mQ`), `#aDurRow` (se mueve por JS a la columna «En pantalla»), `#aVozB.off`.
+- **Probado (copia aparte):** los grupos guardan los dos tipos (encender/apagar), voz se pliega/abre, Nombre/Monto/Mensaje cambian el ejemplo, ráfaga se guarda, › despliega. Comprobación bien (31).
+
+### 13-12 · El GIF ya no se traba en la vista previa · ancho en letras  [073]
+- **GIF trabado:** la vista previa de *Alertas automáticas* volvía a pintar la alerta con cada aviso del panel (cualquier cambio de ajustes), y el GIF empezaba de cero sin parar. Ahora el panel solo avisa a la vista previa si cambia la imagen o los segundos (`medDemo`, `medUlt`), y la vista previa hace el ciclo como en OBS: entra, se queda los **segundos en pantalla** y sale (`destacado.html`, `ciclo()`/`DDUR`).
+  - En OBS ya era así: el GIF va en bucle mientras dura la alerta; un vídeo más largo se corta a esos segundos (salvo «lo que dure el vídeo»).
+- **Ancho → «Letras por línea (mensajes largos)»**, de 20 a 100 letras, en *Destacado* y *Alertas automáticas*. Se guarda en la misma clave `ancho` (los valores viejos, 25–95, valen como letras). En pantalla: `--anc = calc(N × .73ch × texto + 58px)` (medido: 30/60/90 → 28/57/91 letras en la 1.ª línea). Límite en `server.js`: `ancho: [20, 100]`.
+- **Al mover ese control**, la vista previa enseña un **mensaje largo** y lo deja mientras se toca (vuelve al ciclo 4 s después). Nombre y monto / texto siguen sin cambiar el ejemplo.
+- **Probado (copia aparte):** con un aviso del panel cada segundo durante 15 s, el GIF no se reinició y cada alerta duró los 6 s elegidos; letras medidas como arriba. Comprobación bien.
+
+### 13-12 · Alertas: vista previa fija, «Personalizar» y sonido propio (grito…)  [075]  (copia de antes: [074])
+- **Vista previa fija:** en *Alertas automáticas* la ventana se ensancha (`.box.ancha`) y la vista previa queda **pegada a la izquierda** (`.aRow .prev{position:sticky}`) mientras las opciones bajan a la derecha (`.acol`).
+- **La vista previa sigue lo que tocas:** solo enseña los tipos encendidos; al encender un tipo o subir su imagen/sonido, **sale ese tipo ya** (panel `enfocar()` → mensaje `mediaDemo` con `medias` por tipo, `tipos` y `foco`; en `destacado.html`, `ciclo()` salta los apagados).
+- **«Qué alertas salen»** queda solo con los interruptores (y «desde ___» en Super Chats).
+- **«Personalizar imagen y sonido»** (interruptor `aPers`, clave `personalizar`): en No se pliega y las alertas salen sin imagen ni sonido propio (los archivos se quedan guardados). Si nunca se tocó, va en Sí cuando ya había archivos.
+- **Sonido propio por tipo** (De serie, Super Chats y stickers, Miembros y aniversarios, Regalos): MP3, WAV, OGG o M4A hasta 20 MB. Suena al aparecer **en lugar del «ding»**; la voz espera a que acabe (`vozTras`, máx. 20 s). Si el vídeo ya trae su sonido («Sonido del vídeo» en Sí), se usa ese y no el propio. ▶ lo escucha en el panel.
+  - Servidor: `subirMedia` con `clase=sonido` (mira los primeros bytes: ID3/MP3, RIFF-WAVE, OggS, ftyp), guarda `son-<tipo>-….ext` en `alertas-media` (nunca se publica), `alertas.ponerSonido`, `sonidoQuitar`. OBS: `a.sonidoUrl` en `sonar()`, y `callar()` lo para al acabar o saltar.
+- **Probado (copia aparte):** subir un WAV (bien), un texto llamado .mp3 y un WAV llamado .gif (rechazados); un Super Chat de prueba sale con su vídeo y su grito y la voz espera 2 s; un miembro con su GIF; con Personalizar en No, sin imagen ni sonido. Vista previa: fija al bajar; con Super Chats apagados solo salen miembros y regalos; al encender un tipo sale ese. Comprobación y pruebas del lector bien.
+
+### 14-12 · Aviso claro si el puerto 3000 está ocupado o reservado por Windows  [077]  (copia de antes: [076])
+- **Por qué:** a un compañero, tras una actualización de Windows, el destacado dejó de salir en OBS. Windows (Hyper-V, WSL, Docker) reserva bloques de puertos al arrancar y a veces el 3000 cae dentro; o lo usa otro programa. Antes la app se quedaba abierta **sin servidor** y sin decir nada.
+- **Ahora:** `server.js` escucha el error (`EACCES` = reservado por Windows, `EADDRINUSE` = otro programa), escribe `PUERTO_OCUPADO …` en `registro-servidor.txt` y se cierra. `Abrir.vbs` lo lee y explica qué hacer:
+  - reservado → ofrece arreglarlo (`net stop winnat` + `net start winnat`, pide permiso de administrador);
+  - otro programa → dice cuál es (nombre del proceso) para cerrarlo.
+- **No tocar:** la marca `PUERTO_OCUPADO` (la lee Abrir.vbs). `Abrir.vbs` está en Windows-1252: editarlo con un comando que mantenga esa codificación.
+- **Probado:** con otro programa en el puerto, el aviso nombra al programa y no queda ningún node.exe colgado.
+
+### 14-12 · Chat flotante: «Ocultar palabras prohibidas»  [077]
+- En *Opciones → Chat flotante*, interruptor **Sí/No** (de serie **No**). En Sí tapa con ••• insultos y palabras de odio, **solo en OBS** (el panel lo enseña todo), y aparece la caja **«Tus palabras»** (separadas por comas).
+- Lista base en `public/palabras-prohibidas.js`: español (con Perú y Latinoamérica), inglés, portugués, francés, italiano y alemán. Se compara palabra a palabra, sin tildes ni mayúsculas, con trucos (puuuta, put@, puta!) y plurales; la ñ se respeta (coño ≠ cono) y no toca palabras normales (cazo, computadora, retrasado). Quitadas a propósito por tener otro sentido normal: retrasado, concha, polla, porra, carajo, cachar, cock, dick, coon.
+- Servidor: `estilo.chat.filtro` ('si'|'no') y `estilo.chat.palabras` (texto, 2000 letras como mucho).
+- **Probado:** 19 mensajes de ejemplo (bien tapados / sin tocar); en la copia, con el interruptor en Sí se tapan el insulto y «troll» (también en Super Chats); en No sale todo. Comprobación 31/31.
+
+## 0.1.3 (12-12) · «All Update» + alertas con imagen o vídeo ✅ publicado
 ### 12-12 · Alertas automáticas con GIF, imagen o vídeo  [063]
 - **Qué se hizo:** en **Opciones → Alertas automáticas**, apartado «Imagen o vídeo de la alerta». Se elige un archivo para **Todas las alertas** y, si se quiere, uno propio para **Super Chats y stickers**, **Miembros y aniversarios** y **Regalos** (si un tipo no tiene, usa el de «Todas»; sin ninguno, la alerta sale como antes).
   - Sale **el archivo arriba, entero y con su forma** (lo transparente no se ve: un PNG/WebP/WebM/GIF redondo sale redondo) y **debajo la tarjeta** con nombre, monto y mensaje, con el diseño elegido y las estrellitas.

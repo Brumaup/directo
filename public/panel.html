@@ -102,6 +102,18 @@
   #opts .seg button{padding:4px 9px;font-size:12px;font-weight:600;color:var(--muted)}
   #opts .seg button.on{background:var(--accent);border-color:var(--accent);color:#0b0d12}
   #opts .ctl .lab{font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  /* cuadro «Efectos al aparecer» con interruptor Sí/No y aviso al quitarlos [069] */
+  #opts .efx{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+  #opts .efxt{flex:1;display:flex;flex-direction:column;gap:2px}
+  #opts .efxt b{font-size:13px;color:var(--text,#e6e9f0)} #opts .efxt small{font-size:11.5px;color:var(--muted)}
+  /* igual que los demás interruptores: en Sí la bolita va a la derecha */
+  #opts .sw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 10px;border-radius:999px;font-weight:700;font-size:12px;min-width:74px;
+    background:var(--accent);border-color:var(--accent);color:#0b0d12;transition:background .15s;flex-direction:row-reverse}
+  #opts .sw i{width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006;transition:transform .15s}
+  #opts .sw[aria-checked="false"]{background:transparent;border-color:var(--line);color:var(--muted);flex-direction:row;padding:4px 10px 4px 4px}
+  #opts .sw[aria-checked="false"] i{background:var(--muted)}
+  #opts .banMas textarea{width:100%;box-sizing:border-box;margin-top:4px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:inherit;font:inherit;font-size:13px;resize:vertical}
+  #opts .efxAviso{margin-top:-4px;padding:8px 12px;border-radius:8px;font-size:12px;line-height:1.4;color:#ffd79a;background:#ff9f1c1f;border:1px solid #ff9f1c55}
   /* posición arrastrando: rejilla de tercios + X como guía, 9 puntos y el asa ✥ */
   #opts .pmap{position:absolute;inset:0;z-index:2;cursor:crosshair;touch-action:none}
   #opts .pmap svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .2s;pointer-events:none}
@@ -118,17 +130,62 @@
   #opts .maphint{font-size:12.5px;color:var(--muted);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;line-height:1.4}
   #opts .maphint b{color:var(--text,#e6e9f0)}
   #opts .ctl select{width:100%}
-  /* pestaña Super Chats y eventos: casillas en línea, como en una lista */
-  #opts #aSet label{flex-direction:row;align-items:center;gap:5px;color:var(--text,#e6e9f0);font-size:13px}
-  #opts #aSet .r{padding:8px 0;border-bottom:1px solid var(--line)} #opts #aSet .r:last-child{border:0}
-  #opts #aSet input[type=number]{width:70px} #opts #aSet input[type=range]{flex:0 1 200px}
-  /* imagen o vídeo de las alertas */
-  #aMed{margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;display:flex;flex-direction:column;gap:7px}
-  #aMed .mut{color:var(--muted);font-size:12px;line-height:1.4} #aMed .mh b{display:block;margin-bottom:2px}
-  #aMed .mr{display:grid;grid-template-columns:170px 1fr auto auto;gap:8px;align-items:center}
-  #aMed .mn{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0} #aMed .mn.on{color:var(--text)}
-  #aMed .mo{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center} #aMed .mo input[type=range]{width:120px}
-  #aMed label{display:inline-flex;gap:4px;align-items:center} #aMed .mQ[disabled]{opacity:.4}
+  /* pestaña Alertas automáticas: bloques con título e interruptores Sí/No [072] */
+  #opts .bt{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--text,#e6e9f0);display:flex;align-items:center;gap:8px}
+  #opts .bt .mut{font-weight:400}
+  #opts .aProbar{margin-left:8px;padding:3px 10px;font-weight:700;background:var(--accent);border-color:var(--accent);color:#0b0d12}
+  #opts #aSet{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+  #opts .ablk{padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);font-size:13px;display:flex;flex-direction:column;gap:6px}
+  #opts .ablk .mut,#opts #aDurRow .mut{color:var(--muted);font-size:12px;line-height:1.4;font-style:normal}
+  #opts #aSet .r{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;flex-wrap:wrap}
+  #opts #aSet input[type=number]{width:70px}
+  /* interruptor: el checkbox de verdad va escondido dentro; se ve la pastilla con «Sí»/«No» */
+  .tsw{position:relative;display:inline-flex;flex:none;cursor:pointer}
+  .tsw input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+  .tsw i{display:inline-flex;align-items:center;width:52px;height:24px;border-radius:999px;border:1px solid var(--line);background:transparent;position:relative;transition:background .15s,border-color .15s}
+  .tsw i::before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:left .15s,background .15s}
+  .tsw i::after{content:'No';position:absolute;right:8px;font:700 11px/1 system-ui,sans-serif;font-style:normal;color:var(--muted)}
+  .tsw input:checked + i{background:var(--accent);border-color:var(--accent)}
+  .tsw input:checked + i::before{left:31px;background:#fff}
+  .tsw input:checked + i::after{content:'Sí';right:auto;left:9px;color:#0b0d12}
+  .tsw input:focus-visible + i{outline:2px solid var(--accent);outline-offset:2px}
+  /* pestaña de alertas más ancha, con la vista previa FIJA a la izquierda mientras bajan las opciones [075] */
+  #opts .box.ancha{width:min(1200px,96vw)}
+  #opts .aRow{flex-wrap:nowrap}
+  #opts .aRow .prev{position:sticky;top:0;z-index:4;box-shadow:0 6px 18px #0008}
+  #opts .acol{flex:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+  #opts .acol .ctl{min-width:0}
+  @media (max-width:1000px){ #opts .aRow{flex-wrap:wrap} }
+  /* qué alertas salen: un interruptor por grupo */
+  #aTipos .tr{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+  #aTipos .tr:first-of-type{border-top:0}
+  #aTipos .tmin{margin-left:auto;display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12.5px}
+  /* personalizar imagen y sonido: plegado en No */
+  #aMed.off .pdet{display:none}
+  #aMed .pdet{display:flex;flex-direction:column;gap:6px}
+  #aMed .mr{display:grid;grid-template-columns:150px 1fr;gap:4px 10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+  #aMed .mr .ms{grid-column:2;display:flex;align-items:center;gap:6px;min-width:0}
+  #aMed .mr .ti{grid-row:1 / span 2}
+  #aMed .ti{display:flex;flex-direction:column;min-width:0} #aMed .ti small{color:var(--muted);font-size:11.5px}
+  #aMed .mi{width:18px;text-align:center;opacity:.8}
+  #aMed .mn{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;font-size:12.5px} #aMed .mn.on{color:var(--text)}
+  #aMed .ms button{padding:3px 9px;font-size:12px} #aMed .mQ,#aMed .mP{width:28px;padding:3px 0 !important}
+  #aMed button[disabled]{opacity:.35}
+  #aMed .mo{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding-top:9px;border-top:1px solid var(--line)}
+  #aMed .mo > span{display:inline-flex;align-items:center;gap:7px} #aMed .mo input[type=range]{width:120px} #aMed .mo select{min-width:230px}  /* voz: se pliega cuando está en No */
+  #aVozB .vdet{display:flex;flex-direction:column;gap:8px;padding-top:4px}
+  #aVozB.off .vdet{display:none}
+  #aVozB .lab2{min-width:96px;color:var(--muted);font-size:12.5px}
+  #opts #aVozB select{max-width:none;min-width:240px} #opts #aVozB input[type=range]{flex:0 0 200px;width:200px}
+  .pills{display:inline-flex;gap:6px;flex-wrap:wrap}
+  .pil{position:relative;cursor:pointer} .pil input{position:absolute;opacity:0;pointer-events:none}
+  .pil span{display:inline-block;padding:4px 12px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:12.5px;font-weight:600}
+  .pil input:checked + span{background:var(--accent);border-color:var(--accent);color:#0b0d12}
+  /* avanzado: plegado */
+  #aAvz summary{cursor:pointer;list-style:none;margin:0} #aAvz summary::-webkit-details-marker{display:none}
+  #aAvz summary::before{content:'›';display:inline-block;width:14px;transition:transform .15s} #aAvz[open] summary::before{transform:rotate(90deg)}
+  #aAvz[open]{gap:9px}
+  #opts #aDurRow input{width:70px}
   #aMMsg.err{color:#ff8a8a;font-style:normal} #aMMsg.ok{color:#7ddc8f;font-style:normal}
   #diag{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:50}
   #diag.on{display:flex}
@@ -447,40 +504,68 @@
     <button data-oz="alertas">Alertas automáticas</button>
     <button data-oz="encuesta">Encuesta</button>
     <button data-oz="chat">Chat flotante</button>
-    <button data-oz="eventos">Super Chats y eventos</button>
   </div>
   <section class="oz on" data-oz="destacado"><p class="ozh">El mensaje que sacas tú en grande con un clic.</p>
     <div class="orow"><div class="prev pd"><iframe data-src="/destacado.html?demo=1&bg=1" title="Vista previa del destacado"></iframe></div><div class="ctl" data-ctl="destacado"></div></div></section>
-  <section class="oz" data-oz="alertas"><p class="ozh">Los Super Chats y eventos que salen solos con voz (casilla Automático).</p>
-    <div class="orow"><div class="prev pd"><iframe data-src="/alertas.html?demo=1&bg=1" title="Vista previa de las alertas"></iframe></div><div class="ctl" data-ctl="alertas"></div></div>
-    <div id="aMed">
-      <div class="mh"><b>Imagen o vídeo de la alerta</b> <span class="mut">Sale encima del nombre y el monto. GIF, PNG, WebP, JPG, MP4 o WebM, de 20 MB como mucho. Con fondo transparente (PNG, WebP, WebM o GIF) se ve con su propia forma, por ejemplo redonda; MP4 y JPG siempre llevan fondo.</span></div>
-      <div class="mr" data-mt="todos"><b>Todas las alertas</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
-      <div class="mr" data-mt="superchat"><b>Super Chats y stickers</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
-      <div class="mr" data-mt="member"><b>Miembros y aniversarios</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
-      <div class="mr" data-mt="gift"><b>Regalos</b><span class="mn"></span><button class="mE">Elegir archivo…</button><button class="mQ">Quitar</button></div>
-      <div class="mo">Tamaño <input type="range" id="aMTam" min="120" max="800" step="10"> <span id="aMTamV"></span>
-        · Dura <select id="aMHasta"><option value="duracion">los segundos de «En pantalla»</option><option value="video">lo que dure el vídeo (máx. 30 s)</option></select>
-        <label title="Sin marcar: el vídeo va en silencio y la voz suena encima"><input type="checkbox" id="aMSon"> Sonido del vídeo (la voz va después)</label></div>
-      <div class="mut" id="aMMsg">Si un tipo no tiene archivo, usa el de «Todas las alertas». Sin ninguno, la alerta sale como siempre (con la foto de la persona).</div>
-      <input type="file" id="aMFile" accept=".gif,.png,.apng,.webp,.jpg,.jpeg,.mp4,.webm" hidden>
-    </div></section>
+  <!-- Alertas automáticas: una sola pestaña [072]. La vista previa se queda fija a la izquierda mientras bajan las opciones [075].
+       Interruptores Sí/No: el <input type=checkbox> sigue dentro (mismos id/data-*), solo cambia cómo se ve. -->
+  <section class="oz" data-oz="alertas"><p class="ozh">Los Super Chats y eventos que salen solos (casilla <b>Automático</b>). Todo se queda guardado: al activarlo, ya sale así. <button id="aTest" class="aProbar">▶ Probar en OBS</button></p>
+    <div class="orow aRow"><div class="prev pd"><iframe data-src="/alertas.html?demo=1&bg=1" title="Vista previa de las alertas"></iframe></div>
+     <div class="acol">
+      <div class="ctl" data-ctl="alertas"></div>
+      <div id="aSet">
+      <div class="ablk" id="aTipos"><h4 class="bt">Qué alertas salen</h4>
+        <div class="tr"><label class="tsw"><input type="checkbox" data-atg="superchat,sticker" data-foco="superchat"><i></i></label><b>Super Chats y stickers</b><span class="tmin">desde <input type="number" id="aMinV" min="0" step="1"> <span class="mut">(0 = todos)</span></span></div>
+        <div class="tr"><label class="tsw"><input type="checkbox" data-atg="member,milestone" data-foco="member"><i></i></label><b>Miembros y aniversarios</b></div>
+        <div class="tr"><label class="tsw"><input type="checkbox" data-atg="gift,regaloyt" data-foco="gift"><i></i></label><b>Regalos</b> <span class="mut">membresías regaladas y regalos de YouTube</span></div>
+      </div>
+      <div class="ablk" id="aMed"><h4 class="bt"><label class="tsw"><input type="checkbox" id="aPers"><i></i></label> Personalizar imagen y sonido</h4>
+        <div class="pdet">
+          <div class="mut">Imagen o vídeo: GIF, PNG, WebP, JPG, MP4 o WebM. Sonido: MP3, WAV, OGG o M4A (un grito, un aplauso…). Hasta 20 MB. Si un vídeo ya trae su sonido, no hace falta subir otro.</div>
+          <div class="mr" data-mt="todos"><div class="ti"><b>De serie</b><small>Para los tipos sin nada propio</small></div>
+            <div class="ms" data-cl="media"><span class="mi">🖼</span><span class="mn"></span><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div>
+            <div class="ms" data-cl="sonido"><span class="mi">🔊</span><span class="mn"></span><button class="mP" title="Escuchar">▶</button><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div></div>
+          <div class="mr" data-mt="superchat"><div class="ti"><b>Super Chats y stickers</b></div>
+            <div class="ms" data-cl="media"><span class="mi">🖼</span><span class="mn"></span><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div>
+            <div class="ms" data-cl="sonido"><span class="mi">🔊</span><span class="mn"></span><button class="mP" title="Escuchar">▶</button><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div></div>
+          <div class="mr" data-mt="member"><div class="ti"><b>Miembros y aniversarios</b></div>
+            <div class="ms" data-cl="media"><span class="mi">🖼</span><span class="mn"></span><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div>
+            <div class="ms" data-cl="sonido"><span class="mi">🔊</span><span class="mn"></span><button class="mP" title="Escuchar">▶</button><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div></div>
+          <div class="mr" data-mt="gift"><div class="ti"><b>Regalos</b></div>
+            <div class="ms" data-cl="media"><span class="mi">🖼</span><span class="mn"></span><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div>
+            <div class="ms" data-cl="sonido"><span class="mi">🔊</span><span class="mn"></span><button class="mP" title="Escuchar">▶</button><button class="mE">Elegir…</button><button class="mQ" title="Quitar">✕</button></div></div>
+          <div class="mo"><span>Tamaño de la imagen <input type="range" id="aMTam" min="120" max="800" step="10"> <b id="aMTamV"></b></span>
+            <span>Dura <select id="aMHasta"><option value="duracion">los segundos en pantalla</option><option value="video">lo que dure el vídeo (máx. 30 s)</option></select></span>
+            <span><label class="tsw" title="No: el vídeo va en silencio y la voz suena encima"><input type="checkbox" id="aMSon"><i></i></label> Sonido del vídeo</span></div>
+          <div class="mut" id="aMMsg">Con fondo transparente (PNG, WebP, WebM o GIF) la imagen se ve con su propia forma, por ejemplo redonda. El sonido suena al aparecer, en lugar del «ding»; la voz va después.</div>
+        </div>
+        <input type="file" id="aMFile" hidden>
+      </div>
+      <div class="ablk" id="aVozB"><h4 class="bt"><label class="tsw"><input type="checkbox" id="aVoz"><i></i></label> Leer en voz alta</h4>
+        <div class="vdet">
+          <div class="r"><span class="lab2">Qué lee</span><span class="pills"><label class="pil"><input type="checkbox" data-al="nombre"><span>Nombre</span></label><label class="pil"><input type="checkbox" data-al="monto"><span>Monto</span></label><label class="pil"><input type="checkbox" data-al="mensaje"><span>Mensaje</span></label></span></div>
+          <div class="r"><span class="mut" id="aEj"></span></div>
+          <div class="r"><span class="lab2">Voz</span><select id="aVozN" title="Voz de Windows"></select></div>
+          <div class="r"><span class="lab2">Volumen</span><input type="range" id="aVol" min="0" max="100"></div>
+          <div class="r"><span class="lab2">«Ding» antes</span><label class="tsw"><input type="checkbox" id="aSon"><i></i></label> <span class="mut">(si hay un sonido propio, suena ese)</span></div>
+        </div>
+      </div>
+      <details class="ablk" id="aAvz"><summary class="bt">Avanzado</summary>
+        <div class="r"><label class="tsw"><input type="checkbox" id="aRaf"><i></i></label> <b>Modo ráfaga</b></div>
+        <div class="r mut raf">Para chats muy rápidos: primero los Super Chats (los de más dinero antes); con 3 o más esperando, cada alerta dura menos y miembros y regalos salen sin voz; varios miembros seguidos salen juntos; miembros y regalos que esperan más de 2 minutos se descartan (los Super Chats nunca).</div>
+        <div class="r">Leer en voz los Super Chats desde <input type="number" id="aMin" min="0" step="1"> <span class="mut">(importe; 0 = todos)</span></div>
+        <div class="r">Leer como mucho <input type="number" id="aMax" min="20" max="500" step="10"> letras</div>
+        <div class="r"><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
+      </details>
+      </div>
+     </div>
+    </div>
+    <div id="aDurRow"><label>Segundos en pantalla <span><input type="number" id="aDur" min="3" max="30"> s</span></label></div>
+  </section>
   <section class="oz" data-oz="encuesta"><p class="ozh">La encuesta que aparece sola cuando hay una en el chat.</p>
     <div class="orow"><div class="prev pd"><iframe data-src="/encuesta.html?demo=1&bg=1" title="Vista previa de la encuesta"></iframe></div><div class="ctl" data-ctl="encuesta"></div></div></section>
   <section class="oz" data-oz="chat"><p class="ozh">Los mensajes del chat pasando (fuente de 450 × 900).</p>
     <div class="orow"><div class="prev pc"><iframe data-src="/chat.html?demo=1&bg=1" title="Vista previa del chat"></iframe></div><div class="ctl" data-ctl="chat"></div></div></section>
-  <section class="oz" data-oz="eventos"><p class="ozh">Cómo funciona <b>Automático</b>. Todo se queda guardado: al activarlo, ya sale así. El aspecto en pantalla se cambia en la pestaña «Alertas automáticas».</p>
-          <div id="aSet">
-            <div class="r">Qué sale: <label><input type="checkbox" data-at="superchat">Super Chats</label><label><input type="checkbox" data-at="sticker">Stickers</label><label><input type="checkbox" data-at="member">Miembros nuevos</label><label><input type="checkbox" data-at="milestone">Aniversarios</label><label><input type="checkbox" data-at="gift">Regalos de membresías</label><label><input type="checkbox" data-at="regaloyt">Regalos (Jewels)</label></div>
-            <div class="r"><b>Qué lee la voz:</b> <label><input type="checkbox" data-al="nombre">El nombre</label><label><input type="checkbox" data-al="monto">El monto</label><label><input type="checkbox" data-al="mensaje">El mensaje</label> <span class="mut" id="aEj"></span></div>
-            <div class="r"><label><input type="checkbox" id="aVoz"> Leer en voz alta</label> <select id="aVozN" title="Voz de Windows"></select> <label><input type="checkbox" id="aSon"> «ding»</label></div>
-            <div class="r">Volumen <input type="range" id="aVol" min="0" max="100"> En pantalla <input type="number" id="aDur" min="3" max="30"> s</div>
-            <div class="r">Leer Super Chats desde <input type="number" id="aMin" min="0" step="1"> (importe; 0 = todos) · leer como mucho <input type="number" id="aMax" min="20" max="500" step="10"> letras</div>
-            <div class="r">Super Chats: que salgan solo desde <input type="number" id="aMinV" min="0" step="1"> (importe; 0 = todos)</div>
-            <div class="r raf"><label><input type="checkbox" id="aRaf"> <b>Modo ráfaga</b></label> <span class="mut">Actívalo si tu chat va muy rápido y las alertas se acumulan. Primero salen los Super Chats (los de más dinero antes); si hay 3 o más esperando, cada alerta dura menos y los miembros y regalos salen sin voz; varios miembros nuevos seguidos salen juntos en una sola alerta; y los miembros o regalos que llevan más de 2 minutos esperando se descartan. Los Super Chats nunca se descartan.</span></div>
-            <div class="r"><button id="aTest">Probar con un Super Chat</button><button id="aVac" title="Quitar las alertas que esperan su turno">Vaciar cola</button></div>
-          </div>
-  </section>
   <div class="ofoot"><button id="optsResetZ" title="Solo la pestaña que estás viendo">Restablecer esta pestaña</button><button id="optsReset" title="Volver a los valores de serie">Restablecer todo</button><button id="optsOk" class="primary">Listo</button></div>
 </div></div><div id="diag"><div class="box"><h3>🩺 Diagnóstico del chat</h3><div id="diagBody">Comprobando… (unos 10 segundos)</div><div style="text-align:right;margin-top:12px"><button id="diagClose">Cerrar</button></div></div></div>
 
@@ -516,7 +601,7 @@
         <h2 id="featH">En pantalla ahora <span class="vivoTag">● EN VIVO</span></h2>
         <div id="featured"><div class="empty">Ningún mensaje destacado. Haz clic en cualquier mensaje para sacarlo en grande.</div></div>
        <div id="poll"></div>
-        <h2>Super Chats y eventos <span class="aDer"><label class="autoSw" title="Sacar en OBS cada Super Chat y evento al momento.&#10;Antes de activarlo, configúralo (voz, qué lee, qué sale…) con ⚙ o en Opciones → Super Chats y eventos."><input type="checkbox" id="aAuto"> Automático</label><button id="aCfg2" class="aAtajo" title="Configurar el automático: voz, qué lee, qué sale, «ding»…&#10;(Opciones → Super Chats y eventos)">⚙</button></span></h2>
+        <h2>Super Chats y eventos <span class="aDer"><label class="autoSw" title="Sacar en OBS cada Super Chat y evento al momento.&#10;Antes de activarlo, configúralo (voz, qué lee, qué sale…) con ⚙ o en Opciones → Alertas automáticas."><input type="checkbox" id="aAuto"> Automático</label><button id="aCfg2" class="aAtajo" title="Configurar el automático: voz, qué lee, qué sale, «ding»…&#10;(Opciones → Alertas automáticas)">⚙</button></span></h2>
         <div id="aBox">
           <div class="aw" id="aAviso"></div>
           <div class="ast"><span id="aSt">Esperando…</span><button id="aSkip" title="Cortar la alerta que está sonando">⏭</button><button id="aCfg" title="Ajustes del automático">⚙</button></div>
@@ -765,7 +850,8 @@
     $('#aSt').innerHTML = act + (s.cola ? ` · <b>${s.cola}</b> en cola` : '');
     pintarMedia(c);
     if (document.activeElement && $('#aSet').contains(document.activeElement)) return;   // no pisar lo que se está tocando
-    document.querySelectorAll('[data-at]').forEach(x => x.checked = !!c.tipos[x.dataset.at]);
+    document.querySelectorAll('[data-atg]').forEach(x => x.checked = x.dataset.atg.split(',').some(k => c.tipos[k]));   // un interruptor por grupo de tipos [072]
+    $('#aVozB').classList.toggle('off', !c.voz);
     document.querySelectorAll('[data-al]').forEach(x => x.checked = !!(c.leer || {})[x.dataset.al]);
     $('#aVoz').checked = !!c.voz; $('#aSon').checked = c.sonido !== false;
     const sel = $('#aVozN'), vs = s.voces || [];
@@ -774,50 +860,73 @@
     $('#aVol').value = Math.round(c.volumen * 100); $('#aDur').value = c.duracion; $('#aMin').value = c.minLeer; $('#aMax').value = c.maxLetras;
     $('#aMinV').value = c.minMostrar || 0; $('#aRaf').checked = !!c.rafaga;
   }
-  // ---- imagen o vídeo de las alertas (Opciones → Alertas automáticas)
+  // ---- imagen, vídeo y sonido propios de las alertas (Opciones → Alertas automáticas → Personalizar) [075]
+  //      cada fila (.mr[data-mt]) tiene dos huecos: .ms[data-cl="media"] (imagen/vídeo) y .ms[data-cl="sonido"]
   function pintarMedia(c){
-    const md = c.media || {};
-    document.querySelectorAll('#aMed .mr').forEach(r => {
-      const x = md[r.dataset.mt], n = r.querySelector('.mn');
-      n.textContent = x ? (x.video ? '🎬 ' : '🖼 ') + x.nombre + (x.video && x.seg ? ` · ${Math.round(x.seg)} s` : '') : (r.dataset.mt === 'todos' ? 'Ninguno' : 'El de «Todas»');
+    const de = { media: c.media || {}, sonido: c.sonidos || {} };
+    document.querySelectorAll('#aMed .ms').forEach(s => {
+      const tipo = s.closest('.mr').dataset.mt, x = de[s.dataset.cl][tipo], n = s.querySelector('.mn');
+      n.textContent = x ? x.nombre + (x.seg ? ` · ${Math.round(x.seg)} s` : '') : (tipo === 'todos' ? 'Ninguno' : 'El de serie');
       n.classList.toggle('on', !!x); n.title = x ? x.nombre : '';
-      r.querySelector('.mQ').disabled = !x;
+      s.querySelector('.mQ').disabled = !x; const p = s.querySelector('.mP'); if (p) p.disabled = !x;
     });
+    $('#aMed').classList.toggle('off', !c.personalizar);
     medDemo(c);
     if (document.activeElement && $('#aMed').contains(document.activeElement)) return;
+    $('#aPers').checked = !!c.personalizar;
     $('#aMTam').value = c.mediaTam || 360; $('#aMTamV').textContent = (c.mediaTam || 360) + ' px';
     $('#aMHasta').value = c.mediaHasta || 'duracion'; $('#aMSon').checked = !!c.mediaSonido;
   }
-  // la vista previa de «Alertas automáticas» enseña el archivo (el de Super Chats, o el de «Todas»)
-  function medDemo(c){
+  // la vista previa sigue lo que tocas: qué tipos salen, la imagen de cada tipo y cuál enseñar ya (foco)
+  let medUlt = '', focoN = 0, FOCO = null;   // solo se manda si cambia algo: si no, el GIF volvía a empezar con cada aviso [073]
+  function medDemo(c, forzar){
     c = c || (ALS && ALS.cfg); if (!c) return;
     const f = document.querySelector('iframe[data-src^="/alertas.html"]'); if (!f || !f.contentWindow || !f.getAttribute('src')) return;
-    const x = (c.media || {}).superchat || (c.media || {}).todos;
-    const media = x ? { url: '/alerta-media/' + encodeURIComponent(x.archivo), video: !!x.video, tam: c.mediaTam || 360, hasta: 'duracion', sonido: false } : null;
-    try { f.contentWindow.postMessage({ t: 'mediaDemo', media }, location.origin); } catch {}
+    const medias = {};
+    if (c.personalizar) for (const [k, x] of Object.entries(c.media || {})) if (x && x.archivo) medias[k] = { url: '/alerta-media/' + encodeURIComponent(x.archivo), video: !!x.video, tam: c.mediaTam || 360, hasta: 'duracion', sonido: false };
+    const msg = { t: 'mediaDemo', medias, tipos: c.tipos, dur: c.duracion, foco: FOCO }, k = JSON.stringify(msg);
+    if (!forzar && k === medUlt) return; medUlt = k;
+    try { f.contentWindow.postMessage(msg, location.origin); } catch {}
   }
+  const enfocar = tipo => { FOCO = { tipo, n: ++focoN }; };
   const aMMsg = (t, cls) => { const m = $('#aMMsg'); m.textContent = t; m.className = 'mut ' + (cls || ''); };
-  // duración de un vídeo antes de subirlo (para «lo que dure el vídeo» y para que la voz espere)
-  const durVideo = f => new Promise(ok => { const v = document.createElement('video'), u = URL.createObjectURL(f); v.preload = 'metadata';
+  // duración de un vídeo o un sonido antes de subirlo (para «lo que dure el vídeo» y para que la voz espere)
+  const durDe = (f, el) => new Promise(ok => { const v = document.createElement(el), u = URL.createObjectURL(f); v.preload = 'metadata';
     v.onloadedmetadata = () => { ok(isFinite(v.duration) ? v.duration : 0); URL.revokeObjectURL(u); }; v.onerror = () => { ok(0); URL.revokeObjectURL(u); }; v.src = u; });
-  let mTipo = 'todos';
-  document.querySelectorAll('#aMed .mE').forEach(b => b.onclick = () => { mTipo = b.closest('.mr').dataset.mt; $('#aMFile').value = ''; $('#aMFile').click(); });
-  document.querySelectorAll('#aMed .mQ').forEach(b => b.onclick = () => aEnviar({ mediaQuitar: b.closest('.mr').dataset.mt }, true));
+  const ACEPTA = { media: '.gif,.png,.apng,.webp,.jpg,.jpeg,.mp4,.webm', sonido: '.mp3,.wav,.ogg,.m4a' };
+  let mTipo = 'todos', mClase = 'media';
+  document.querySelectorAll('#aMed .mE').forEach(b => b.onclick = () => {
+    mTipo = b.closest('.mr').dataset.mt; mClase = b.closest('.ms').dataset.cl;
+    const fi = $('#aMFile'); fi.accept = ACEPTA[mClase]; fi.value = ''; fi.click();
+  });
+  document.querySelectorAll('#aMed .mQ').forEach(b => b.onclick = () => {
+    const tipo = b.closest('.mr').dataset.mt; enfocar(tipo);
+    aEnviar(b.closest('.ms').dataset.cl === 'sonido' ? { sonidoQuitar: tipo } : { mediaQuitar: tipo }, true);
+  });
+  // ▶ escuchar el sonido aquí mismo (en el panel, no en OBS)
+  let oir = null;
+  document.querySelectorAll('#aMed .mP').forEach(b => b.onclick = () => {
+    const x = ((ALS && ALS.cfg.sonidos) || {})[b.closest('.mr').dataset.mt]; if (!x) return;
+    if (oir) { oir.pause(); oir = null; }
+    oir = new Audio('/alerta-media/' + encodeURIComponent(x.archivo)); oir.volume = ALS.cfg.volumen ?? .9; oir.play().catch(() => {});
+  });
+  $('#aPers').onchange = e => { $('#aMed').classList.toggle('off', !e.target.checked); aEnviar({ personalizar: e.target.checked }, true); };
   $('#aMFile').onchange = async () => {
     const f = $('#aMFile').files[0]; if (!f) return;
-    if (f.size > 20 * 1024 * 1024) return aMMsg(`«${f.name}» pesa ${(f.size / 1048576).toFixed(1)} MB: el máximo son 20 MB. Un vídeo MP4 o WebM pesa mucho menos que un GIF.`, 'err');
-    const video = /\.(mp4|webm)$/i.test(f.name), seg = video ? await durVideo(f) : 0;
+    if (f.size > 20 * 1024 * 1024) return aMMsg(`«${f.name}» pesa ${(f.size / 1048576).toFixed(1)} MB: el máximo son 20 MB.`, 'err');
+    const sonido = mClase === 'sonido', video = !sonido && /\.(mp4|webm)$/i.test(f.name);
+    const seg = sonido ? await durDe(f, 'audio') : video ? await durDe(f, 'video') : 0;
     aMMsg('Subiendo ' + f.name + '…');
     try {
-      const r = await fetch(`/api/alerta-media?tipo=${mTipo}&nombre=${encodeURIComponent(f.name)}&seg=${seg.toFixed(2)}`, { method: 'POST', headers: { 'x-key': KEY }, body: f });
+      const r = await fetch(`/api/alerta-media?tipo=${mTipo}&clase=${mClase}&nombre=${encodeURIComponent(f.name)}&seg=${seg.toFixed(2)}`, { method: 'POST', headers: { 'x-key': KEY }, body: f });
       const j = await r.json(); if (!r.ok) throw new Error(j.error || 'No se pudo subir');
-      showAlertas(j.alertas);
+      enfocar(mTipo); showAlertas(j.alertas);
       const pesado = /\.gif$/i.test(f.name) && f.size > 5 * 1024 * 1024;
       aMMsg(pesado ? `Listo, pero este GIF pesa ${(f.size / 1048576).toFixed(1)} MB y hará trabajar más a OBS. Un MP4 o WebM se vería igual y cargaría menos.`
-        : video && seg > 30 ? `Listo. El vídeo dura ${Math.round(seg)} s; en la alerta se corta a los 30 s.` : 'Listo. Pulsa «Probar» en «Super Chats y eventos» para verlo en OBS.', pesado ? 'err' : 'ok');
+        : sonido && seg > 15 ? `Listo. El sonido dura ${Math.round(seg)} s: la alerta esperará a que acabe antes de la voz.`
+        : video && seg > 30 ? `Listo. El vídeo dura ${Math.round(seg)} s; en la alerta se corta a los 30 s.` : 'Listo. Pulsa «▶ Probar en OBS» arriba para verlo y oírlo.', pesado ? 'err' : 'ok');
     } catch (e) { aMMsg(e.message, 'err'); }
-  };
-  $('#aMTam').oninput = e => { $('#aMTamV').textContent = e.target.value + ' px'; aEnviar({ mediaTam: Number(e.target.value) }); };
+  };  $('#aMTam').oninput = e => { $('#aMTamV').textContent = e.target.value + ' px'; aEnviar({ mediaTam: Number(e.target.value) }); };
   $('#aMHasta').onchange = e => aEnviar({ mediaHasta: e.target.value }, true);
   $('#aMSon').onchange = e => aEnviar({ mediaSonido: e.target.checked }, true);
   const aEnviar = (cambio, ya) => { clearTimeout(aT); aT = setTimeout(() => api('alertas', cambio).then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {}), ya ? 0 : 250); };
@@ -831,17 +940,17 @@
   document.querySelectorAll('[data-al]').forEach(x => x.onchange = () => aEnviar({ leer: { [x.dataset.al]: x.checked } }, true));
   $('#aAuto').onchange = e => {
     const voz = !ALS || ALS.cfg.voz;
-    if (e.target.checked && !confirm('¿Activar las alertas automáticas' + (voz ? ' CON VOZ' : ' SIN VOZ') + '?\n\nTODOS los Super Chats y eventos saldrán en OBS' + (voz ? ' y se leerán en voz alta' : '') + ' al momento, sin revisar ni filtrar.\n\nSe usan los ajustes guardados en Opciones → Super Chats y eventos (botón ⚙ al lado).\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
+    if (e.target.checked && !confirm('¿Activar las alertas automáticas' + (voz ? ' CON VOZ' : ' SIN VOZ') + '?\n\nTODOS los Super Chats y eventos saldrán en OBS' + (voz ? ' y se leerán en voz alta' : '') + ' al momento, sin revisar ni filtrar.\n\nSe usan los ajustes guardados en Opciones → Alertas automáticas (botón ⚙ al lado).\nPuedes cortar cualquiera con ⏭ Saltar.')) { e.target.checked = false; return; }
     aEnviar({ auto: e.target.checked }, true);
     if (e.target.checked) { $('#aBox').classList.add('avisa'); clearTimeout(window.__avisoT); window.__avisoT = setTimeout(() => $('#aBox').classList.remove('avisa'), 8000); }
   };
   $('#aSkip').onclick = () => api('alertas-saltar').catch(() => {});
   $('#aVac').onclick = () => api('alertas-vaciar').catch(() => {});
   // ⚙ Ajustes abre 🎨 Opciones en la pestaña de Super Chats y eventos
-  $('#aCfg').onclick = $('#aCfg2').onclick = () => { abrirOpts(true); verZona('eventos'); };
+  $('#aCfg').onclick = $('#aCfg2').onclick = () => { abrirOpts(true); verZona('alertas'); };
   $('#aTest').onclick = () => api('test', { type: 'superchat' }).catch(() => {});
-  document.querySelectorAll('[data-at]').forEach(x => x.onchange = () => aEnviar({ tipos: { [x.dataset.at]: x.checked } }, true));
-  $('#aVoz').onchange = e => aEnviar({ voz: e.target.checked }, true);
+  document.querySelectorAll('[data-atg]').forEach(x => x.onchange = () => { if (x.checked) enfocar(x.dataset.foco); aEnviar({ tipos: Object.fromEntries(x.dataset.atg.split(',').map(k => [k, x.checked])) }, true); });
+  $('#aVoz').onchange = e => { $('#aVozB').classList.toggle('off', !e.target.checked); aEnviar({ voz: e.target.checked }, true); };
   $('#aSon').onchange = e => aEnviar({ sonido: e.target.checked }, true);
   $('#aVozN').onchange = e => aEnviar({ vozNombre: e.target.value }, true);
   $('#aVol').oninput = e => aEnviar({ volumen: e.target.value / 100 });
@@ -876,42 +985,66 @@
   //      Los controles se dibujan desde CTL. Los valores vienen del servidor (config.estilo).
   let ESTILO = null, DISENOS = [], optsT = null, ZONA = 'destacado';
   const pct = v => Math.round(v * 100) + ' %';
+  const SUF = { pct: ' %', px: ' px', let: ' letras' };   // controles que guardan el número tal cual
+  // al mover «Letras por línea», la vista previa de esa pestaña enseña un mensaje largo [073]
+  function largoDemo(zona){ const f = document.querySelector(`.oz[data-oz="${zona}"] iframe`); try { f && f.getAttribute('src') && f.contentWindow.postMessage({ t: 'largo' }, location.origin); } catch {} }
   const POS = [['top', '⬆ Arriba'], ['center', '↕ Centro'], ['bottom', '⬇ Abajo']];
   const ALIGN = [['left', '◧ Izquierda · crece →'], ['center', '▣ Centro · crece ↔'], ['right', '◨ Derecha · ← crece']];
-  const DONA = [['si', 'Sí, con estrellitas'], ['quieto', 'Sí, sin animación'], ['no', 'No (como un mensaje)']];
   const ENTRADA = [['arriba', '⬇ Desde arriba'], ['abajo', '⬆ Desde abajo'], ['izquierda', '➡ Desde la izquierda'], ['derecha', '⬅ Desde la derecha'], ['aparecer', 'Aparecer']];
   const CTL = {
     destacado: [['diseno', 'Diseño', 'sel'], ['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
-      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Ancho máximo (mensajes largos)', 'pct', 25, 95],
-      ['donacion', 'Super Chats, miembros y regalos', 'lst', DONA], ['foto', 'Tamaño de la foto', 'px', 80, 260]],
-    alertas: [['diseno', 'Diseño', 'sel', true], ['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
-      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Ancho máximo (mensajes largos)', 'pct', 25, 95],
-      ['donacion', 'Super Chats, miembros y regalos', 'lst', DONA], ['foto', 'Tamaño de la foto', 'px', 80, 260]],
+      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Letras por línea (mensajes largos)', 'let', 20, 100],
+      ['donacion', 'Efectos al aparecer', 'efx'], ['foto', 'Tamaño de la foto', 'px', 80, 260]],
+    // alertas: sin «Diseño» ni «Tamaño de la foto»: van siempre en Clásico, con su GIF/vídeo [066]
+    alertas: [['nombre', 'Nombre y monto', 'rng', 60, 250], ['texto', 'Texto del mensaje', 'rng', 60, 200],
+      ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA], ['ancho', 'Letras por línea (mensajes largos)', 'let', 20, 100],
+      ['donacion', 'Efectos al aparecer', 'efx']],
     encuesta: [['diseno', 'Diseño', 'sel', true], ['tam', 'Tamaño', 'rng', 60, 200],
       ['mapa', 'Posición', 'map'], ['entrada', 'Animación de entrada', 'lst', ENTRADA]],
     chat: [['diseno', 'Diseño', 'sel'], ['tam', 'Tamaño', 'rng', 60, 200],
       ['flujo', 'Dirección del chat', 'seg', [['sube', '⬆ Los nuevos salen abajo y suben'], ['baja', '⬇ Los nuevos salen arriba y bajan']]],
       ['lado', 'Lado', 'seg', [['left', '◧ Izquierda'], ['right', '◨ Derecha']]],
       ['entrada', 'Animación de entrada', 'lst', [['abajo', '⬆ Desde abajo'], ['arriba', '⬇ Desde arriba'], ['lado', '↔ Desde su lado'], ['aparecer', 'Aparecer']]],
-      ['donacion', 'Donaciones con foto grande', 'lst', DONA]],
+      ['donacion', 'Efectos al aparecer', 'efx', 'Estrellitas alrededor de la foto en las donaciones y los miembros.'],
+      ['filtro', 'Ocultar palabras prohibidas', 'ban']],   // [077]
   };
   // dibujar los controles una vez
   for (const [zona, lista] of Object.entries(CTL)) {
     const box = document.querySelector(`[data-ctl="${zona}"]`);
     box.innerHTML = lista.map(([k, nom, tipo, a, b]) =>
-      tipo === 'map' ? `<div class="maphint"><b>${nom}:</b> arrastra el punto en la vista previa (o haz clic donde quieras). Se ajusta solo a una de las 9 posiciones.</div>`
+      // interruptor «Efectos al aparecer» (donacion: 'si' = con efectos · 'quieto' = sin ellos); la tarjeta especial va siempre [069]
+      tipo === 'efx' ? `<div class="efx" data-k="${k}"><div class="efxt"><b>${nom}</b><small>${a || 'Estrellitas en las donaciones y personitas saltando en los miembros.'}</small></div>`
+        + `<button type="button" class="sw" role="switch" aria-checked="true"><i></i><span>Sí</span></button></div>`
+        + `<div class="efxAviso" data-k="${k}" hidden>Quitaste los efectos: ${zona === 'chat' ? 'las estrellitas ya no saldrán' : 'las estrellitas y las personitas ya no saldrán'} al aparecer.</div>`
+      // palabras prohibidas: interruptor y, en Sí, la caja de palabras propias [077]
+      : tipo === 'ban' ? `<div class="efx ban" data-k="${k}"><div class="efxt"><b>${nom}</b><small>Tapa con ••• insultos y palabras de odio en español, inglés, portugués, francés, italiano y alemán. Solo en OBS: el panel lo sigue enseñando todo.</small></div>`
+        + `<button type="button" class="sw" role="switch" aria-checked="false"><i></i><span>No</span></button></div>`
+        + `<div class="banMas" hidden><div class="lab">Tus palabras (separadas por comas)</div><textarea data-k="palabras" rows="2" maxlength="2000" placeholder="ejemplo: spoiler, troll, otra"></textarea></div>`
+      : tipo === 'map' ? `<div class="maphint"><b>${nom}:</b> arrastra el punto en la vista previa (o haz clic donde quieras). Se ajusta solo a una de las 9 posiciones.</div>`
       : tipo === 'lst' ? `<label>${nom} <select data-k="${k}">${a.map(([v, tx]) => `<option value="${v}">${tx}</option>`).join('')}</select></label>`
       : tipo === 'sel' ? `<label>${nom} <select data-k="${k}"></select></label>`
       : tipo === 'seg' ? `<div><div class="lab">${nom}</div><div class="seg" data-k="${k}">${a.map(([v, t]) => `<button data-v="${v}">${t}</button>`).join('')}</div></div>`
-      : `<label>${nom} <span><input type="range" data-k="${k}" data-t="${tipo}" min="${a}" max="${b}" step="${tipo === 'rng' ? 5 : tipo === 'px' ? 10 : 1}"><b data-v="${k}"></b></span></label>`).join('');
+      : `<label>${nom} <span><input type="range" data-k="${k}" data-t="${tipo}" min="${a}" max="${b}" step="${tipo === 'rng' || tipo === 'let' ? 5 : tipo === 'px' ? 10 : 1}"><b data-v="${k}"></b></span></label>`).join('');
+    if (zona === 'alertas') { box.insertAdjacentHTML('afterbegin', '<h4 class="bt">En pantalla</h4>'); box.appendChild($('#aDurRow')); }   // [072]
     box.querySelectorAll('select').forEach(s => s.onchange = () => enviarOpts({ [zona]: { [s.dataset.k]: s.value } }));
+    box.querySelectorAll('.efx.ban .sw').forEach(bt => bt.onclick = () => {
+      const on = bt.getAttribute('aria-checked') !== 'true';
+      ponerBan(box, on); enviarOpts({ [zona]: { filtro: on ? 'si' : 'no' } });
+    });
+    box.querySelectorAll('textarea[data-k=palabras]').forEach(t => t.oninput = () => enviarOpts({ [zona]: { palabras: t.value } }));
+    box.querySelectorAll('.efx:not(.ban) .sw').forEach(bt => bt.onclick = () => {
+      const k = bt.closest('.efx').dataset.k, on = bt.getAttribute('aria-checked') !== 'true';
+      ponerEfx(box, k, on ? 'si' : 'quieto');
+      enviarOpts({ [zona]: { [k]: on ? 'si' : 'quieto' } });
+    });
     box.querySelectorAll('.seg button').forEach(bt => bt.onclick = () => {
       bt.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === bt));
       enviarOpts({ [zona]: { [bt.parentNode.dataset.k]: bt.dataset.v } });
     });
     box.querySelectorAll('input[type=range]').forEach(r => r.oninput = () => {
-      const crudo = r.dataset.t === 'pct' || r.dataset.t === 'px', v = crudo ? +r.value : r.value / 100;
-      box.querySelector(`b[data-v="${r.dataset.k}"]`).textContent = crudo ? v + (r.dataset.t === 'px' ? ' px' : ' %') : pct(v);
+      const crudo = SUF[r.dataset.t] != null, v = crudo ? +r.value : r.value / 100;
+      box.querySelector(`b[data-v="${r.dataset.k}"]`).textContent = crudo ? v + SUF[r.dataset.t] : pct(v);
+      if (r.dataset.k === 'ancho') largoDemo(zona);   // enseñar un mensaje largo mientras se mueve [073]
       enviarOpts({ [zona]: { [r.dataset.k]: v } });
     });
   }
@@ -947,6 +1080,18 @@
       const c = donde(e); ponerMapa(zona, c.p, c.a); enviarOpts({ [zona]: { pos: c.p, align: c.a } });
     };
   }
+  // interruptor de efectos: encendido salvo 'quieto'; apagado enseña el aviso
+  function ponerEfx(box, k, v){
+    const on = v !== 'quieto', sw = box.querySelector(`.efx[data-k="${k}"] .sw`);
+    if (!sw) return;
+    sw.setAttribute('aria-checked', on); sw.querySelector('span').textContent = on ? 'Sí' : 'No';
+    box.querySelector(`.efxAviso[data-k="${k}"]`).hidden = on;
+  }
+  function ponerBan(box, on){
+    const sw = box.querySelector('.efx.ban .sw'); if (!sw) return;
+    sw.setAttribute('aria-checked', on); sw.querySelector('span').textContent = on ? 'Sí' : 'No';
+    box.querySelector('.banMas').hidden = !on;
+  }
   function marcar(m, p, a){
     m.querySelectorAll('i').forEach(i => i.classList.toggle('on', i.dataset.p === p && i.dataset.a === a));
     m.querySelector('.mtxt').textContent = p === 'center' && a === 'center' ? 'Centro exacto' : NOMP[p] + ' · ' + NOMA[a];
@@ -964,6 +1109,8 @@
       const box = document.querySelector(`[data-ctl="${zona}"]`), val = ESTILO[zona] || {};
       for (const [k, , tipo, a] of ctl) {
         if (tipo === 'map') { ponerMapa(zona, val.pos, val.align); continue; }
+        if (tipo === 'efx') { ponerEfx(box, k, val[k]); continue; }
+        if (tipo === 'ban') { ponerBan(box, val.filtro === 'si'); const t = box.querySelector('textarea[data-k=palabras]'); if (document.activeElement !== t) t.value = val.palabras || ''; continue; }
         if (tipo === 'lst') { const s = box.querySelector(`select[data-k="${k}"]`); if (document.activeElement !== s) s.value = val[k]; continue; }
         if (tipo === 'sel') {
           const s = box.querySelector(`select[data-k="${k}"]`), para = zona === 'chat' ? 'chat' : 'destacado';
@@ -972,26 +1119,27 @@
         } else if (tipo === 'seg') box.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x => x.classList.toggle('on', x.dataset.v === val[k]));
         else {
           const r = box.querySelector(`input[data-k="${k}"]`), v = val[k];
-          const crudo = tipo === 'pct' || tipo === 'px';
+          const crudo = SUF[tipo] != null;
           if (document.activeElement !== r) r.value = crudo ? v : Math.round(v * 100);
-          box.querySelector(`b[data-v="${k}"]`).textContent = crudo ? v + (tipo === 'px' ? ' px' : ' %') : pct(v);
+          box.querySelector(`b[data-v="${k}"]`).textContent = crudo ? v + SUF[tipo] : pct(v);
         }
       }
     }
   }
   function enviarOpts(cambio){ clearTimeout(optsT); optsT = setTimeout(() => api('estilo', cambio).then(r => r && r.estilo && showOpts(r.estilo, r.disenos)).catch(e => alert(e.message)), 120); }
   $('#optsReset').onclick = () => { if (confirm('¿Volver al aspecto de serie en TODAS las pestañas (diseño Clásico, nombre y monto al 120 %, posiciones de serie)?')) enviarOpts({ restablecer: true }); };
-  $('#optsResetZ').onclick = () => { if (ZONA === 'eventos') return alert('Esta pestaña no se restablece: cada ajuste se cambia aquí mismo.'); enviarOpts({ restablecer: ZONA }); };
+  $('#optsResetZ').onclick = () => enviarOpts({ restablecer: ZONA });   // en Alertas solo vuelve el aspecto; tipos, voz e imágenes se quedan
   // pestañas: solo se carga la vista previa de la pestaña abierta (no gasta nada lo que no se ve)
   function verZona(z){
     ZONA = z;
-    if (z === 'eventos' && ALS && !(ALS.voces || []).length) api('alertas-voces').then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {});
+    document.querySelector('#opts .box').classList.toggle('ancha', z === 'alertas');   // [075]
+    if (z === 'alertas' && ALS && !(ALS.voces || []).length) api('alertas-voces').then(r => r && r.alertas && showAlertas(r.alertas)).catch(() => {});
     document.querySelectorAll('#opts .otabs button').forEach(b => b.classList.toggle('on', b.dataset.oz === z));
     document.querySelectorAll('#opts .oz').forEach(s => {
       const on = s.dataset.oz === z, f = s.querySelector('iframe');
       s.classList.toggle('on', on);
       if (!f) return;   // la pestaña de Super Chats y eventos no tiene vista previa
-      if (on && $('#opts').classList.contains('on')) { if (!f.getAttribute('src')) { f.src = f.dataset.src; f.onload = () => { sinSeleccion(f); medDemo(); }; } } else f.removeAttribute('src');
+      if (on && $('#opts').classList.contains('on')) { if (!f.getAttribute('src')) { f.src = f.dataset.src; f.onload = () => { sinSeleccion(f); medDemo(null, true); }; } } else f.removeAttribute('src');
     });
   }
   document.querySelectorAll('#opts .otabs button').forEach(b => b.onclick = () => verZona(b.dataset.oz));

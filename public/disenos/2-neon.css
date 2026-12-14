@@ -68,3 +68,12 @@
 .fx i:nth-child(odd){--fc:#c6ff00;-webkit-text-stroke:calc(1.5px*var(--s)) #111}
 .fx i::before,.fx i:nth-child(n)::before{content:'★'}
 .fx i:nth-child(3n)::before{content:'✚'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: toda la tarjeta del color del nivel; franja de arriba en negro con la letra del color.
+   miembros: fucsia eléctrico (no lo usa el chat ni ningún nivel). */
+.card.miem{--mc:#ff2ed1;--mk:#111}
+.card.pago,.card.miem{background:var(--c);color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#111;color:var(--c)}
+.card.pago .t,.card.miem .t{color:var(--k)}
+.card.pago::after,.card.miem::after{color:var(--k)}

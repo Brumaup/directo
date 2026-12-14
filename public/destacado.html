@@ -88,6 +88,32 @@
   @keyframes chispa{12%,55%{opacity:1}to{opacity:0;transform:translate(calc(-50% + var(--x)*1px*var(--s)),calc(-50% + var(--y)*1px*var(--s))) rotate(var(--r)) scale(1)}}
   .quieto .fx{display:none} .quieto .don .dav{animation:none}
 
+  /* ---------- COLOR DE LA TARJETA SEGÚN LO QUE ES [068] ----------
+     .pago = Super Chat / sticker / regalo de YouTube: TODA la tarjeta del color de su nivel (--c, texto --k).
+     .miem = nuevo miembro / aniversario / regalo de membresías: el color de MIEMBRO del diseño (--mc / --mk),
+             distinto del chat normal y de los niveles. Cada diseño de public/disenos/ define su --mc/--mk y su tarjeta. */
+  .card.miem{--c:var(--mc,#2ba640);--k:var(--mk,#fff)}
+  .d-clasico .card.pago,.d-clasico .card.miem{
+    background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(0,0,0,.25)),var(--c);
+    color:var(--k);text-shadow:none;border-left-color:rgba(0,0,0,.35)}
+  .d-clasico .card.pago::before,.d-clasico .card.miem::before{display:none}
+  .d-clasico .pago .n,.d-clasico .miem .n{color:var(--k)}
+  .d-clasico .pago .dav .avg,.d-clasico .pago .dav .ini,.d-clasico .miem .dav .avg,.d-clasico .miem .dav .ini{border-color:var(--k);box-shadow:0 0 calc(24px*var(--s)) rgba(0,0,0,.35)}
+  .d-clasico .pago .dav .ini,.d-clasico .miem .dav .ini{background:var(--k);color:var(--c)}
+
+  /* personitas saltando encima de la tarjeta (miembros y regalos de membresías); se borran a los ~3 s */
+  .px{position:absolute;left:0;right:0;top:0;height:0;pointer-events:none;z-index:3}
+  .px i{position:absolute;bottom:0;left:var(--l);font-style:normal;line-height:1;font-size:calc(var(--z)*1px*var(--s));
+    text-shadow:none;opacity:0;transform:translate(-50%,30%) scale(.5);animation:salto var(--d) var(--w) ease-in-out forwards}
+  @keyframes salto{
+    12%{opacity:1;transform:translate(-50%,calc(var(--h)*-1px*var(--s))) scale(1)}
+    26%{transform:translate(-50%,calc(var(--h)*-.15px*var(--s))) scale(1.05,.92)}
+    42%{transform:translate(-50%,calc(var(--h)*-.85px*var(--s))) rotate(-8deg)}
+    58%{transform:translate(-50%,calc(var(--h)*-.1px*var(--s))) scale(1.05,.92)}
+    74%{opacity:1;transform:translate(-50%,calc(var(--h)*-.7px*var(--s))) rotate(8deg)}
+    to{opacity:0;transform:translate(-50%,0) scale(.8)}}
+  .quieto .px{display:none}
+
   /* ---------- ALERTA CON IMAGEN O VÍDEO (🎨 Opciones → Alertas automáticas) ----------
      El archivo arriba, entero y con su forma (lo transparente no se ve), y debajo la tarjeta con nombre, monto y mensaje.
      --mm = tamaño máximo del archivo en px (a 1920 × 1080). */
@@ -103,6 +129,30 @@
   .quieto .mwrap{animation:none}
 </style>
 <link id="diseno" rel="stylesheet">   <!-- diseño elegido en Opciones (public/disenos/*.css) -->
+<style>
+  /* monto sobre una tarjeta ya pintada de su color: va al revés (fondo --k, letra --c) para que se vea [068] */
+  body .card.pago .chip,body .card.miem .chip{background:var(--k);color:var(--c)}
+  /* ---------- ALERTA AUTOMÁTICA CON IMAGEN O VÍDEO: el texto va SIN CAJA ----------
+     El GIF/vídeo ya la distingue: debajo solo nombre, monto y mensaje, transparentes sobre el directo, y las estrellitas
+     saliendo del nombre. Va DESPUÉS del diseño (y con !important) para ganar a cualquiera de los 8 diseños. */
+  body .malerta .card.limpia{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;
+    padding:0 calc(10px*var(--s))!important;outline:0!important;transform:none;position:relative;overflow:visible!important;
+    color:#fff!important;text-shadow:0 2px 4px rgba(0,0,0,.9),0 0 calc(14px*var(--s)) rgba(0,0,0,.65)!important;font-family:inherit}
+  body .malerta .card.limpia::before,body .malerta .card.limpia::after,
+  body .malerta .card.limpia .dbody::before,body .malerta .card.limpia .dbody::after,
+  body .malerta .card.limpia .who::before,body .malerta .card.limpia .who::after{display:none!important}
+  body .malerta .card.limpia .tag{display:none!important}
+  body .malerta .card.limpia .dbody{background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+  body .malerta .card.limpia .who{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 calc(4px*var(--s))!important}
+  body .malerta .card.limpia .n,body .malerta .card.limpia .t{color:#fff!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important;transform:none!important;
+    font-family:'Segoe UI',system-ui,sans-serif!important;-webkit-text-stroke:0!important}
+  body .malerta .card.limpia .n{font-weight:900!important}
+  body .malerta .card.limpia .chip{background:var(--c)!important;color:var(--k)!important;border:0!important;box-shadow:0 2px 8px rgba(0,0,0,.5)!important;text-shadow:none!important;transform:none!important;
+    font-family:'Segoe UI',system-ui,sans-serif!important;border-radius:calc(8px*var(--s))!important}
+  body .malerta .card.limpia .chip::before,body .malerta .card.limpia .chip::after{display:none!important}
+  /* estrellitas: salen del nombre */
+  body .malerta .card.limpia .fx{top:calc(20px*var(--s))}
+</style>
 </head>
 <body>
 <div id="stage"></div>
@@ -146,7 +196,19 @@
   // tarjeta de donación: 'si' (con estrellitas) | 'quieto' (sin animación) | 'no' (como un mensaje normal)
   let DON = 'si';
   const TIPOS_DON = ['superchat', 'sticker', 'member', 'milestone', 'gift', 'regaloyt'];
-  const COLOR_EV = { member: ['#2ba640', '#fff'], milestone: ['#2ba640', '#fff'], gift: ['#2ba640', '#fff'], regaloyt: ['#9b5cff', '#fff'] };
+  // regalo de YouTube (Jewels): color propio. Miembros y regalos de membresías usan el color de MIEMBRO de cada diseño (CSS: .card.miem → --mc/--mk) [068]
+  const COLOR_EV = { regaloyt: ['#9b5cff', '#fff'] };
+  const TIPOS_PAGO = ['superchat', 'sticker', 'regaloyt'], TIPOS_MIEM = ['member', 'milestone', 'gift'];
+  // personitas saltando encima de la tarjeta (nuevos miembros y regalos de membresías), en vez de estrellitas
+  const GENTE = ['🙋', '🙌', '🕺', '💃', '👏', '🙋‍♂️', '🎉', '🧍', '🙆', '🤸'];
+  function personitas(n){
+    let h = '';
+    for (let i = 0; i < n; i++) {
+      const l = Math.round(6 + (i + Math.random() * .8) * (88 / n));
+      h += `<i style="--l:${l}%;--h:${Math.round(55 + Math.random() * 60)};--z:${Math.round(34 + Math.random() * 18)};--d:${(1.9 + Math.random() * .6).toFixed(2)}s;--w:${(Math.random() * .45).toFixed(2)}s">${GENTE[(i + Math.floor(Math.random() * 3)) % GENTE.length]}</i>`;
+    }
+    return `<div class="px">${h}</div>`;
+  }
   // YouTube manda la foto en 64 px: se pide la misma en 256 px para que se vea nítida en grande
   const grande = u => String(u || '').replace(/=s\d+(?=-|$)/, '=s256');
   const inicial = n => (Array.from(String(n || '?').replace(/^@/, '').trim())[0] || '?').toUpperCase();
@@ -185,6 +247,9 @@
     const r = m.roles || [];
     const el = document.createElement('div');
     el.className = 'card t-' + (m.type || 'chat') + ' ' + colorDe(m.name) + (r.includes('owner') ? ' owner' : r.includes('mod') ? ' mod' : r.includes('member') ? ' member' : '');
+    // donación → toda la tarjeta del color de su nivel (.pago); miembros y regalos → color de miembro del diseño (.miem)
+    const miem = TIPOS_MIEM.includes(m.type);
+    if (TIPOS_PAGO.includes(m.type)) el.classList.add('pago'); else if (miem) el.classList.add('miem');
     const av = SHOW_AV && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
     const icon = r.includes('owner') ? '👑 ' : r.includes('mod') ? '🔧 ' : r.includes('member') ? '★ ' : '';
     let chip = '', text;
@@ -206,7 +271,7 @@
     if (media && media.url) {
       // con imagen o vídeo: la tarjeta va sin foto (el archivo ocupa su lugar), centrada debajo
       if (COLOR_EV[m.type]) { el.style.setProperty('--c', COLOR_EV[m.type][0]); el.style.setProperty('--k', COLOR_EV[m.type][1]); }
-      el.classList.add('don', 'sinfoto');
+      el.classList.add('don', 'sinfoto', 'limpia');   // sin caja (ver el <style> tras el diseño)
       el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="dbody"><div class="who"><span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div></div>`;
       const w = document.createElement('div'); w.className = 'malerta';
       document.documentElement.style.setProperty('--mm', Number(media.tam) || 360);
@@ -221,7 +286,7 @@
       } else { med = document.createElement('img'); med.className = 'med'; med.src = media.url; med.alt = ''; }
       med.onerror = () => mw.remove();                                    // si el archivo falla, queda la tarjeta sola
       mw.appendChild(med);
-      if (DON === 'si') { mw.insertAdjacentHTML('beforeend', chispas(12, 200)); setTimeout(() => { const fx = mw.querySelector('.fx'); if (fx) fx.remove(); }, 2400); }
+      if (DON === 'si') { el.insertAdjacentHTML('beforeend', miem ? personitas(7) : chispas(14, 220)); setTimeout(() => { el.querySelectorAll('.fx,.px').forEach(x => x.remove()); }, 3200); }   // estrellitas desde el nombre (personitas si es miembro)
       w.appendChild(mw); w.appendChild(el);
       w.dataset.id = m.id || '';
       stage.appendChild(w); current = w;
@@ -232,9 +297,10 @@
       if (COLOR_EV[m.type]) { el.style.setProperty('--c', COLOR_EV[m.type][0]); el.style.setProperty('--k', COLOR_EV[m.type][1]); }
       el.classList.add('don');
       const foto = m.avatar ? `<img class="avg" src="${esc(grande(m.avatar))}" alt="">` : `<span class="ini">${esc(inicial(m.name))}</span>`;
-      el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="drow"><div class="dav">${foto}${DON === 'si' ? chispas(12, 170) : ''}</div>`
-        + `<div class="dbody"><div class="who"><span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div></div></div>`;
-      setTimeout(() => { const fx = el.querySelector('.fx'); if (fx) fx.remove(); }, 2400);
+      el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="drow"><div class="dav">${foto}${DON === 'si' && !miem ? chispas(12, 170) : ''}</div>`
+        + `<div class="dbody"><div class="who"><span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div></div></div>`
+        + (DON === 'si' && miem ? personitas(8) : '');
+      setTimeout(() => { el.querySelectorAll('.fx,.px').forEach(x => x.remove()); }, 3200);
     } else
     el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="who">${av}<span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div>`;
     // imagen que no carga: emote -> su texto; foto grande -> su inicial; el resto se quita
@@ -256,12 +322,16 @@
   // el destacado usa e.destacado; las alertas, e.alertas (con diseño 'igual' = el del destacado)
   function aplicarEstilo(e){
     const d = e && (ALERTAS ? e.alertas : e.destacado); if (!d) return;
-    const diseno = d.diseno === 'igual' ? (e.destacado && e.destacado.diseno) || 'clasico' : d.diseno;
+    // las ALERTAS van siempre en Clásico (tienen su propio estilo con GIF/vídeo) y con la foto de serie [066]
+    const diseno = ALERTAS ? 'clasico' : d.diseno === 'igual' ? (e.destacado && e.destacado.diseno) || 'clasico' : d.diseno;
     const r = document.documentElement.style;
     r.setProperty('--dn', d.nombre); r.setProperty('--dt', d.texto);
-    if (d.ancho) r.setProperty('--anc', Math.round(1920 * d.ancho / 100) + 'px');
-    if (d.foto) r.setProperty('--fa', d.foto);
-    DON = d.donacion || 'si'; document.body.classList.toggle('quieto', DON === 'quieto');
+    // ancho = letras por línea del mensaje (aprox.): en «ch» del propio texto, más el relleno de la tarjeta [073]
+    // (0.73: una letra media ocupa unos 0,73 «ch»; medido: así 30/60 dan ~30/60 letras en la 1.ª línea)
+    if (d.ancho) r.setProperty('--anc', `calc(${d.ancho} * .73ch * ${d.texto || 1} + 58px * var(--s))`);
+    if (d.foto && !ALERTAS) r.setProperty('--fa', d.foto);
+    // la tarjeta especial va siempre: solo se elige si hay efectos ('si') o no ('quieto'); un 'no' antiguo cuenta como 'si' [069]
+    DON = d.donacion === 'quieto' ? 'quieto' : 'si'; document.body.classList.toggle('quieto', DON === 'quieto');
     const link = document.getElementById('diseno');
     if (diseno && diseno !== 'clasico') link.href = '/disenos/' + encodeURIComponent(diseno) + '.css?v=' + (window.__carga || (window.__carga = Date.now())); else link.removeAttribute('href');   // ?v=: OBS no usa una copia vieja del diseño
     document.body.className = document.body.className.replace(/\bd-[\w-]+/g, '').trim() + ' d-' + (diseno || 'clasico');
@@ -270,7 +340,7 @@
   const DEMO = P.get('demo') === '1';
 
   // ---- sonido de las alertas: un «ding» (hecho aquí, sin archivos) y luego la voz
-  let ctx = null, voz = null, vozT = null;
+  let ctx = null, voz = null, vozT = null, snd = null;
   function ding(vol){
     try {
       ctx = ctx || new AudioContext();
@@ -285,25 +355,64 @@
   function sonar(a){
     callar();
     const vol = Math.max(0, Math.min(1, Number(a.volumen ?? .9)));
-    if (a.sonido !== false) ding(vol);
+    if (a.sonidoUrl) { snd = new Audio(a.sonidoUrl); snd.volume = vol; snd.play().catch(() => {}); }   // sonido propio (grito, aplauso…) [075]
+    else if (a.sonido !== false) ding(vol);
     // con vídeo con sonido, la voz espera a que acabe el vídeo (vozTras, en segundos)
     const espera = a.vozTras ? a.vozTras * 1000 + 300 : a.sonido !== false ? 700 : 0;
     if (a.audio) vozT = setTimeout(() => { voz = new Audio(a.audio); voz.volume = vol; voz.play().catch(() => {}); }, espera);
   }
-  function callar(){ clearTimeout(vozT); if (voz) { voz.pause(); voz = null; } }
+  function callar(){ clearTimeout(vozT); if (voz) { voz.pause(); voz = null; } if (snd) { snd.pause(); snd = null; } }
 
   if (DEMO) {
-    const S = [
+    // la vista previa de las ALERTAS solo enseña alertas (Super Chats, miembros, regalos), nunca mensajes de chat
+    const S = ALERTAS ? [
+      {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana, ¡no cambies nunca!'},
+      {type:'member', name:'Sofi.mp4'},
+      {type:'superchat', name:'RafaGG', tier:2, label:'5,00 €', text:'¡saludos desde Lima! 🇵🇪'},
+      {type:'gift', name:'KevinTV', count:10},
+      {type:'milestone', name:'Lucía_G', memberMonths:6, title:'6 meses como miembro', text:'¡aquí sigo!'},
+    ] : [
       {type:'superchat', name:'Paula Vega', tier:4, label:'20,00 €', text:'el mejor programa de la semana, ¡no cambies nunca!'},
       {type:'chat', name:'Lucía_G', text:'¿cuándo es el próximo directo con invitados? 😄', roles:['member']},
       {type:'gift', name:'KevinTV', count:10},
       {type:'member', name:'Sofi.mp4'},
     ];
     // vista previa de las alertas: el panel le pasa la imagen o vídeo elegido (postMessage) para verlo aquí
-    let i = 0, DMEDIA = null;
-    const demo = () => show(S[i % S.length], ALERTAS && S[i % S.length].type !== 'chat' ? DMEDIA : null);
-    demo(); setInterval(() => { i++; demo(); }, 5000);
-    window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.t === 'mediaDemo') { DMEDIA = e.data.media; demo(); } });
+    // cada ejemplo entra, se queda los «segundos en pantalla» (DDUR) y sale, como en OBS [073]
+    // (antes se volvía a pintar con cada aviso del panel y el GIF empezaba de cero sin parar: parecía trabado)
+    // DMEDIAS: imagen de cada tipo (todos|superchat|member|gift) · DTIPOS: qué tipos salen · foco: el último tocado sale ya [075]
+    let i = 0, DMEDIAS = {}, DTIPOS = null, DDUR = 5, cicloT = null, enLargo = false, focoN = 0;
+    const GRUPO = { superchat: 'superchat', sticker: 'superchat', member: 'member', milestone: 'member', gift: 'gift', regaloyt: 'gift' };
+    const activo = m => !ALERTAS || !DTIPOS || DTIPOS[m.type] !== false;
+    window.__mostrar = show;   // solo en la vista previa: para revisar los diseños a mano
+    const MEDIA = m => ALERTAS ? (DMEDIAS[GRUPO[m.type]] || DMEDIAS.todos || null) : null;
+    function ciclo(){
+      clearTimeout(cicloT); enLargo = false;
+      let n = 0; while (n < S.length && !activo(S[i % S.length])) { i++; n++; }
+      if (n >= S.length) { hide(); cicloT = setTimeout(ciclo, 1500); return; }   // ningún tipo activado: no sale nada
+      show(S[i % S.length], MEDIA(S[i % S.length]));
+      cicloT = setTimeout(() => { hide(); cicloT = setTimeout(() => { i++; ciclo(); }, 700); }, DDUR * 1000);
+    }
+    // al mover «Letras por línea»: un mensaje largo que se queda mientras se toca, para ver cuánto entra
+    const LARGO = ALERTAS
+      ? { type: 'superchat', name: 'Paula Vega', tier: 4, label: '20,00 €', text: 'Hola a todos, os sigo desde hace años y este es el mejor directo de la semana, mil gracias por todo lo que hacéis, saludos desde Lima y que siga así muchos años más' }
+      : { type: 'chat', name: 'Lucía_G', text: 'Hola a todos, os sigo desde hace años y este es el mejor directo de la semana, mil gracias por todo lo que hacéis, saludos desde Lima y que siga así muchos años más' };
+    function largo(){
+      clearTimeout(cicloT);
+      if (!enLargo) { show(LARGO, MEDIA(LARGO)); enLargo = true; }
+      cicloT = setTimeout(ciclo, 4000);
+    }
+    ciclo();
+    window.addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.t === 'mediaDemo') {
+        DMEDIAS = e.data.medias || {}; DTIPOS = e.data.tipos || null; if (e.data.dur) DDUR = Math.max(3, Math.min(30, Number(e.data.dur) || 5));
+        const fo = e.data.foco;   // el tipo que acabas de tocar sale ya
+        if (fo && fo.n !== focoN) { focoN = fo.n; const k = S.findIndex(s => GRUPO[s.type] === fo.tipo); if (k >= 0) i = k; }
+        ciclo();
+      }
+      if (e.data.t === 'largo') largo();
+    });
   }
   if (location.protocol.startsWith('http')) {
     // la vista previa (demo) solo escucha las opciones y no cuenta como fuente de OBS

@@ -27,10 +27,14 @@ const BASE = {
   //  mediaHasta: 'duracion' (los segundos de «En pantalla») | 'video' (lo que dure el vídeo, máx. 30 s)
   //  mediaSonido: sonido del vídeo (y la voz después) o vídeo en silencio con la voz encima
   media: {}, mediaHasta: 'duracion', mediaSonido: false, mediaTam: 360,
+  // SONIDO PROPIO (un grito, un aplauso…) por tipo, igual que la imagen: sonidos: { todos | superchat | member | gift : { archivo, nombre, seg } }
+  //  suena al aparecer en lugar del «ding»; la voz espera a que acabe. [075]
+  sonidos: {},
+  // personalizar: usar o no las imágenes y sonidos propios (los archivos se quedan guardados aunque esté en No) [075]
 };
 const MEDIA_TIPOS = ['todos', 'superchat', 'member', 'gift'];
 const MEDIA_DE = { superchat: 'superchat', sticker: 'superchat', member: 'member', milestone: 'member', gift: 'gift', regaloyt: 'gift' };
-const VIDEO_MAX = 30;
+const VIDEO_MAX = 30, SONIDO_MAX = 20;
 const COLA_MAX = 200;
 const RAFAGA_SEG = 4, RAFAGA_DESDE = 3, CADUCA = 2 * 60 * 1000;
 
@@ -41,15 +45,26 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
 
   const cfg = () => {
     const c = config.alertas || {};
-    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) }, leer: { ...BASE.leer, ...(c.leer || {}) }, media: { ...(c.media || {}) } };
+    const media = { ...(c.media || {}) }, sonidos = { ...(c.sonidos || {}) };
+    // si nunca se ha tocado «Personalizar», va encendido si ya había algún archivo (como antes)
+    const personalizar = typeof c.personalizar === 'boolean' ? c.personalizar : Object.keys(media).length + Object.keys(sonidos).length > 0;
+    return { ...BASE, ...c, tipos: { ...BASE.tipos, ...(c.tipos || {}) }, leer: { ...BASE.leer, ...(c.leer || {}) }, media, sonidos, personalizar };
   };
   const carpetaMedia = path.join(dir, 'alertas-media');
   fs.mkdirSync(carpetaMedia, { recursive: true });
   // qué imagen o vídeo le toca a este mensaje (el de su tipo; si no hay, el de «todos»)
   function mediaDe(m, c) {
+    if (!c.personalizar) return null;
     const x = c.media[MEDIA_DE[m.type]] || c.media.todos;
     if (!x || !x.archivo || !fs.existsSync(path.join(carpetaMedia, x.archivo))) return null;
     return { url: '/alerta-media/' + encodeURIComponent(x.archivo), video: !!x.video, seg: Math.min(VIDEO_MAX, Number(x.seg) || 0), tam: c.mediaTam };
+  }
+  // su sonido propio (el de su tipo; si no hay, el de «todos»)
+  function sonidoDe(m, c) {
+    if (!c.personalizar) return null;
+    const x = c.sonidos[MEDIA_DE[m.type]] || c.sonidos.todos;
+    if (!x || !x.archivo || !fs.existsSync(path.join(carpetaMedia, x.archivo))) return null;
+    return { url: '/alerta-media/' + encodeURIComponent(x.archivo), seg: Math.min(SONIDO_MAX, Number(x.seg) || 0) };
   }
   let cola = [], actual = null, timer = null, siguienteT = null, voces = Array.isArray(config.vocesWindows) ? config.vocesWindows : [];
 
@@ -182,13 +197,15 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     // (en modo ráfaga con cola, el vídeo va en silencio y dura lo de la ráfaga)
     const med = mediaDe(m, c);
     if (med) { med.sonido = med.video && c.mediaSonido && !rapido; med.hasta = c.mediaHasta; }
-    const vozTras = med && med.sonido && med.seg ? med.seg : 0;
-    yo.a = { id: m.id, m, audio: audio && audio.url, volumen: c.volumen, sonido: c.sonido && !(med && med.sonido), media: med, vozTras };
+    // sonido propio: suena al aparecer (si el vídeo no trae ya el suyo) en lugar del «ding»; la voz espera a que acabe [075]
+    const snd = med && med.sonido ? null : (rapido && !pagado(m) ? null : sonidoDe(m, c));
+    const vozTras = Math.max(med && med.sonido && med.seg ? med.seg : 0, snd && snd.seg ? snd.seg : 0);
+    yo.a = { id: m.id, m, audio: audio && audio.url, volumen: c.volumen, sonido: c.sonido && !(med && med.sonido) && !snd, media: med, vozTras, sonidoUrl: snd && snd.url };
     broadcast({ t: 'alerta', a: yo.a });
     avisar();
     let base = rapido ? Math.min(c.duracion, RAFAGA_SEG) : c.duracion;
     if (med && med.video && med.seg && !rapido && (c.mediaHasta === 'video' || med.sonido)) base = c.mediaHasta === 'video' ? med.seg : Math.max(base, med.seg);
-    const seg = Math.max(base, vozTras + (audio ? audio.segundos + 2 : 0));   // +2 s: el «ding» y un respiro
+    const seg = Math.max(base, vozTras + (audio ? audio.segundos + 2 : 0.5));   // +2 s: el «ding» y un respiro (sin voz, que el sonido propio acabe)
     timer = setTimeout(fin, seg * 1000);
   }
   function fin() {
@@ -223,6 +240,11 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
       if (body.maxLetras != null && !isNaN(body.maxLetras)) n.maxLetras = lim(body.maxLetras, 20, 500);
       if (['duracion', 'video'].includes(body.mediaHasta)) n.mediaHasta = body.mediaHasta;
       if (typeof body.mediaSonido === 'boolean') n.mediaSonido = body.mediaSonido;
+      if (typeof body.personalizar === 'boolean') n.personalizar = body.personalizar;
+      if (MEDIA_TIPOS.includes(body.sonidoQuitar) && n.sonidos[body.sonidoQuitar]) {   // quitar el sonido de un tipo
+        const viejo = n.sonidos[body.sonidoQuitar].archivo; n.sonidos = { ...n.sonidos }; delete n.sonidos[body.sonidoQuitar];
+        if (viejo) fs.rm(path.join(carpetaMedia, path.basename(viejo)), () => {});
+      }
       if (body.mediaTam != null && !isNaN(body.mediaTam)) n.mediaTam = lim(body.mediaTam, 120, 800);
       if (MEDIA_TIPOS.includes(body.mediaQuitar) && n.media[body.mediaQuitar]) {   // quitar el archivo de un tipo
         const viejo = n.media[body.mediaQuitar].archivo; n.media = { ...n.media }; delete n.media[body.mediaQuitar];
@@ -241,11 +263,20 @@ module.exports = function crearAlertas({ dir, config, saveConfig, broadcast, log
     frase: (m, c) => frase(m, c || cfg()),   // para las pruebas: lo que diría la voz
     cargarVoces, vozAbierta: () => !!ps, cerrarVoz,
     carpetaVoz, carpetaMedia,
+    // guarda el sonido subido para un tipo (y borra el anterior) [075]
+    ponerSonido(tipo, archivo, nombre, seg) {
+      if (!MEDIA_TIPOS.includes(tipo)) throw new Error('Tipo no válido');
+      const c = cfg(), viejo = c.sonidos[tipo] && c.sonidos[tipo].archivo;
+      config.alertas = { ...(config.alertas || {}), personalizar: true, sonidos: { ...c.sonidos, [tipo]: { archivo, nombre: String(nombre || archivo).slice(0, 120), seg: Math.min(SONIDO_MAX, Math.max(0, Number(seg) || 0)) } } };
+      saveConfig();
+      if (viejo && viejo !== archivo) fs.rm(path.join(carpetaMedia, path.basename(viejo)), () => {});
+      avisar(); return estado();
+    },
     // guarda el archivo subido desde Opciones (ya copiado a la carpeta) para un tipo, y borra el anterior
     ponerMedia(tipo, archivo, nombre, video, seg) {
       if (!MEDIA_TIPOS.includes(tipo)) throw new Error('Tipo no válido');
       const c = cfg(), viejo = c.media[tipo] && c.media[tipo].archivo;
-      config.alertas = { ...(config.alertas || {}), media: { ...c.media, [tipo]: { archivo, nombre: String(nombre || archivo).slice(0, 120), video: !!video, seg: Math.min(VIDEO_MAX, Math.max(0, Number(seg) || 0)) } } };
+      config.alertas = { ...(config.alertas || {}), personalizar: true, media: { ...c.media, [tipo]: { archivo, nombre: String(nombre || archivo).slice(0, 120), video: !!video, seg: Math.min(VIDEO_MAX, Math.max(0, Number(seg) || 0)) } } };
       saveConfig();
       if (viejo && viejo !== archivo) fs.rm(path.join(carpetaMedia, path.basename(viejo)), () => {});
       avisar(); return estado();

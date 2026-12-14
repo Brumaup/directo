@@ -68,3 +68,16 @@
 .fx i:nth-child(odd){--fc:#1f2f4a}
 .fx i::before,.fx i:nth-child(n)::before{content:'★'}
 .fx i:nth-child(3n)::before{content:'✦'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: el cartel del color del nivel, con rayos alternando un tono más oscuro y uno más claro;
+   marco y sello en tinta más oscura. Miembros: verde botella. */
+.card.miem{--mc:#2f7d4f;--mk:#fff}
+.card.pago,.card.miem{
+  background:
+    repeating-conic-gradient(from 0deg at 50% 120%, rgba(0,0,0,.16) 0 4deg, rgba(255,255,255,.14) 4deg 9deg),
+    var(--c);
+  color:var(--k);border-color:rgba(0,0,0,.45);outline-color:rgba(0,0,0,.4)}
+.card.pago .n,.card.miem .n{color:var(--k)}
+.card.pago::after,.card.miem::after{color:var(--k);border-color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#1f2f4a;box-shadow:calc(10px*var(--s)) 0 0 rgba(0,0,0,.35)}

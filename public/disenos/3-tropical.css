@@ -1,6 +1,6 @@
 /* nombre: Tropical | para: ambos
-   Panel azul noche, nombres de colores y manchas orgánicas alrededor del destacado.
-   Solo CSS: las manchas son degradados (no imágenes). */
+   Panel azul noche, nombres de colores y flores tropicales alrededor del destacado.
+   Solo CSS: las flores son degradados (no imágenes). */
 
 .c0{--nt:#ffb238}
 .c1{--nt:#ff6b5a}
@@ -27,17 +27,47 @@
   content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;
   background:rgba(22,30,58,.94);border:calc(2px*var(--s)) solid rgba(255,255,255,.12);
 }
-/* manchas de color detrás (cada una cabe entera en la zona, así no se cortan) */
+/* flores tropicales detrás (5 pétalos + centro, cada una entera dentro de la zona: no se cortan) */
 .card::after{
   content:'';position:absolute;z-index:-2;
   inset:calc(-60px*var(--s)) calc(-80px*var(--s));
   background:
-    radial-gradient(ellipse calc(75px*var(--s)) calc(55px*var(--s)) at calc(80px*var(--s)) calc(100% - 62px*var(--s)), #ffb238 97%, transparent 100%),
-    radial-gradient(ellipse calc(40px*var(--s)) calc(62px*var(--s)) at calc(48px*var(--s)) 45%, #2b5bff 97%, transparent 100%),
-    radial-gradient(ellipse calc(70px*var(--s)) calc(48px*var(--s)) at calc(100% - 82px*var(--s)) calc(56px*var(--s)), #2ec27e 97%, transparent 100%),
-    radial-gradient(ellipse calc(72px*var(--s)) calc(50px*var(--s)) at calc(100% - 78px*var(--s)) calc(100% - 56px*var(--s)), #ff6b5a 97%, transparent 100%),
-    radial-gradient(circle calc(13px*var(--s)) at calc(150px*var(--s)) calc(26px*var(--s)), #ff6b5a 97%, transparent 100%),
-    radial-gradient(circle calc(10px*var(--s)) at 62% calc(30px*var(--s)), #2b5bff 97%, transparent 100%);
+    radial-gradient(circle calc(17px*var(--s)) at calc(82px*var(--s)) calc(100% - 64px*var(--s)), #fff1a8 97%, transparent 100%),
+    radial-gradient(circle calc(27px*var(--s)) at calc(82px*var(--s)) calc(100% - 95px*var(--s)), #ffb238 97%, transparent 100%),
+    radial-gradient(circle calc(27px*var(--s)) at calc(111px*var(--s)) calc(100% - 74px*var(--s)), #ffb238 97%, transparent 100%),
+    radial-gradient(circle calc(27px*var(--s)) at calc(100px*var(--s)) calc(100% - 39px*var(--s)), #ffb238 97%, transparent 100%),
+    radial-gradient(circle calc(27px*var(--s)) at calc(64px*var(--s)) calc(100% - 39px*var(--s)), #ffb238 97%, transparent 100%),
+    radial-gradient(circle calc(27px*var(--s)) at calc(53px*var(--s)) calc(100% - 74px*var(--s)), #ffb238 97%, transparent 100%),
+    radial-gradient(circle calc(11px*var(--s)) at calc(48px*var(--s)) calc(45% + 0px*var(--s)), #ffe07a 97%, transparent 100%),
+    radial-gradient(circle calc(17px*var(--s)) at calc(48px*var(--s)) calc(45% + -20px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(17px*var(--s)) at calc(67px*var(--s)) calc(45% + -6px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(17px*var(--s)) at calc(60px*var(--s)) calc(45% + 16px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(17px*var(--s)) at calc(36px*var(--s)) calc(45% + 16px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(17px*var(--s)) at calc(29px*var(--s)) calc(45% + -6px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(16px*var(--s)) at calc(100% - 84px*var(--s)) calc(58px*var(--s)), #fff1a8 97%, transparent 100%),
+    radial-gradient(circle calc(25px*var(--s)) at calc(100% - 84px*var(--s)) calc(29px*var(--s)), #2ec27e 97%, transparent 100%),
+    radial-gradient(circle calc(25px*var(--s)) at calc(100% - 56px*var(--s)) calc(49px*var(--s)), #2ec27e 97%, transparent 100%),
+    radial-gradient(circle calc(25px*var(--s)) at calc(100% - 67px*var(--s)) calc(81px*var(--s)), #2ec27e 97%, transparent 100%),
+    radial-gradient(circle calc(25px*var(--s)) at calc(100% - 101px*var(--s)) calc(81px*var(--s)), #2ec27e 97%, transparent 100%),
+    radial-gradient(circle calc(25px*var(--s)) at calc(100% - 112px*var(--s)) calc(49px*var(--s)), #2ec27e 97%, transparent 100%),
+    radial-gradient(circle calc(16px*var(--s)) at calc(100% - 80px*var(--s)) calc(100% - 58px*var(--s)), #ffe07a 97%, transparent 100%),
+    radial-gradient(circle calc(26px*var(--s)) at calc(100% - 80px*var(--s)) calc(100% - 88px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(26px*var(--s)) at calc(100% - 51px*var(--s)) calc(100% - 67px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(26px*var(--s)) at calc(100% - 62px*var(--s)) calc(100% - 34px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(26px*var(--s)) at calc(100% - 98px*var(--s)) calc(100% - 34px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(26px*var(--s)) at calc(100% - 109px*var(--s)) calc(100% - 67px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(4px*var(--s)) at calc(150px*var(--s)) calc(26px*var(--s)), #fff1a8 97%, transparent 100%),
+    radial-gradient(circle calc(7px*var(--s)) at calc(150px*var(--s)) calc(18px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(7px*var(--s)) at calc(158px*var(--s)) calc(24px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(7px*var(--s)) at calc(155px*var(--s)) calc(32px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(7px*var(--s)) at calc(145px*var(--s)) calc(32px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(7px*var(--s)) at calc(142px*var(--s)) calc(24px*var(--s)), #ff6b5a 97%, transparent 100%),
+    radial-gradient(circle calc(4px*var(--s)) at calc(62% + 0px*var(--s)) calc(30px*var(--s)), #fff1a8 97%, transparent 100%),
+    radial-gradient(circle calc(6px*var(--s)) at calc(62% + 0px*var(--s)) calc(23px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(6px*var(--s)) at calc(62% + 7px*var(--s)) calc(28px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(6px*var(--s)) at calc(62% + 4px*var(--s)) calc(36px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(6px*var(--s)) at calc(62% + -4px*var(--s)) calc(36px*var(--s)), #2b5bff 97%, transparent 100%),
+    radial-gradient(circle calc(6px*var(--s)) at calc(62% + -7px*var(--s)) calc(28px*var(--s)), #2b5bff 97%, transparent 100%);
 }
 .card .tag{
   display:inline-block;margin-bottom:calc(8px*var(--s));
@@ -65,3 +95,12 @@
 .fx i:nth-child(3n+1){--fc:#ff6b5a} .fx i:nth-child(3n+2){--fc:#2ec27e}
 .fx i::before,.fx i:nth-child(n)::before{content:'✿'}
 .fx i:nth-child(3n)::before{content:'❀'} .fx i:nth-child(4n)::before{content:'✦'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: el panel del color del nivel (con un brillo); miembros: violeta orquídea */
+.card.miem{--mc:#7a5cff;--mk:#fff}
+.card.pago::before,.card.miem::before{
+  background:radial-gradient(ellipse at 25% 0%,rgba(255,255,255,.28),transparent 60%),var(--c);border-color:rgba(255,255,255,.4)}
+.card.pago,.card.miem{color:var(--k)}
+.card.pago .n,.card.miem .n{color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#1b1f3a;color:#fff}

@@ -44,14 +44,14 @@ const saveConfig = () => fs.writeFile(CONFIG, JSON.stringify(config, null, 2), (
 // Cada fuente de OBS tiene lo suyo. Pantalla de referencia: 1920 × 1080.
 //   pos = arriba/centro/abajo · align = desde dónde crece la tarjeta (left = pegada a la izquierda y crece
 //   hacia la derecha; center = crece hacia los dos lados; right = crece hacia la izquierda)
-//   entrada = por dónde entra · ancho = ancho máximo en % de la pantalla
+//   entrada = por dónde entra · ancho = letras por línea de los mensajes largos (aprox.) [073]
 //   alertas y encuesta pueden usar diseno 'igual' (= el del destacado)
 //   chat: flujo 'sube' (los nuevos salen abajo y empujan hacia arriba) o 'baja' (salen arriba); lado izquierda/derecha
 const ESTILO_BASE = {
   destacado: { diseno: 'clasico', nombre: 1.2, texto: 1, pos: 'bottom', align: 'center', entrada: 'abajo', ancho: 58, donacion: 'si', foto: 150 },
   alertas: { diseno: 'igual', nombre: 1.2, texto: 1, pos: 'top', align: 'center', entrada: 'aparecer', ancho: 58, donacion: 'si', foto: 150 },
   encuesta: { diseno: 'igual', tam: 1, pos: 'top', align: 'right', entrada: 'arriba' },
-  chat: { diseno: 'clasico', tam: 1, flujo: 'sube', lado: 'left', entrada: 'abajo', donacion: 'si' },
+  chat: { diseno: 'clasico', tam: 1, flujo: 'sube', lado: 'left', entrada: 'abajo', donacion: 'si', filtro: 'no', palabras: '' },   // filtro/palabras: palabras prohibidas [077]
 };
 const ZONAS = Object.keys(ESTILO_BASE);
 function estilo() {
@@ -59,11 +59,11 @@ function estilo() {
   for (const z of ZONAS) r[z] = { ...ESTILO_BASE[z], ...(e[z] || {}) };
   return r;
 }
-const LIMITES = { nombre: [0.6, 2.5], texto: [0.6, 2], tam: [0.6, 2], ancho: [25, 95], foto: [80, 260] };
+const LIMITES = { nombre: [0.6, 2.5], texto: [0.6, 2], tam: [0.6, 2], ancho: [20, 100], foto: [80, 260] };
 const OPCIONES = {
   pos: ['top', 'center', 'bottom'], align: ['left', 'center', 'right'],
   entrada: ['arriba', 'abajo', 'izquierda', 'derecha', 'aparecer', 'lado'], flujo: ['sube', 'baja'], lado: ['left', 'right'],
-  donacion: ['si', 'quieto', 'no'],   // tarjeta de donación: con estrellitas / sin animación / como un mensaje normal
+  donacion: ['si', 'quieto', 'no'], filtro: ['si', 'no'],   // tarjeta de donación: con estrellitas / sin animación / como un mensaje normal
 };
 function cambiarEstilo(body) {
   if (body.restablecer) {
@@ -78,6 +78,7 @@ function cambiarEstilo(body) {
     if (typeof c.diseno === 'string' && ((c.diseno === 'igual' && zona !== 'destacado' && zona !== 'chat') || lista.some(d => d.id === c.diseno && (d.para === 'ambos' || d.para === para)))) e[zona].diseno = c.diseno;
     for (const k of Object.keys(LIMITES)) if (k in e[zona] && Number.isFinite(+c[k])) e[zona][k] = Math.min(LIMITES[k][1], Math.max(LIMITES[k][0], +c[k]));
     for (const k of Object.keys(OPCIONES)) if (k in e[zona] && OPCIONES[k].includes(c[k])) e[zona][k] = c[k];
+    if ('palabras' in e[zona] && typeof c.palabras === 'string') e[zona].palabras = c.palabras.replace(/[<>]/g, '').slice(0, 2000);
   }
   config.estilo = e; saveConfig();
   return e;
@@ -419,14 +420,15 @@ function testMessage(type) {
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.json': 'application/json' };
 
 // ---- imagen o vídeo de las alertas (🎨 Opciones → Alertas automáticas)
+const SONIDO_MIME = { '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4' };   // sonido propio de las alertas [075]
 const MEDIA_MIME = { '.gif': 'image/gif', '.png': 'image/png', '.apng': 'image/apng', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.mp4': 'video/mp4', '.webm': 'video/webm' };
 const MEDIA_MAX = 20 * 1024 * 1024;   // 20 MB: una alerta no necesita más (y un GIF enorme carga mucho a OBS)
 function subirMedia(req, res, url) {
   const tipo = url.searchParams.get('tipo') || 'todos', nombre = String(url.searchParams.get('nombre') || '');
-  const ext = path.extname(nombre).toLowerCase();
-  if (!MEDIA_MIME[ext]) { req.resume(); return json(res, 400, { error: 'Formato no admitido. Usa GIF, PNG, WebP, JPG, MP4 o WebM.' }); }
+  const ext = path.extname(nombre).toLowerCase(), sonido = url.searchParams.get('clase') === 'sonido';
+  if (sonido ? !SONIDO_MIME[ext] : !MEDIA_MIME[ext]) { req.resume(); return json(res, 400, { error: sonido ? 'Formato no admitido. Usa MP3, WAV, OGG o M4A.' : 'Formato no admitido. Usa GIF, PNG, WebP, JPG, MP4 o WebM.' }); }
   if (Number(req.headers['content-length']) > MEDIA_MAX) { req.resume(); return json(res, 413, { error: 'El archivo pasa de 20 MB. Usa uno más ligero (un vídeo MP4/WebM pesa mucho menos que un GIF).' }); }
-  const archivo = `${tipo.replace(/[^a-z]/g, '')}-${Date.now()}${ext}`, destino = path.join(alertas.carpetaMedia, archivo), tmp = destino + '.parte';
+  const archivo = `${sonido ? 'son-' : ''}${tipo.replace(/[^a-z]/g, '')}-${Date.now()}${ext}`, destino = path.join(alertas.carpetaMedia, archivo), tmp = destino + '.parte';
   const out = fs.createWriteStream(tmp); let total = 0, roto = false;
   req.on('data', d => { total += d.length; if (total > MEDIA_MAX && !roto) { roto = true; req.unpipe(out); out.destroy(); fs.rm(tmp, () => {}); json(res, 413, { error: 'El archivo pasa de 20 MB.' }); req.destroy(); } });
   req.pipe(out);
@@ -436,11 +438,12 @@ function subirMedia(req, res, url) {
       // que sea de verdad una imagen o un vídeo (mira los primeros bytes, no solo el nombre)
       const b = Buffer.alloc(16), fd = fs.openSync(tmp, 'r'); fs.readSync(fd, b, 0, 16, 0); fs.closeSync(fd);
       const h = b.toString('latin1'), hex = b.toString('hex');
-      const ok = h.startsWith('GIF8') || hex.startsWith('89504e47') || hex.startsWith('ffd8ff') || (h.startsWith('RIFF') && h.slice(8, 12) === 'WEBP') || h.slice(4, 8) === 'ftyp' || hex.startsWith('1a45dfa3');
-      if (!ok || !total) { fs.rm(tmp, () => {}); return json(res, 400, { error: 'Ese archivo no parece una imagen ni un vídeo.' }); }
+      const okSon = h.startsWith('ID3') || (b[0] === 0xff && (b[1] & 0xe0) === 0xe0) || (h.startsWith('RIFF') && h.slice(8, 12) === 'WAVE') || h.startsWith('OggS') || h.slice(4, 8) === 'ftyp';
+      const ok = sonido ? okSon : h.startsWith('GIF8') || hex.startsWith('89504e47') || hex.startsWith('ffd8ff') || (h.startsWith('RIFF') && h.slice(8, 12) === 'WEBP') || h.slice(4, 8) === 'ftyp' || hex.startsWith('1a45dfa3');
+      if (!ok || !total) { fs.rm(tmp, () => {}); return json(res, 400, { error: sonido ? 'Ese archivo no parece un sonido.' : 'Ese archivo no parece una imagen ni un vídeo.' }); }
       fs.renameSync(tmp, destino);
       const video = ext === '.mp4' || ext === '.webm';
-      json(res, 200, { ok: true, alertas: alertas.ponerMedia(tipo, archivo, nombre, video, url.searchParams.get('seg')) });
+      json(res, 200, { ok: true, alertas: sonido ? alertas.ponerSonido(tipo, archivo, nombre, url.searchParams.get('seg')) : alertas.ponerMedia(tipo, archivo, nombre, video, url.searchParams.get('seg')) });
     } catch (e) { fs.rm(tmp, () => {}); fs.rm(destino, () => {}); json(res, 400, { error: e.message }); }
   });
   out.on('error', e => { if (!roto) json(res, 500, { error: e.message }); });
@@ -584,7 +587,7 @@ const server = http.createServer(async (req, res) => {
   // ---- imagen o vídeo de las alertas (carpeta alertas-media; con rangos para que el vídeo vaya fluido)
   if (p.startsWith('/alerta-media/')) {
     const f = path.join(alertas.carpetaMedia, path.basename(decodeURIComponent(p)));
-    const tipo = MEDIA_MIME[path.extname(f).toLowerCase()];
+    const tipo = MEDIA_MIME[path.extname(f).toLowerCase()] || SONIDO_MIME[path.extname(f).toLowerCase()];
     if (!tipo) { res.writeHead(404); return res.end(); }
     return fs.stat(f, (err, st) => {
       if (err) { res.writeHead(404); return res.end(); }
@@ -625,6 +628,20 @@ async function buscarActualizacion() {
 setTimeout(buscarActualizacion, 3000);
 setInterval(buscarActualizacion, 30 * 60 * 1000);
 
+// ---- puerto ocupado o reservado [077]
+//  Antes el error iba a la «caja negra» y la app se quedaba abierta SIN servidor (OBS no recibía nada y
+//  cada intento dejaba otro node.exe colgado). Ahora se apunta claro y se cierra; Abrir.vbs lee la marca
+//  PUERTO_OCUPADO de registro-servidor.txt y explica qué hacer.
+//  EACCES  = Windows tiene el puerto reservado (Hyper-V/WSL/Docker; a veces cambia tras una actualización)
+//  EADDRINUSE = otro programa lo está usando
+server.on('error', e => {
+  if (e && (e.code === 'EADDRINUSE' || e.code === 'EACCES')) {
+    console.error(`PUERTO_OCUPADO ${e.code} ${PORT}`);
+    apuntarError(e.code === 'EACCES' ? `El puerto ${PORT} está reservado por Windows` : `El puerto ${PORT} lo usa otro programa`, e.code);
+    process.exit(3);
+  }
+  apuntarError('Servidor', e);
+});
 server.listen(PORT, () => {
   console.log(`\n  ${APP.nombre} ${APP.version} en marcha`);
   console.log(`  Panel:      http://localhost:${PORT}/`);

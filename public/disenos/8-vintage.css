@@ -63,3 +63,13 @@
 .fx i:nth-child(odd){--fc:#c8352e}
 .fx i::before,.fx i:nth-child(n)::before{content:'★'}
 .fx i:nth-child(3n)::before{content:'❦'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: papel teñido del color del nivel, con el doble marco y los adornos en tinta oscura; miembros: ciruela */
+.card.miem{--mc:#7a2e5a;--mk:#f6f1e4}
+.card.pago,.card.miem{
+  background:radial-gradient(ellipse at 50% 30%,rgba(255,255,255,.22),rgba(0,0,0,.12)),var(--c);
+  color:var(--k);border-color:rgba(0,0,0,.55);outline-color:rgba(0,0,0,.45)}
+.card.pago .n,.card.miem .n{color:var(--k)}
+.card.pago::before,.card.pago::after,.card.miem::before,.card.miem::after{color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#1d2c4d}

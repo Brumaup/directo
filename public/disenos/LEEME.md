@@ -46,6 +46,7 @@ Para la encuesta, pon tus reglas en un bloque `/* ---------- encuesta ----------
 - `--dn`: nombre y monto del destacado;
 - `--dt`: texto del destacado;
 - `--c` y `--k`: color del nivel del Super Chat y su texto.
+- `.card.pago` (Super Chat, sticker, regalo de YouTube) y `.card.miem` (miembro, aniversario, regalos de membresías): pinta **toda la tarjeta** con `var(--c)` y la letra con `var(--k)`. Define el color de miembro de tu diseño con `.card.miem{--mc:#…;--mk:#…}` (uno que no uses ni en el chat ni en los niveles). Mira el bloque «color según lo que es» al final de cualquier diseño.
 
 ## Reglas para que no cargue el PC
 - Solo CSS: sin imágenes pesadas ni tipografías descargadas, porque la app funciona sin internet.

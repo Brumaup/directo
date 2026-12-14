@@ -69,3 +69,15 @@
 .fx i:nth-child(3n){--fc:#fff}
 .fx i::before,.fx i:nth-child(n)::before{content:'✦'}
 .fx i:nth-child(4n)::before{content:'✸'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: el centro y las rayas del marco con el color del nivel (más tonos oscuro y claro); miembros: lima ácida */
+.card.miem{--mc:#c6f432;--mk:#1a0f36}
+.card.pago,.card.miem{color:var(--k);
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(255,255,255,.25),transparent 65%) padding-box,
+    linear-gradient(var(--c),var(--c)) padding-box,
+    repeating-conic-gradient(from 10deg at 30% 50%, var(--c) 0 12deg, #1a0f36 12deg 24deg, #fff 24deg 32deg, var(--c) 32deg 38deg) border-box}
+.card.pago .n,.card.miem .n{color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#1a0f36;color:var(--c)}
+.card.miem .tag{background:#ff3fa4;color:#fff}
