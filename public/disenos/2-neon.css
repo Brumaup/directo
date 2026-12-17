@@ -71,9 +71,13 @@
 
 /* ---------- color según lo que es [068] ---------- */
 /* donación: toda la tarjeta del color del nivel; franja de arriba en negro con la letra del color.
-   miembros: fucsia eléctrico (no lo usa el chat ni ningún nivel). */
-.card.miem{--mc:#ff2ed1;--mk:#111}
+   miembros: violeta eléctrico (el fucsia se confundía con el nivel de 50 \$) [082]. */
+.card.miem{--mc:#8b5cff;--mk:#fff}
 .card.pago,.card.miem{background:var(--c);color:var(--k)}
 .card.pago .tag,.card.miem .tag{background:#111;color:var(--c)}
 .card.pago .t,.card.miem .t{color:var(--k)}
 .card.pago::after,.card.miem::after{color:var(--k)}
+
+/* ---------- donación grande (nivel 5-6) [082] ---------- */
+.card.grande{outline:calc(5px*var(--s)) solid #c6ff00;outline-offset:calc(6px*var(--s))}
+.card.grande .gr{background:#c6ff00;color:#111;border:calc(3px*var(--s)) solid #111;border-radius:0;box-shadow:calc(4px*var(--s)) calc(4px*var(--s)) 0 #111}

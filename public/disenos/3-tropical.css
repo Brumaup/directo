@@ -104,3 +104,8 @@
 .card.pago,.card.miem{color:var(--k)}
 .card.pago .n,.card.miem .n{color:var(--k)}
 .card.pago .tag,.card.miem .tag{background:#1b1f3a;color:#fff}
+
+/* ---------- donación grande (nivel 5-6) [082] ---------- */
+.card.grande::before{box-shadow:0 0 0 calc(4px*var(--s)) #ffd166,0 0 calc(44px*var(--s)) rgba(255,209,102,.6)}
+.card.grande .gr{background:#ff7a3d;color:#fff;border-radius:999px;transform:rotate(-3deg)}
+.card.grande .gr::before{content:'🌴 '}

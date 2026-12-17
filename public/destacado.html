@@ -92,7 +92,23 @@
      .pago = Super Chat / sticker / regalo de YouTube: TODA la tarjeta del color de su nivel (--c, texto --k).
      .miem = nuevo miembro / aniversario / regalo de membresías: el color de MIEMBRO del diseño (--mc / --mk),
              distinto del chat normal y de los niveles. Cada diseño de public/disenos/ define su --mc/--mk y su tarjeta. */
-  .card.miem{--c:var(--mc,#2ba640);--k:var(--mk,#fff)}
+  .card.miem{--c:var(--mc,#8e44ff);--k:var(--mk,#fff)}   /* Clásico: violeta (el verde ya lo usan los Super Chats de 5 $) [082] */
+
+  /* mensaje largo (85 letras o más): casi de lado a lado de la pantalla, con el estilo de cada diseño [082] */
+  .card.largo{width:100%;max-width:100%}
+  body .malerta .card.largo{width:auto}
+  /* donación grande (nivel 5-6, unos 50 $ o más) [082]: sello «★ GRAN DONACIÓN ★», monto más grande y un brillo que late 3 veces.
+     Cada diseño viste .card.grande y su .gr a su manera (al final de su .css). */
+  .card.grande{position:relative}
+  .card.grande .chip{font-size:1.2em}
+  .gr{position:absolute;z-index:3;top:calc(-22px*var(--s));right:calc(24px*var(--s));
+    padding:calc(3px*var(--s)) calc(14px*var(--s));font:900 normal calc(20px*var(--s))/1.3 'Segoe UI',system-ui,sans-serif;letter-spacing:.06em;white-space:nowrap;
+    background:var(--k,#fff);color:var(--c,#111);border-radius:calc(6px*var(--s));transform:rotate(3deg);box-shadow:0 calc(3px*var(--s)) calc(10px*var(--s)) rgba(0,0,0,.35);text-shadow:none}
+  .card.grande:not(.out){animation:in .4s cubic-bezier(.2,.8,.3,1) both, latido 1.4s .45s ease-in-out 3}
+  .quieto .card.grande:not(.out){animation:in .4s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes latido{50%{filter:brightness(1.15) drop-shadow(0 0 calc(26px*var(--s)) var(--c))}}
+  .d-clasico .card.grande{border-left-width:calc(14px*var(--s));box-shadow:0 0 0 calc(3px*var(--s)) #ffd54a,0 0 calc(40px*var(--s)) rgba(255,213,74,.5)}
+  .d-clasico .card.grande .gr{background:#ffd54a;color:#3a2a00}
   .d-clasico .card.pago,.d-clasico .card.miem{
     background:linear-gradient(135deg,rgba(255,255,255,.2),rgba(255,255,255,0) 45%,rgba(0,0,0,.25)),var(--c);
     color:var(--k);text-shadow:none;border-left-color:rgba(0,0,0,.35)}
@@ -250,6 +266,10 @@
     // donación → toda la tarjeta del color de su nivel (.pago); miembros y regalos → color de miembro del diseño (.miem)
     const miem = TIPOS_MIEM.includes(m.type);
     if (TIPOS_PAGO.includes(m.type)) el.classList.add('pago'); else if (miem) el.classList.add('miem');
+    // donación grande (nivel 5-6 de YouTube: unos 50 $ o más) → cada diseño tiene su versión especial (.grande) [082]
+    if (TIPOS_PAGO.includes(m.type) && (m.tier ?? 0) >= 5) el.classList.add('grande');
+    // mensaje largo (85 letras o más) → la tarjeta va casi de lado a lado de la pantalla (.largo) [082]
+    if (String(m.text || '').length >= 85) el.classList.add('largo');
     const av = SHOW_AV && m.avatar ? `<img class="av" src="${esc(m.avatar)}" alt="">` : '';
     const icon = r.includes('owner') ? '👑 ' : r.includes('mod') ? '🔧 ' : r.includes('member') ? '★ ' : '';
     let chip = '', text;
@@ -303,6 +323,7 @@
       setTimeout(() => { el.querySelectorAll('.fx,.px').forEach(x => x.remove()); }, 3200);
     } else
     el.innerHTML = `<div class="tag">${etiqueta(m)}</div><div class="who">${av}<span class="nm"><span class="n">${icon}${esc(m.name)}</span></span>${chip}</div><div class="t">${text}</div>`;
+    if (el.classList.contains('grande')) el.insertAdjacentHTML('afterbegin', '<i class="gr">★ GRAN DONACIÓN ★</i>');   // sello de donación grande (cada diseño lo viste a su manera) [082]
     // imagen que no carga: emote -> su texto; foto grande -> su inicial; el resto se quita
     el.addEventListener('error', e => { const i = e.target; if (i.tagName !== 'IMG') return; if (i.classList.contains('emote')) i.replaceWith(i.alt || ''); else if (i.classList.contains('avg')) { const s = document.createElement('span'); s.className = 'ini'; s.textContent = inicial(m.name); i.replaceWith(s); } else i.remove(); }, true);
     el.dataset.id = m.id || '';

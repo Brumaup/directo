@@ -9,6 +9,31 @@ Estado:
 
 ---
 
+## 0.1.5 (17-12) · Instalador que baja Node solo, mensajes largos a lo ancho, donaciones grandes y diseños Anime y No me caso con nadie ✅ publicado
+
+### 17-12 · Instalador que baja Node solo, mensajes largos a lo ancho y donaciones grandes  [082]
+- **Instalador:** alguien bajó de GitHub el «Source code (zip)» (no trae Node) y la app no arrancaba. Ahora:
+  - `Instalar.bat`: si se abre desde dentro del zip, avisa de que hay que «Extraer todo»; si falta `node\node.exe` (y Node no está instalado), lo descarga con `tools/instalar-node.ps1`.
+  - `tools/instalar-node.ps1`: baja el Node LTS **solo de nodejs.org**, comprueba su huella SHA-256 con `SHASUMS256.txt` antes de dejarlo; si falla, dice que baje el «completo». Probado de verdad (v26.15.1, ~96 MB).
+  - `Abrir.vbs` (Windows-1252): si falta Node, pregunta «¿Lo descargo ahora?» y usa el mismo script.
+- **Mensaje largo** (85 letras o más): la tarjeta del destacado va casi de lado a lado (`.card.largo`, de 70 a 1850 px en 1920). Se salta «Letras por línea» en esos mensajes. Las alertas con imagen no cambian.
+- **Donación grande** (nivel 5-6 de YouTube, unos 50 $ o más, `.card.grande`): sello «★ GRAN DONACIÓN ★» (`.gr`), monto más grande y un brillo que late 3 veces. Cada diseño lo viste a su manera (bloque «donación grande [082]» al final de cada .css): Anime cambia el rótulo a «GRAN DONACIÓN»; No me caso con nadie pone la cinta roja y el VIP más grande.
+- **Miembros con color propio:** Clásico pasa de verde (se confundía con los Super Chats de 5 $) a violeta; Neón de fucsia (parecido al nivel de 50 $) a violeta eléctrico; No me caso con nadie, cinta verde.
+- **Probado** en copia con los 10 diseños. Comprobación 31/31.
+### 17-12 · Diseño especial «No me caso con nadie»  [081]
+- `public/disenos/9b-no-me-caso-con-nadie.css` (destacado y chat). **Diseño especial del usuario: cambiar lo mínimo respecto a su ejemplo.** Cartón roto, cinta amarilla con la etiqueta («★ DONACIÓN ESPECIAL ★», «★ MIEMBRO // 27 MESES ★»), spray negro en las esquinas, chorreones, trama de puntos y sello «VIP» en los Super Chats. Chat: filas oscuras con franja amarilla a la izquierda.
+- Al ser especial, la tarjeta **no** se pinta del color de la donación: el color va en el monto. Letra de la cinta: Bahnschrift Condensed (viene con Windows).
+- El nombre del archivo empieza por «9b» para que salga justo después de Anime (la lista se ordena por nombre de archivo).
+- **No tocar:** el cartón está en `.card::before` (clip-path), la trama en `.card::after`, el VIP en `.card.pago .t::after`. Los colores oscuros del nombre van solo en `.card` (si no, en el chat no se leen los mods y miembros).
+- **Probado** en copia: Super Chat, miembro y chat (se arregló un fallo: nombres de mods/miembros invisibles en el chat). Comprobación bien.
+### 14-12 · Diseño 9 «Anime»  [079]
+- `public/disenos/9-anime.css` (destacado y chat). Azul noche y rosa-rojo, inspirado en el ejemplo del usuario, más minimalista y **en español** (nada en japonés).
+- Destacado: rótulo grande encima de la tarjeta según el tipo (DONACIÓN, STICKER, NUEVO MIEMBRO, MIEMBRO FIEL, REGALO; sin «épico», a petición del usuario [080]) con degradado amarillo→rojo, borde blanco y sombra dura; cae **como un sello** (~0,6 s). **Líneas de velocidad** de manga detrás de la tarjeta (~0,7 s, una vez). En este diseño no hay personitas. Con «Efectos al aparecer» en No, nada se anima.
+- Chat: sin caja ni pestaña ni marca de agua [080]; un degradado azul noche suave que nace donde salen los mensajes nuevos (abajo, o arriba con «los nuevos salen arriba») y se desvanece.
+- **Letra:** de momento Impact (viene con Windows). Preparado para **Dela Gothic One** (OFL, gratis) en `public/fuentes/dela-gothic-one.woff2`: falta descargarla.
+- **No tocar:** el rótulo va en `.card.don::before` y las líneas en `.card.don::after` (z-index -1).
+- **Probado** en copia (1920 × 1080 y chat a 450 × 900): Super Chat, miembro, líneas a mitad, chat. Comprobación bien.
+
 ## 0.1.4 (14-12) · Alertas personalizadas, colores de donación, filtro de palabras y aviso de puerto ✅ publicado
 
 ### 12-12 · Alertas con GIF o vídeo: sin caja · vista previa solo de alertas  [064]

@@ -1,0 +1,118 @@
+/* nombre: Anime | para: ambos
+   Título de anime: azul noche y rosa-rojo, letras gruesas inclinadas con degradado, borde blanco y sombra dura.
+   Donación: un rótulo grande en español («DONACIÓN») que cae como un sello, y líneas de velocidad
+   de manga que salen una sola vez (~0,7 s). Miembros: lo mismo, sin las personitas.
+   Chat: sin caja, con un degradado suave que nace donde salen los mensajes nuevos.
+   Letra: 'Dela Gothic One' si está en la app (public/fuentes/); si no, Impact o Arial Black (vienen con Windows).
+   Solo CSS: las líneas son un degradado cónico con máscara; nada se anima en bucle. */
+
+@font-face{font-family:'Dela Gothic One';src:url('/fuentes/dela-gothic-one.woff2') format('woff2');font-display:swap}
+
+.c0{--nc:#5ce1ff}
+.c1{--nc:#ff6fae}
+.c2{--nc:#ffd23f}
+.c3{--nc:#9ef07a}
+.c4{--nc:#c49bff}
+
+/* ---------- chat ---------- */
+/* sin caja: un degradado suave azul noche que nace donde salen los mensajes nuevos y se desvanece hacia arriba */
+#chat:not(:empty){
+  padding:calc(70px*var(--s)) calc(16px*var(--s)) calc(14px*var(--s));
+  background:linear-gradient(to top,rgba(12,14,40,.82) 0%,rgba(12,14,40,.55) 45%,rgba(12,14,40,0) 100%);
+}
+/* «los nuevos salen arriba»: el degradado va al revés */
+body.f-baja #chat:not(:empty){
+  padding:calc(14px*var(--s)) calc(16px*var(--s)) calc(70px*var(--s));
+  background:linear-gradient(to bottom,rgba(12,14,40,.82) 0%,rgba(12,14,40,.55) 45%,rgba(12,14,40,0) 100%);
+}
+.m{background:none;border:0;border-radius:0;padding:calc(3px*var(--s)) 0;color:#f3f4ff;text-shadow:0 1px 2px rgba(0,0,0,.7)}
+.m .n{color:var(--nc)}
+.member .n,.mod .n,.owner .n{color:var(--nc)}
+.paid,.ev{background:rgba(255,46,99,.12);border:0;border-left:calc(4px*var(--s)) solid var(--c,#ff2e63);padding-left:calc(8px*var(--s))}
+.paid .chip{border-radius:0;transform:skewX(-10deg);font-family:'Dela Gothic One',Impact,'Arial Black',sans-serif;font-weight:400}
+.m.don .avw .avd,.m.don .avw .ini{border-color:#ff2e63}
+
+/* ---------- destacado ---------- */
+.card{
+  position:relative;color:#f3f4ff;text-shadow:none;
+  background:linear-gradient(160deg,#1c2160,#11143a);
+  border:calc(3px*var(--s)) solid #ff2e63;border-radius:0;
+  box-shadow:calc(9px*var(--s)) calc(9px*var(--s)) 0 #0b0d26;
+  padding:calc(16px*var(--s)) calc(28px*var(--s)) calc(18px*var(--s));
+}
+.card .tag{
+  display:inline-block;margin:0 0 calc(10px*var(--s));
+  padding:calc(2px*var(--s)) calc(16px*var(--s));background:#ff2e63;color:#fff;
+  font:400 calc(.62em*var(--dn,1.2))/1.3 'Dela Gothic One',Impact,'Arial Black',sans-serif;letter-spacing:.04em;
+  transform:skewX(-12deg);box-shadow:calc(5px*var(--s)) calc(5px*var(--s)) 0 #0b0d26;
+}
+.card .n{color:#fff}
+.card .chip{border-radius:0;transform:skewX(-10deg);font-family:'Dela Gothic One',Impact,'Arial Black',sans-serif;font-weight:400;letter-spacing:.02em}
+
+/* rótulo grande de anime encima de la tarjeta (solo donaciones, miembros y regalos) */
+.card.don{margin-top:calc(1.9em*var(--dn,1.2));min-width:min(100%,calc(560px*var(--s)*var(--dn,1.2)))}
+.card.don::before{
+  position:absolute;left:calc(-14px*var(--s));bottom:calc(100% - .28em);z-index:3;white-space:nowrap;pointer-events:none;
+  font:400 calc(2.3em*var(--dn,1.2))/1 'Dela Gothic One',Impact,'Arial Black',sans-serif;letter-spacing:.01em;
+  background:linear-gradient(180deg,#ffe14a 0%,#ff8a2a 48%,#ff2e63 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  -webkit-text-stroke:calc(2.5px*var(--s)) #fff;paint-order:stroke fill;
+  filter:drop-shadow(calc(6px*var(--s)) calc(6px*var(--s)) 0 #12163a);
+  transform:rotate(-4deg) skewX(-8deg);transform-origin:left bottom;
+  animation:sello .6s .08s cubic-bezier(.2,1.5,.35,1) both;
+}
+.card.t-superchat::before{content:'DONACIÓN'}
+/* el rótulo ya dice lo que es: la etiqueta pequeña sobra en Super Chats y miembros nuevos (en aniversarios dice los meses) */
+.card.don.t-superchat .tag,.card.don.t-member .tag{display:none}
+.card.t-sticker::before{content:'STICKER'}
+.card.t-member::before{content:'NUEVO MIEMBRO'}
+.card.t-milestone::before{content:'MIEMBRO FIEL'}
+.card.t-gift::before,.card.t-regaloyt::before{content:'REGALO'}
+.a-right .card.don::before{left:auto;right:calc(-14px*var(--s));transform-origin:right bottom}
+@keyframes sello{
+  0%{opacity:0;transform:rotate(-4deg) skewX(-8deg) scale(2.2)}
+  55%{opacity:1;transform:rotate(-4deg) skewX(-8deg) scale(.94)}
+  70%{transform:rotate(-2.5deg) skewX(-8deg) scale(1.03) translateX(calc(4px*var(--s)))}
+  85%{transform:rotate(-5deg) skewX(-8deg) scale(1) translateX(calc(-3px*var(--s)))}
+}
+/* líneas de velocidad de manga: salen una vez desde detrás de la tarjeta */
+.card.don::after{
+  content:'';position:absolute;left:-45%;right:-45%;top:-110%;bottom:-110%;z-index:-1;pointer-events:none;
+  background:repeating-conic-gradient(from 0deg,rgba(255,255,255,.95) 0 .9deg,transparent .9deg 7deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 52%,#000 62%,#000 78%,transparent 100%);
+          mask:radial-gradient(closest-side,transparent 52%,#000 62%,#000 78%,transparent 100%);
+  opacity:0;animation:lineas .75s .05s ease-out both;
+}
+@keyframes lineas{0%{opacity:0;transform:scale(.55)}35%{opacity:.85}100%{opacity:0;transform:scale(1.15)}}
+.quieto .card.don::before{animation:none}
+.quieto .card.don::after{display:none}
+/* miembros: en este diseño, líneas de velocidad en vez de personitas */
+.px{display:none}
+
+/* ---------- tarjeta de donación: foto ---------- */
+.don .dav .avg,.don .dav .ini{border-radius:0;border:calc(4px*var(--s)) solid #fff;box-shadow:calc(7px*var(--s)) calc(7px*var(--s)) 0 #0b0d26;transform:rotate(-3deg)}
+.don .dav .ini{background:#ff2e63;color:#fff}
+.fx i{--fc:#ffe14a;text-shadow:0 0 calc(6px*var(--s)) #ff2e63}
+.fx i:nth-child(odd){--fc:#fff}
+.fx i::before,.fx i:nth-child(n)::before{content:'✦'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* donación: la tarjeta entera del color del nivel con rayas diagonales suaves; miembros: violeta */
+.card.miem{--mc:#7b2ff7;--mk:#fff}
+.card.pago,.card.miem{
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.09) 0 calc(14px*var(--s)),rgba(0,0,0,.06) calc(14px*var(--s)) calc(28px*var(--s))),var(--c);
+  color:var(--k);border-color:#fff}
+.card.pago .n,.card.miem .n{color:var(--k)}
+.card.pago .tag,.card.miem .tag{background:#12163a}
+
+/* ---------- encuesta ---------- */
+.t-encuesta .q{font-family:'Dela Gothic One',Impact,'Arial Black',sans-serif;font-weight:400;letter-spacing:.01em}
+.t-encuesta .bar{border-radius:0;background:rgba(255,255,255,.12)}
+.t-encuesta .bar i{border-radius:0;background:linear-gradient(90deg,#ff2e63,#ff8a2a)}
+.t-encuesta .gana .bar i{background:linear-gradient(90deg,#ffe14a,#ff8a2a)}
+.t-encuesta .gana .tx{color:#ffe14a}
+.t-encuesta.final .tag{background:#ffe14a;color:#12163a}
+
+/* ---------- donación grande (nivel 5-6) [082] ---------- */
+/* donación grande: el rótulo pasa a «GRAN DONACIÓN» (sin sello aparte) */
+.card.don.grande::before{content:'GRAN DONACIÓN'}
+.card.grande .gr{display:none}

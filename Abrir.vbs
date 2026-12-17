@@ -27,8 +27,15 @@ If Not Funciona() Then
   ElseIf sh.Run("cmd /c where node >nul 2>nul", 0, True) = 0 Then
     node = "node"
   Else
-    MsgBox "Falta Node.js. Descarga la versión completa de la app (con la carpeta node) o instala Node desde https://nodejs.org", vbExclamation, titulo
-    WScript.Quit
+    ' falta Node.js (se bajo el «Source code» de GitHub): se ofrece descargarlo solo de nodejs.org [082]
+    If MsgBox("Falta Node.js, el motor de la app (pasa si se descargó de GitHub el «Source code» en vez del «completo»)." & vbCrLf & vbCrLf & _
+      "¿Lo descargo ahora de la web oficial nodejs.org? Son unos 100 MB y tarda 1-2 minutos.", vbQuestion + vbYesNo, titulo) = vbNo Then WScript.Quit
+    sh.Run "powershell -NoProfile -ExecutionPolicy Bypass -File """ & dir & "\tools\instalar-node.ps1""", 1, True
+    If Not fso.FileExists(dir & "\node\node.exe") Then
+      MsgBox "No se pudo descargar Node.js. Descarga de GitHub el archivo Directo-...-completo.zip (lleva Node dentro).", vbExclamation, titulo
+      WScript.Quit
+    End If
+    node = """" & dir & "\node\node.exe"""
   End If
   sh.CurrentDirectory = dir
   sh.Run "cmd /c """ & node & " server.js > registro-servidor.txt 2>&1""", 0, False

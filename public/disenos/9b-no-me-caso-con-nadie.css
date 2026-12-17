@@ -1,0 +1,122 @@
+/* nombre: No me caso con nadie | para: ambos
+   Diseño especial del usuario: cartón roto con cinta amarilla, spray negro, trama de puntos y sello «VIP».
+   Fiel a su ejemplo: se ha cambiado lo mínimo. Las etiquetas van en cinta («★ DONACIÓN ESPECIAL ★», «★ MIEMBRO // 27 MESES»).
+   Solo CSS: el cartón roto es un polígono (clip-path) en .card::before, la trama de puntos va en .card::after,
+   el sello VIP en .card.pago .t::after. Letra: Bahnschrift Condensed (viene con Windows). */
+
+.c0{--nc:#f2c230}
+.c1{--nc:#ff5a4f}
+.c2{--nc:#7fb2ff}
+.c3{--nc:#f3e6cc}
+.c4{--nc:#ffb347}
+
+/* ---------- chat ---------- */
+.m{
+  background:rgba(16,16,16,.8);color:#f4efe4;text-shadow:none;border-radius:calc(2px*var(--s));
+  border:0;border-left:calc(6px*var(--s)) solid #f2c230;
+  padding:calc(6px*var(--s)) calc(12px*var(--s));
+  box-shadow:0 calc(2px*var(--s)) 0 rgba(0,0,0,.35);
+}
+.m .n{color:var(--nc);font-weight:800;margin-right:calc(6px*var(--s))}
+.member .n,.mod .n,.owner .n{color:var(--nc)}
+.ic{color:#f4efe4}
+.paid,.ev{border-left-color:var(--c,#f2c230);background:rgba(16,16,16,.88)}
+.paid .chip{border-radius:0;font-family:'Bahnschrift Condensed','Bahnschrift',Impact,sans-serif;font-stretch:condensed;font-weight:700;letter-spacing:.02em}
+.m.don .avw .avd,.m.don .avw .ini{border-radius:0;border-color:#f2c230}
+
+/* ---------- destacado ---------- */
+.card{
+  position:relative;isolation:isolate;overflow:visible;
+  background:none;border:0;border-radius:0;box-shadow:none;
+  color:#1b1712;text-shadow:none;
+  padding:calc(4px*var(--s)) calc(48px*var(--s)) calc(30px*var(--s)) calc(42px*var(--s));
+  filter:drop-shadow(0 calc(10px*var(--s)) calc(14px*var(--s)) rgba(0,0,0,.45));
+}
+/* el cartón: bordes rotos, manchas de pintura amarilla, spray negro en las esquinas y chorreones a la derecha */
+.card::before{
+  content:'';position:absolute;inset:calc(18px*var(--s)) 0 0 0;z-index:-1;
+  background:
+    linear-gradient(#141210,#141210) no-repeat 91% 12%/calc(5px*var(--s)) 34%,
+    linear-gradient(#141210,#141210) no-repeat 94% 16%/calc(3px*var(--s)) 22%,
+    linear-gradient(#141210,#141210) no-repeat 3% 70%/calc(4px*var(--s)) 18%,
+    radial-gradient(ellipse at 100% 0%,rgba(20,18,16,.75),transparent 26%),
+    radial-gradient(ellipse at 0% 100%,rgba(20,18,16,.7),transparent 24%),
+    radial-gradient(ellipse at 50% 108%,rgba(20,18,16,.55),transparent 30%),
+    radial-gradient(ellipse at 97% 30%,rgba(242,194,48,.9),transparent 18%),
+    radial-gradient(ellipse at 2% 45%,rgba(242,194,48,.85),transparent 14%),
+    radial-gradient(ellipse at 96% 92%,rgba(242,194,48,.8),transparent 16%),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.025) 0 2px,transparent 2px 7px),
+    linear-gradient(175deg,#e6cda3,#d3b07f);
+  clip-path:polygon(0% 6%,6% 2%,11% 5%,19% 1%,27% 4%,35% 0%,44% 3%,53% 1%,61% 4%,70% 0%,79% 3%,87% 1%,94% 4%,100% 2%,
+    99% 14%,100% 27%,98% 41%,100% 55%,99% 69%,100% 84%,98% 97%,
+    91% 99%,83% 96%,74% 100%,66% 97%,57% 100%,48% 96%,39% 99%,30% 96%,21% 100%,12% 97%,5% 100%,0% 98%,
+    1% 85%,0% 71%,2% 57%,0% 43%,1% 29%,0% 16%);
+}
+/* trama de puntos, arriba a la izquierda */
+.card::after{
+  content:'';position:absolute;left:calc(70px*var(--s));top:calc(8px*var(--s));width:calc(150px*var(--s));height:calc(60px*var(--s));z-index:-1;
+  background:radial-gradient(circle,rgba(20,18,16,.75) 32%,transparent 36%) 0 0/calc(9px*var(--s)) calc(9px*var(--s));
+  -webkit-mask:radial-gradient(ellipse at 40% 50%,#000 30%,transparent 72%);mask:radial-gradient(ellipse at 40% 50%,#000 30%,transparent 72%);
+  pointer-events:none;
+}
+/* la cinta amarilla con la etiqueta */
+.card .tag{
+  display:inline-block;position:relative;margin:0 0 calc(16px*var(--s)) calc(-26px*var(--s));
+  padding:calc(4px*var(--s)) calc(26px*var(--s)) calc(2px*var(--s));
+  background:linear-gradient(180deg,#f6cb3a,#e8b31f);color:#141210;
+  font:700 calc(1.05em*var(--dn,1.2))/1.1 'Bahnschrift Condensed','Bahnschrift',Impact,sans-serif;font-stretch:condensed;letter-spacing:.01em;
+  transform:rotate(-2deg);
+  clip-path:polygon(0% 8%,2% 0%,98% 4%,100% 0%,99% 30%,100% 55%,98% 80%,100% 100%,3% 96%,0% 100%,1% 70%,0% 40%);
+  box-shadow:0 calc(3px*var(--s)) 0 rgba(0,0,0,.15);
+}
+.card .tag::after{content:' ★'}
+/* Super Chat: la cinta dice «DONACIÓN ESPECIAL» (el monto va al lado del nombre) */
+.card.t-superchat .tag{font-size:0}
+.card.t-superchat .tag::before{content:'★ DONACIÓN ESPECIAL ★';font-size:calc(34px*var(--s)*1.05*var(--dn,1.2))}
+.card.t-superchat .tag::after{content:none}
+.card .who{color:#141210}
+.card .n{color:#141210;font-weight:800}
+.card .t{color:#1b1712;font-weight:600}
+.card .chip{background:#141210;color:#f6cb3a;border-radius:0;transform:rotate(-1.5deg);
+  font-family:'Bahnschrift Condensed','Bahnschrift',Impact,sans-serif;font-stretch:condensed;font-weight:700;letter-spacing:.02em}
+.card.member .n,.card.mod .n,.card.owner .n{color:#141210}
+/* sello VIP en los Super Chats */
+.card.pago .t::after{
+  content:'VIP';position:absolute;right:calc(26px*var(--s));bottom:calc(16px*var(--s));
+  padding:0 calc(8px*var(--s));border:calc(3px*var(--s)) solid #141210;border-radius:calc(6px*var(--s));
+  font:700 calc(42px*var(--s))/1.05 'Bahnschrift Condensed','Bahnschrift',Impact,sans-serif;font-stretch:condensed;
+  color:#141210;background:rgba(242,194,48,.85);transform:rotate(-12deg);opacity:.9;
+}
+.card.pago .t{padding-right:calc(90px*var(--s))}
+
+/* ---------- tarjeta de donación ---------- */
+/* foto como una polaroid pegada con cinta */
+.don .dav .avg,.don .dav .ini{border-radius:0;border:calc(5px*var(--s)) solid #f4efe4;box-shadow:calc(4px*var(--s)) calc(5px*var(--s)) 0 rgba(0,0,0,.35);transform:rotate(-3deg)}
+.don .dav .ini{background:#141210;color:#f6cb3a}
+.card.don .drow{gap:calc(22px*var(--s))}
+.fx i{--fc:#141210;text-shadow:none}
+.fx i:nth-child(odd){--fc:#f2c230}
+.fx i::before,.fx i:nth-child(n)::before{content:'★'}
+.fx i:nth-child(3n)::before{content:'✕'}
+
+/* ---------- color según lo que es [068] ---------- */
+/* este diseño es especial: el cartón y la cinta se quedan; el color de la donación va en el monto */
+.card.miem{--mc:#2f7d4f;--mk:#fff}
+body .card.pago .chip{background:var(--c);color:var(--k)}
+body .card.miem .chip{background:#141210;color:#f6cb3a}
+
+/* ---------- encuesta ---------- */
+.t-encuesta .q{padding:0 0 calc(6px*var(--s));font-family:'Bahnschrift Condensed','Bahnschrift',Impact,sans-serif;font-stretch:condensed;font-weight:700}
+.t-encuesta .bar{border-radius:0;background:rgba(20,18,16,.15)}
+.t-encuesta .bar i{border-radius:0;background:#141210}
+.t-encuesta .gana .bar i{background:#e8b31f}
+.t-encuesta .gana .tx{font-weight:900}
+
+/* ---------- donación grande (nivel 5-6) [082] ---------- */
+/* donación grande: cinta roja «★ GRAN DONACIÓN ★» y sello VIP más grande; el cartón no cambia */
+.card.grande .gr{display:none}
+.card.grande .tag{background:linear-gradient(180deg,#e2483d,#c22f25);color:#fff}
+.card.t-superchat.grande .tag::before{content:'★ GRAN DONACIÓN ★'}
+.card.grande .t::after{font-size:calc(56px*var(--s));background:#e2483d;color:#fff;border-color:#141210}
+/* miembros: cinta verde con letra blanca (no la usa nadie más en este diseño) */
+.card.miem .tag{background:linear-gradient(180deg,#3aa064,#2f7d4f);color:#fff}
